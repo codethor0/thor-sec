@@ -280,8 +280,11 @@ def main() -> None:
                     if token in parser.csp:
                         errors.append(f"{rel}: CSP contains forbidden token {token}")
 
-            if parser.referrer != "no-referrer":
-                errors.append(f"{rel}: referrer policy must be no-referrer")
+            # Browsers send `Origin: null` on form posts from a no-referrer page, and the
+            # intake Worker rejects that. The form page sends its bare origin instead.
+            expected_referrer = "strict-origin" if rel == FORM_PAGE else "no-referrer"
+            if parser.referrer != expected_referrer:
+                errors.append(f"{rel}: referrer policy must be {expected_referrer}")
 
     errors.extend(check_forms(pages))
 
