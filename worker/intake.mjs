@@ -121,13 +121,15 @@ const quiet = (s) => s.replace(/@/g, "@​").replace(/#(\d)/g, "#​$1");
 function fence(value) {
   const longest = Math.max(2, ...(value.match(/`+/g) || []).map((r) => r.length));
   const f = "`".repeat(longest + 1);
-  return `${f}text\n${quiet(value) || "(not provided)"}\n${f}`;
+  return `${f}text\n${value || "(not provided)"}\n${f}`;
 }
 
 export function buildIssue(data, requestId, submittedAt) {
   const who = data.organization || data.name;
   const title = quiet(`${data.titlePrefix}: ${who} - ${data.question}`.replace(/\s+/g, " ")).slice(0, 120);
-  const sections = Object.keys(LABELS).map((k) => `### ${LABELS[k]}\n\n${fence(data[k])}`);
+  // The validated reply address must copy exactly, so it is the one field left as typed.
+  // Nothing inside a code block notifies anyone.
+  const sections = Object.keys(LABELS).map((k) => `### ${LABELS[k]}\n\n${fence(k === "email" ? data[k] : quiet(data[k]))}`);
   const body = [
     `Request ID: \`${requestId}\``,
     `Submitted (UTC): ${submittedAt}`,
