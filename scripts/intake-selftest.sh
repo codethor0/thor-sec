@@ -27,14 +27,24 @@ require_live --live "$*" thor-sec.codethor0.workers.dev "sends two real requests
 die() { printf '[FAIL] %s\n' "$*" >&2; exit 1; }
 ok()  { printf '    [ok] %s\n' "$*"; }
 post() {
-  curl -q -sS --max-time 20 -o /dev/null -w '%{http_code} %{redirect_url}' -X POST \
+  curl -q -sS --max-time 20 -o "$page" -w '%{http_code} %{redirect_url}' -X POST \
     -H "Origin: $ORIGIN" -H 'Content-Type: application/x-www-form-urlencoded' "$@" "$API"
+}
+# Names the likely cause from the error page's own wording. It never prints the page.
+explain() {
+  case "$(cat)" in
+    *"could not be recorded right now"*) echo "GitHub refused the request: check the token's expiry, repository access, and Issues permission" ;;
+    *"could not be confirmed"*) echo "no clear answer from GitHub: check its status, and look in the private queue before sending again" ;;
+    *"temporarily unavailable"*) echo "the Worker's secret or rate limiter is missing or failing" ;;
+    *) echo "unrecognized error page" ;;
+  esac
 }
 open_count() { gh issue list -R "$REPO" --state open --limit 100 --json number --jq 'length'; }
 
 for t in curl gh jq; do command -v "$t" >/dev/null 2>&1 || die "missing tool: $t"; done
 [ "$(gh api user --jq .login)" = "codethor0" ] || die "gh is not logged in as codethor0"
 
+page="$(mktemp)"; trap 'rm -f "$page"' EXIT
 before="$(open_count)"
 out="$(post --data-urlencode "website=bot" --data-urlencode "name=honeypot" \
   --data-urlencode "email=selftest@example.org" --data-urlencode "question=honeypot" \
@@ -49,7 +59,7 @@ out="$(post --data-urlencode "category=other" --data-urlencode "name=$MARK" --da
   --data-urlencode "authorization=planning" --data-urlencode "publication=private" \
   --data-urlencode "notes=Automated self-test. No action needed." --data-urlencode "confirm=yes")"
 code="${out%% *}"; loc="${out#* }"
-[ "$code" = "303" ] || die "self-test expected 303, got $code (503 means the secret or repo is not set up)"
+[ "$code" = "303" ] || die "self-test expected 303, got $code: $(explain <"$page")"
 [ "$loc" = "https://codethor0.github.io/thor-sec/request-received.html" ] || die "unexpected redirect: $loc"
 ok "self-test accepted (303 to request-received.html)"
 
