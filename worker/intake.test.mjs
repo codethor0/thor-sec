@@ -62,6 +62,27 @@ test("valid request files one issue and redirects", async () => {
   assert.doesNotMatch(issue.body, /User-Agent|CF-Connecting-IP|test-token-not-real/i);
 });
 
+test("the fenced email address survives a copy exactly, free text stays quiet", async () => {
+  const email = "research+team@example.org";
+  const res = await handleIntake(req({
+    ...VALID, email, question: "Ask @team about #28", notes: "cc @someone about #12",
+  }), env());
+  assert.equal(res.status, 303);
+  assert.equal(calls.length, 1);
+  const { title, body } = JSON.parse(calls[0].init.body);
+  const field = body.split("### Email\n\n")[1].split("\n### ")[0];
+  assert.equal(field, ["```text", email, "```"].join("\n"));
+  assert.doesNotMatch(title + body, /@team|#28|@someone|#12/);
+});
+
+test("a backtick run inside an email stays within its own Markdown fence", async () => {
+  const email = "qa```box@example.org";
+  assert.equal((await handleIntake(req({ ...VALID, email }), env())).status, 303);
+  const { body } = JSON.parse(calls[0].init.body);
+  const field = body.split("### Email\n\n")[1].split("\n### ")[0];
+  assert.equal(field, ["````text", email, "````"].join("\n"));
+});
+
 test("mentions in submitted text are neutralized", async () => {
   await handleIntake(req({ ...VALID, notes: "cc @someone about #12" }), env());
   const issue = JSON.parse(calls[0].init.body);
