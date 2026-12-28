@@ -13,9 +13,11 @@
 #   7. Verifies the live workers.dev URL: pages, 404 handling, blocked paths,
 #      security headers, and absence of script tags.
 #
-# Usage:
-#   cloudflare-staging-deploy.sh                full run (steps 1-7)
-#   cloudflare-staging-deploy.sh --verify-only  step 7 only, no changes made
+# Usage. Both contact production, so both also ask for the target's name at a terminal
+# (see live-guard.sh). With no argument the script stops without doing anything.
+#   cloudflare-staging-deploy.sh --deploy       full run (steps 1-7)
+#   cloudflare-staging-deploy.sh --verify-only  step 7 only, no changes made; it still sends
+#                                               requests that the form endpoint must refuse
 #
 # What this never does: change DNS, custom domains, canonical URLs, HSTS,
 # GitHub Pages, or any other Cloudflare zone. No tokens are read or printed;
@@ -28,11 +30,13 @@ CHECKPOINT_ROOT="$HOME/Projects/thor-sec-checkpoints"
 EXPECTED_URL="https://thor-sec.codethor0.workers.dev"
 WRANGLER="wrangler@4.142.0"
 VERIFY_ONLY=0
-case "${1:-}" in
-  "") ;;
-  --verify-only) VERIFY_ONLY=1 ;;
-  *) printf 'unknown argument: %s\n' "$1" >&2; exit 2 ;;
-esac
+. "$(cd "$(dirname "$0")" && pwd)/live-guard.sh"
+if [ "$*" = "--verify-only" ]; then
+  VERIFY_ONLY=1
+  require_live --verify-only "$*" "${EXPECTED_URL#https://}" "reads the public pages and sends requests that the form endpoint must refuse. It changes nothing."
+else
+  require_live --deploy "$*" "${EXPECTED_URL#https://}" "replaces the live mirror and the live form endpoint."
+fi
 
 PAGES="/ /research.html /research/gpc.html /research/rift.html /research/echo-trace.html /research/ascp.html /research/meci.html /research/miam.html /case-studies.html /case-studies/llm-agent-control-plane.html /case-studies/miam.html /case-studies/model-identity-verifier.html /work.html /support.html /sponsorship.html /about.html /inventions.html /security.html /now.html /request-received.html /robots.txt /sitemap.xml /feed.xml /styles.css /.well-known/security.txt /assets/echo-trace-first-page.png /assets/rift-sphere-flow-figure.png /assets/thor-sec-cover.jpg /assets/thor-thor-profile.webp /assets/fonts/InterVariable.woff2 /assets/thor-sec-social-card.png /assets/favicon.png /assets/apple-touch-icon.png"
 BLOCKED="/.git/config /.git/HEAD /.github/CODEOWNERS /scripts/site_audit.py /scripts/cloudflare-staging-deploy.sh /worker/intake.mjs /worker/intake.test.mjs /wrangler.jsonc /.assetsignore /.gitignore /README.md /SECURITY.md /ARCHITECTURE.md /INVENTION-GATE.md /LICENSE /_headers"
@@ -102,7 +106,7 @@ fi
 # just replaced this script; otherwise stale checks would run on new content.
 if [ -z "${THOR_SEC_RESTARTED:-}" ] && ! git diff --quiet "$pre_sync" HEAD -- scripts/cloudflare-staging-deploy.sh; then
   ok "deploy script updated by sync; restarting with the new version"
-  exec env THOR_SEC_RESTARTED=1 bash "$REPO/scripts/cloudflare-staging-deploy.sh"
+  exec env THOR_SEC_RESTARTED=1 bash "$REPO/scripts/cloudflare-staging-deploy.sh" --deploy
 fi
 head_sha="$(git rev-parse --short HEAD)"
 ok "at $head_sha"

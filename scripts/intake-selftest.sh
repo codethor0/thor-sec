@@ -1,16 +1,28 @@
 #!/usr/bin/env bash
-# LIVE check of the /api/request intake on the Cloudflare mirror. It sends real requests.
-# Files exactly one clearly labeled self-test request, confirms the private issue keeps
-# the request type and holds no visitor telemetry, closes it, and confirms that a filled
-# hidden field is refused. Run it by hand after a mirror deploy: intake-selftest.sh --live
-# For local tests that send nothing, run: node --test worker/intake.test.mjs
-# Requires: curl, gh (logged in as codethor0), jq.
+# Checks the /api/request intake.
+#
+#   intake-selftest.sh         runs the local Worker tests; nothing is sent
+#   intake-selftest.sh --live  PRODUCTION: sends real requests to the Cloudflare mirror
+#
+# The live check files exactly one clearly labeled self-test request, confirms the private
+# issue keeps the request type and holds no visitor telemetry, closes it, and confirms that
+# a filled hidden field is refused. Run it by hand after a mirror deploy. It also asks for
+# the target's name at a terminal (see live-guard.sh).
+# The live check requires: curl, gh (logged in as codethor0), jq.
 set -euo pipefail
 
 API="https://thor-sec.codethor0.workers.dev/api/request"
 REPO="codethor0/thor-sec-intake"
 ORIGIN="https://codethor0.github.io"
 MARK="THOR-SEC SELF-TEST $(date -u +%Y%m%dT%H%M%SZ)"
+
+here="$(cd "$(dirname "$0")" && pwd)"
+if [ "$#" -eq 0 ]; then
+  echo "Running the local Worker tests. Nothing is sent. Use --live to check production."
+  exec node --test "$here/../worker/intake.test.mjs"
+fi
+. "$here/live-guard.sh"
+require_live --live "$*" thor-sec.codethor0.workers.dev "sends two real requests and files one private issue, which it then closes."
 
 die() { printf '[FAIL] %s\n' "$*" >&2; exit 1; }
 ok()  { printf '    [ok] %s\n' "$*"; }
@@ -20,9 +32,6 @@ post() {
 }
 open_count() { gh issue list -R "$REPO" --state open --limit 100 --json number --jq 'length'; }
 
-if [ "$#" -ne 1 ] || [ "$1" != "--live" ]; then
-  die "this sends real requests to $API and files one private issue; run it with --live to continue"
-fi
 for t in curl gh jq; do command -v "$t" >/dev/null 2>&1 || die "missing tool: $t"; done
 [ "$(gh api user --jq .login)" = "codethor0" ] || die "gh is not logged in as codethor0"
 

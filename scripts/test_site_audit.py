@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-# Unit tests for the page checks in scripts/site_audit.py.
-# Each rule has a passing case and negative controls. No network requests.
+# Unit tests for the page checks in scripts/site_audit.py and the guard in scripts/live-guard.sh.
+# Each rule has a passing case and negative controls. No network requests: the guard is
+# tested around a harmless command, never by running a production script with its flag.
 # Run: python3 scripts/test_site_audit.py
 
 from __future__ import annotations
 
 from pathlib import Path
+import os
+import pty
+import re
+import subprocess
+import tempfile
 import unittest
 
 import site_audit as audit
@@ -207,6 +213,69 @@ class PageInventory(unittest.TestCase):
         page = Path("404.html")
         errors = audit.check_inventory({page: self.HIDDEN}, {page}, {self.BASE + "404.html"})
         self.assertTrue(any("404.html is noindex but listed" in e for e in errors))
+
+
+class LiveGuard(unittest.TestCase):
+    TARGET = "target.example"
+    GUARD = audit.ROOT / "scripts/live-guard.sh"
+    SCRIPTS = sorted(p for p in (audit.ROOT / "scripts").glob("*.sh") if p.name != "live-guard.sh")
+
+    def run_guard(self, flag: str, typed: str, terminal_present: bool = True, **extra: str) -> tuple[int, bool]:
+        """Run the guard in front of an echo. Without a terminal the text is piped in, as an automated run would do."""
+        env = {k: v for k, v in os.environ.items() if k not in ("CI", "GITHUB_ACTIONS")} | extra
+        command = ["bash", "-c", f'set -eu; . "$1"; require_live --live "$2" {self.TARGET} "test."; echo PROCEEDED', "guard", str(self.GUARD), flag]
+        if not terminal_present:
+            done = subprocess.run(command, env=env, input=typed + "\n", capture_output=True, text=True, timeout=20)
+            return done.returncode, "PROCEEDED" in done.stdout
+        terminal, person = pty.openpty()
+        try:
+            os.write(terminal, typed.encode() + b"\n")
+            done = subprocess.run(command, env=env, stdin=person, stderr=person, stdout=subprocess.PIPE, text=True, timeout=20)
+            return done.returncode, "PROCEEDED" in done.stdout
+        finally:
+            os.close(terminal)
+            os.close(person)
+
+    def test_flag_and_typed_name_together_pass(self):
+        self.assertEqual(self.run_guard("--live", self.TARGET), (0, True))
+
+    def test_missing_or_wrong_flag_stops(self):
+        for flag in ("", "--liv", "--live --live", "-live"):
+            with self.subTest(flag=flag):
+                self.assertEqual(self.run_guard(flag, self.TARGET), (3, False))
+
+    def test_flag_without_a_terminal_stops(self):
+        for typed in ("", self.TARGET):
+            with self.subTest(typed=typed):
+                self.assertEqual(self.run_guard("--live", typed, terminal_present=False), (3, False))
+
+    def test_wrong_name_stops(self):
+        for typed in ("", "y", "yes", "target", self.TARGET + "x"):
+            with self.subTest(typed=typed):
+                self.assertEqual(self.run_guard("--live", typed), (3, False))
+
+    def test_automated_checks_stop_even_with_both(self):
+        for name in ("CI", "GITHUB_ACTIONS"):
+            with self.subTest(name=name):
+                self.assertEqual(self.run_guard("--live", self.TARGET, **{name: "true"}), (3, False))
+
+    def test_every_script_reaches_the_guard_before_any_network_tool(self):
+        self.assertEqual([p.name for p in self.SCRIPTS], ["cloudflare-staging-deploy.sh", "intake-selftest.sh"])
+        for script in self.SCRIPTS:
+            with self.subTest(script=script.name):
+                lines = [line for line in script.read_text(encoding="utf-8").splitlines() if not line.lstrip().startswith("#")]
+                guard = max(i for i, line in enumerate(lines) if re.match(r"\s*require_live --", line))
+                early = [line for line in lines[:guard] if re.search(r"\b(?:curl|gh|git|npx|wget|ssh)\s", line)]
+                self.assertEqual(early, [])
+
+    def test_selftest_runs_the_local_tests_by_default(self):
+        with tempfile.TemporaryDirectory() as folder:
+            node = Path(folder) / "node"
+            node.write_text('#!/bin/sh\necho "LOCAL $*"\n', encoding="utf-8")
+            node.chmod(0o755)
+            done = subprocess.run(["bash", str(audit.ROOT / "scripts/intake-selftest.sh")], env={"PATH": f"{folder}:/usr/bin:/bin"}, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)
+        self.assertEqual(done.returncode, 0)
+        self.assertRegex(done.stdout, r"LOCAL --test \S*worker/intake\.test\.mjs")
 
 
 if __name__ == "__main__":

@@ -103,7 +103,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 
 Open http://127.0.0.1:8080 in your browser. GitHub Pages serves the site under `/thor-sec/` and the mirror serves it from `/`, so every page uses relative links. The exception is `404.html`, which is served at any depth and uses full addresses instead. To preview the GitHub Pages layout, run the same server from the folder above the clone and open http://127.0.0.1:8080/thor-sec/.
 
-The request form in a local preview still points at the live endpoint, which refuses it because the page origin is not approved. Use the Worker tests below to exercise the form.
+Do not submit the request form from a local preview. It still points at the live endpoint, which refuses it because the page origin is not approved. Use the Worker tests below to exercise the form.
 
 ### Checks
 
@@ -116,7 +116,7 @@ python3 scripts/build_inventions.py --check
 node --test worker/intake.test.mjs
 ```
 
-Each command exits with status 0 on success. The audit ends with `STATIC SITE AUDIT PASSED` and the list of checks, the builders report `UP TO DATE`, and both test suites report no failures.
+These commands work offline and never contact production. Each one exits with status 0 on success. The audit ends with `STATIC SITE AUDIT PASSED` and the list of checks, the builders report `UP TO DATE`, and both test suites report no failures.
 
 ### Troubleshooting
 

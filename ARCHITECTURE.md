@@ -15,6 +15,18 @@ No custom domain is in use. GitHub Pages is never redirected to the mirror.
 - The Cloudflare mirror deploys only through `scripts/cloudflare-staging-deploy.sh`, run manually from a clean, fast-forwarded checkout. The script writes a local checkpoint bundle, runs `scripts/site_audit.py`, exports tracked files with `git archive`, removes non-public files, refuses to deploy if anything outside the public allowlist remains, deploys, and then verifies public pages, private-path 404s, security headers, the absence of script tags, and that the intake endpoint rejects bad methods, origins, content types, and incomplete submissions.
 - No Git-connected automatic build exists for the Cloudflare mirror.
 
+### Commands that contact production
+
+| Command | What it does |
+| --- | --- |
+| `scripts/cloudflare-staging-deploy.sh --deploy` | Replaces the live mirror and the live form endpoint |
+| `scripts/cloudflare-staging-deploy.sh --verify-only` | Reads the live mirror and sends requests that the form endpoint must refuse |
+| `scripts/intake-selftest.sh --live` | Sends two real requests, files one labeled private issue, and closes it |
+
+Each one needs two separate acts: the flag, and the name of the target typed at a terminal. They stop before using the network if the flag is missing, if there is no terminal, or if `CI` or `GITHUB_ACTIONS` is set. The check is in `scripts/live-guard.sh`. It prevents accidents. It does not stop someone who means to go around it.
+
+The deploy script does nothing without a flag, and `scripts/intake-selftest.sh` without one runs the local Worker tests. Every other command in this repository works offline.
+
 ## Security invariants
 
 - Static-first. Pages are plain HTML and CSS.
@@ -51,7 +63,7 @@ The only server-side logic is `worker/intake.mjs`, which runs on the Cloudflare 
 - Delivery: the Worker waits up to 10 seconds for GitHub. Only a `201 Created` response counts as delivered. Anything else, including a timeout, returns a generic 503 and never the confirmation page. After a timeout or a server error the request may still have been recorded. The message says so, and a retry can create a duplicate, which is closed by hand.
 - Errors return generic plain-text messages that point to the email fallback. The email link on the commission page always remains available.
 - Trade-off: the rate limit has one shared key, so a burst of abusive traffic can temporarily delay legitimate submissions; email remains the fallback. Cloudflare counts each of its locations separately and the counts are approximate, so this is a brake on bursts and not a strict worldwide limit.
-- Tests: `node --test worker/intake.test.mjs` runs in CI and sends nothing. `scripts/intake-selftest.sh --live` is a manual check of the deployed form. It files one labeled request in the private repository and closes it, and it refuses to run without `--live`.
+- Tests: `node --test worker/intake.test.mjs` runs in CI and sends nothing. `scripts/intake-selftest.sh --live` is a manual check of the deployed form (see "Commands that contact production").
 
 ## Payment boundary
 
@@ -84,6 +96,7 @@ Initial contact must not include secrets, credentials, customer data, exploit co
 | `INTAKE_GITHUB_TOKEN` | Secret | Cloudflare Worker secret. Never committed. |
 | `INTAKE_LIMITER` | Rate limit binding | `wrangler.jsonc` |
 | `ASSETS` | Static assets binding | `wrangler.jsonc` |
+| `CI`, `GITHUB_ACTIONS` | Stop production commands when set | Set by automated checks |
 | `THOR_SEC_REPO` | Optional local path | Environment of the deploy script |
 
 ## Changing the form
@@ -92,7 +105,7 @@ Initial contact must not include secrets, credentials, customer data, exploit co
 
 1. Every value a new form sends by default must already be valid for the deployed Worker.
 2. Every field the new Worker adds must have a safe default for the old form.
-3. If the form adds a value that the deployed Worker does not record, update the Worker first. Merge the Worker change alone, run `scripts/cloudflare-staging-deploy.sh`, then merge the form. In the other order requests are still delivered, but the new value is lost.
+3. If the form adds a value that the deployed Worker does not record, update the Worker first. Merge the Worker change alone, run `scripts/cloudflare-staging-deploy.sh --deploy`, then merge the form. In the other order requests are still delivered, but the new value is lost.
 
 | Form | Worker | Result |
 | --- | --- | --- |
