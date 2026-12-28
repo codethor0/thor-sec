@@ -180,8 +180,28 @@ ATTRIBUTION_PATTERNS = [
 ]
 
 
-# Least contrast for each text color, and for the borders of form fields, on the two light surfaces.
-TEXT_CONTRAST = {"ink": 4.5, "copy": 4.5, "quiet": 4.5, "link": 4.5, "link-hover": 4.5, "field-border": 3.0}
+# Every color of the site is one token in styles.css. Each pair below must keep at least this contrast.
+CONTRAST_PAIRS = (
+    *((text, surface, 4.5) for text in ("ink", "copy", "quiet", "link", "link-hover") for surface in ("bg", "wash", "tint")),
+    ("ink", "selection", 4.5), ("error", "bg", 4.5), ("on-link", "link", 4.5), ("on-link", "link-hover", 4.5),
+    ("cover-text", "cover", 4.5), ("cover-copy", "cover", 4.5), ("bright", "cover", 4.5),
+    ("on-bright", "bright", 4.5), ("on-bright", "bright-hover", 4.5), ("on-bright", "cover-text", 4.5),
+    ("field-border", "bg", 3.0),
+)
+PAGE_TEXT = {"ink", "copy", "quiet", "link", "link-hover"}
+COVER_TEXT = {"cover-text", "cover-copy", "bright", "on-bright"}
+PAGE_SURFACES = {"bg", "wash", "tint", "selection", "link", "link-hover"}
+COVER_SURFACES = {"cover", "cover-text", "bright", "bright-hover"}
+COLOR_PROPERTIES = re.compile(r"(?:.*-)?color|background(?:-image)?|border(?:-(?:top|right|bottom|left|block|inline)(?:-start|-end)?)?|outline|fill|stroke|(?:box|text)-shadow|text-decoration|column-rule")
+PLAIN_VALUES = {"none", "solid", "inset", "inherit", "currentcolor", "transparent", "buttontext", "underline", "linear-gradient"}
+
+# A drawing may use only these elements and attributes.
+SVG_ELEMENTS = {"svg", "title", "desc", "defs", "g", "path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "pattern", "mask", "clipPath", "linearGradient", "radialGradient", "stop"}
+SVG_ATTRIBUTES = {
+    "id", "viewBox", "width", "height", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "d", "points", "offset", "transform",
+    "patternUnits", "gradientUnits", "gradientTransform", "maskUnits", "fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity",
+    "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "stop-color", "stop-opacity", "opacity", "mask", "clip-path", "role",
+}
 
 
 class PageParser(HTMLParser):
@@ -490,39 +510,88 @@ def check_light_presentation(texts: dict[Path, str], css: str) -> list[str]:
     """Every visitor gets the same white pages with readable text, whatever the device setting."""
     errors: list[str] = []
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    if re.search(r"prefers-color-scheme", css):
+    if "prefers-color-scheme" in css:
         errors.append("styles.css: the presentation must not change with the device color setting")
-    schemes = re.findall(r"(?<![\w-])color-scheme\s*:\s*([^;}]+)", css)
-    if [s.strip() for s in schemes] != ["light"]:
+    rules = []
+    for selector, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+        pairs = [d.split(":", 1) for d in body.split(";") if ":" in d]
+        rules.append((" ".join(selector.split()), [(k.strip().lower(), " ".join(v.replace("!important", "").split())) for k, v in pairs]))
+
+    if [v for _, body in rules for k, v in body if k == "color-scheme"] != ["light"]:
         errors.append("styles.css: color-scheme must be set once, to light")
-    root = re.findall(r":root\s*\{([^}]*)\}", css)
-    tokens = dict(re.findall(r"--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;", root[0])) if root else {}
-    if tokens.get("bg", "").lower() != "#ffffff":
+    root = next((body for selector, body in rules if selector == ":root"), [])
+    tokens = {k[2:]: v.lower() for k, v in root if re.fullmatch(r"#[0-9a-fA-F]{6}", v)}
+    if tokens.get("bg") != "#ffffff":
         errors.append("styles.css: the page background --bg must be #ffffff")
-    body = re.findall(r"(?:^|\})\s*body\s*\{([^}]*)\}", css)
-    if not body or not re.search(r"background\s*:\s*var\(--bg\)\s*;", body[0]):
+    for name, value in tokens.items():
+        if int(value[5:7], 16) > int(value[3:5], 16):
+            errors.append(f"styles.css: --{name} is a blue or purple color")
+        if sum(k == f"--{name}" for _, body in rules for k, _ in body) != 1:
+            errors.append(f"styles.css: --{name} must be defined once")
+    for text, surface, least in CONTRAST_PAIRS:
+        for name in (text, surface):
+            if name not in tokens:
+                errors.append(f"styles.css: missing color --{name}, written as #rrggbb in the first :root")
+        if text in tokens and surface in tokens and contrast(tokens[text], tokens[surface]) < least:
+            errors.append(f"styles.css: --{text} needs a contrast of at least {least} on --{surface}")
+
+    for selector, body in rules:
+        cover = all(part.strip().startswith(".hero") for part in selector.split(","))
+        surfaces = {name for k, v in body if k.startswith("background") for name in re.findall(r"var\(--([\w-]+)\)", v)}
+        for name, value in body:
+            if name.startswith("--") or not COLOR_PROPERTIES.fullmatch(name):
+                continue
+            rest = re.sub(r"var\(--[\w-]+\)|rgba\(0, 0, 0, [\d.]+\)|url\(\S+\)", " ", value)
+            words = set(re.findall(r"#\w+|[a-z][\w-]*", re.sub(r"[\d.]+(?:px|r?em|deg|vw)?", " ", rest.lower())))
+            if "#" in rest or words - PLAIN_VALUES:
+                errors.append(f"styles.css: {selector}: {name} must use a color defined in :root, found {value}")
+            used = set(re.findall(r"var\(--([\w-]+)\)", value))
+            if name == "color" and used - (PAGE_TEXT | (COVER_TEXT if cover else set()) | ({"on-link"} if surfaces & {"link", "link-hover"} else set())):
+                errors.append(f"styles.css: {selector}: text color {value} is not approved for this surface")
+            if name.startswith("background") and (used - (PAGE_SURFACES | (COVER_SURFACES if cover else set())) or ("rgba" in value and not cover)):
+                errors.append(f"styles.css: {selector}: background {value} is not approved outside the cover")
+            if name.startswith("background") and any(re.search(r"(?:^|[\s>])(?:html|body|main|:root)$", part.strip()) for part in selector.split(",")) and value not in ("var(--bg)", "none"):
+                errors.append(f"styles.css: {selector}: the page background must stay var(--bg)")
+    if ("background", "var(--bg)") not in next((body for selector, body in rules if selector == "body"), []):
         errors.append("styles.css: body must use the --bg background")
-    for name, least in TEXT_CONTRAST.items():
-        if name not in tokens:
-            errors.append(f"styles.css: missing color --{name}")
-            continue
-        for surface in ("bg", "wash"):
-            if surface in tokens and contrast(tokens[name], tokens[surface]) < least:
-                errors.append(f"styles.css: --{name} needs a contrast of at least {least} on --{surface}")
+    fields = next((dict(body) for selector, body in rules if selector.startswith('.field input[type="text"]')), {})
+    if "var(--field-border)" not in fields.get("border", ""):
+        errors.append("styles.css: form fields must use the --field-border color")
+
     for rel, text in texts.items():
         for name, expected in (("color-scheme", "light"), ("theme-color", "#ffffff")):
-            tags = re.findall(rf'<meta name="{name}"[^>]*>', text)
+            tags = re.findall(rf"<meta\b[^>]*\bname=[\"']?{name}\b[^>]*>", text, re.I)
             if tags != [f'<meta name="{name}" content="{expected}">']:
                 errors.append(f"{rel}: must have one {name} tag, set to {expected}")
+        for tag in re.findall(r"<link\b[^>]*\brel=[\"']?[^\"'>]*stylesheet[^>]*>", text, re.I):
+            href = re.search(r"\bhref=[\"']?([^\"'\s>]+)", tag, re.I)
+            if not href or href.group(1).split("/")[-1] != "styles.css":
+                errors.append(f"{rel}: styles.css must be the only stylesheet")
     return errors
 
 
 def check_svg_assets(files: dict[Path, str]) -> list[str]:
-    """Drawings are static: no scripts, events, embedded pages, or references to other files."""
+    """Drawings are static: known shapes and colors only, with no way to run code or load a file."""
     errors: list[str] = []
     for rel, text in files.items():
-        if re.search(r"<!(?:DOCTYPE|ENTITY)|<\?xml-stylesheet|<(?:\w+:)?(?:script|foreignObject|iframe|image|use|a|animate\w*|set|style)\b|\son\w+\s*=|(?:href|src)\s*=|url\(\s*[\"']?(?!#)|javascript:", text, re.I):
-            errors.append(f"{rel}: SVG files must be static, with no scripts, events, styles, or outside references")
+        if "<!" in text or "<?" in text:
+            errors.append(f"{rel}: SVG files must not contain comments, document types, or processing instructions")
+            continue
+        try:
+            root = ET.fromstring(text)
+        except ET.ParseError as exc:
+            errors.append(f"{rel}: invalid SVG: {exc}")
+            continue
+        found = set()
+        for node in root.iter():
+            space, _, element = node.tag.rpartition("}")
+            if space != "{http://www.w3.org/2000/svg" or element not in SVG_ELEMENTS:
+                found.add(f"<{element}>")
+            for name, value in node.attrib.items():
+                if name not in SVG_ATTRIBUTES or (re.search(r"url|:", value, re.I) and not re.fullmatch(r"url\(\s*([\"']?)#[\w-]+\1\s*\)", value)):
+                    found.add(f'{name}="{value[:40]}"')
+        if found:
+            errors.append(f"{rel}: SVG files must be static shapes, found {', '.join(sorted(found))}")
     return errors
 
 
@@ -709,7 +778,9 @@ def main() -> None:
     if 'url("assets/fonts/InterVariable.woff2")' not in css:
         errors.append("styles.css: self-hosted Inter @font-face missing")
     errors.extend(check_light_presentation(texts, css))
-    errors.extend(check_svg_assets({p.relative_to(ROOT): p.read_text(encoding="utf-8") for p in sorted((ROOT / "assets").rglob("*.svg"))}))
+    public = [p for p in sorted(ROOT.rglob("*")) if p.is_file() and not any(part.startswith(".") or part == "node_modules" for part in p.relative_to(ROOT).parts)]
+    errors.extend(check_svg_assets({p.relative_to(ROOT): p.read_text(encoding="utf-8") for p in public if p.suffix.lower() == ".svg"}))
+    errors.extend(f"{p.relative_to(ROOT)}: styles.css must be the only stylesheet" for p in public if p.suffix.lower() == ".css" and p != ROOT / "styles.css")
     if "theme-toggle" in css:
         errors.append("styles.css: stateful theme toggle styles must not return")
 

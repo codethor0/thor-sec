@@ -314,12 +314,51 @@ class LightPresentation(unittest.TestCase):
         self.assertTrue(any("body must use" in e for e in self.css("background: var(--bg);", "background: var(--cover);")))
 
     def test_faint_text_and_field_borders_fail(self):
-        for name, faint in (("quiet", "#8a948e"), ("link", "#20f589"), ("field-border", "#d9e1dc")):
+        for name, faint in (("copy", "#b8c2bc"), ("quiet", "#8a948e"), ("link", "#20f589"), ("cover-text", "#1a1f1c"), ("on-bright", "#c9f7dd"), ("field-border", "#d9e1dc")):
             value = audit.re.search(rf"--{name}: (#[0-9a-f]{{6}});", self.CSS).group(1)
             self.assertTrue(any(f"--{name} needs a contrast" in e for e in self.css(f"--{name}: {value};", f"--{name}: {faint};")), name)
 
+    def test_blue_and_purple_fail(self):
+        for color in ("#0645ad", "#551a8b"):
+            self.assertTrue(any("blue or purple" in e for e in self.css("--link: #006838;", f"--link: {color};")), color)
+
+    def test_later_rules_cannot_change_the_colors(self):
+        for extra, message in (
+            (":root { --bg: #0a0c0f; }", "--bg must be defined once"),
+            ("@media (max-width: 78rem) { :root { --copy: #b8c2bc; } }", "--copy must be defined once"),
+            (".note { --quiet: #c0c8c3; }", "--quiet must be defined once"),
+            ("body { background: #0a0c0f; }", "must use a color defined in :root"),
+            ("main { background: black; }", "must use a color defined in :root"),
+            ("main { background: var(--cover); }", "not approved outside the cover"),
+            ("html, .note { background: var(--wash); }", "must stay var(--bg)"),
+            (".note { background: rgba(0, 0, 0, 0.9); }", "not approved outside the cover"),
+            (".lead { color: #b8c2bc; }", "must use a color defined in :root"),
+            (".lead { color: hsl(140 8% 75%); }", "must use a color defined in :root"),
+            (".lead { color: var(--rule); }", "is not approved for this surface"),
+            (".lead, .hero p { color: var(--cover-text); }", "is not approved for this surface"),
+            (".note { color: var(--on-link); background: var(--tint); }", "is not approved for this surface"),
+            ("a:visited { color: purple; }", "must use a color defined in :root"),
+        ):
+            self.assertTrue(any(message in e for e in self.css(new=extra)), extra)
+
+    def test_color_must_be_a_plain_token(self):
+        self.assertTrue(any("missing color --wash" in e for e in self.css("--wash: #f4f7f5;", "--wash: rgb(40, 44, 42);")))
+
+    def test_field_border_must_stay_visible(self):
+        self.assertTrue(any("--field-border color" in e for e in self.css("border: 1px solid var(--field-border);", "border: 1px solid var(--rule);")))
+
+    def test_approved_additions_pass(self):
+        for extra in (".new { color: var(--quiet); background: var(--wash); border: 1px solid var(--rule); }", ".hero .new { color: var(--bright); background: rgba(0, 0, 0, 0.4); }",
+                      ".new { color: var(--on-link); background: var(--link); }", ".new { color: inherit; background: none; }"):
+            self.assertEqual(self.css(new=extra), [], extra)
+
+    def test_second_stylesheet_fails(self):
+        for tag in ('<link rel="stylesheet" href="dark.css">', "<link href='assets/x.css' rel='alternate stylesheet'>"):
+            self.assertTrue(any("only stylesheet" in e for e in audit.check_light_presentation({INDEX: self.PAGE + tag}, self.CSS)), tag)
+        self.assertEqual(audit.check_light_presentation({INDEX: self.PAGE + '<link rel="stylesheet" href="../styles.css">'}, self.CSS), [])
+
     def test_page_tags(self):
-        for page in ("", self.PAGE.replace('"light"', '"dark light"'), self.PAGE.replace("#ffffff", "#0a0c0f"), self.PAGE + self.PAGE,
+        for page in ("", self.PAGE.replace('"light"', '"dark light"'), self.PAGE.replace("#ffffff", "#0a0c0f"), self.PAGE + self.PAGE, self.PAGE + '<meta content="dark" name="color-scheme">',
                      self.PAGE.replace('content="#ffffff"', 'content="#ffffff" media="(prefers-color-scheme: light)"')):
             self.assertNotEqual(audit.check_light_presentation({INDEX: page}, self.CSS), [], page)
 
@@ -335,11 +374,13 @@ class StaticDrawings(unittest.TestCase):
         return audit.check_svg_assets({Path("assets/x.svg"): self.SVG % extra})
 
     def test_static_drawing_passes(self):
-        self.assertEqual(self.check("<title>Surface</title>"), [])
+        for extra in ("<title>Surface</title>", '<path fill="url(\'#g\')"/>', '<path fill="url( #g )"/>', '<path fill="#24f48b" stroke="white"/>'):
+            self.assertEqual(self.check(extra), [], extra)
 
     def test_active_or_remote_content_fails(self):
         for extra in ("<script>1</script>", '<g onload="x()"/>', "<foreignObject/>", '<image href="https://example.org/a.png"/>', '<use xlink:href="#g"/>',
-                      '<a href="https://example.org/">x</a>', '<animate attributeName="d"/>', "<style>path{fill:red}</style>", '<path fill="url(https://example.org/a)"/>'):
+                      '<a href="https://example.org/">x</a>', '<animate attributeName="d"/>', "<style>path{fill:red}</style>", '<path fill="url(https://example.org/a)"/>',
+                      '<path style="fill:red"/>', "<!-- note -->", "<g>", '<path fill="javascript:x"/>', '<x:script xmlns:x="http://www.w3.org/1999/xhtml"/>'):
             self.assertEqual(len(self.check(extra)), 1, extra)
 
 

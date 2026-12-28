@@ -30,10 +30,15 @@
   --field-border: #607369;
   --link: #006838;
   --link-hover: #004a27;
+  --on-link: #ffffff;
+  --tint: #e9f5ee;
+  --selection: #a9f5cd;
+  --error: #a3260f;
   --cover: #030504;
   --cover-text: #ffffff;
   --cover-copy: #edf3ef;
   --bright: #20f589;
+  --bright-hover: #7dffb6;
   --on-bright: #04140a;
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
@@ -91,8 +96,8 @@ a:hover {
 }
 
 ::selection {
-  color: var(--on-bright);
-  background: #a9f5cd;
+  color: var(--ink);
+  background: var(--selection);
 }
 
 h1,
@@ -151,18 +156,20 @@ code {
 
 .skip-link {
   position: absolute;
-  top: -100px;
+  top: 1rem;
   left: 1rem;
   z-index: 100;
   padding: 0.75rem 1.1rem;
-  color: #ffffff;
+  color: var(--on-link);
   background: var(--link);
   border-radius: var(--radius);
+  transform: translateY(-300%);
 }
 
 .skip-link:focus {
-  top: 1rem;
-  color: #ffffff;
+  color: var(--on-link);
+  background: var(--link);
+  transform: none;
 }
 
 /* Header */
@@ -229,14 +236,17 @@ code {
 }
 
 .site-nav .nav-cta:hover {
-  color: #ffffff;
+  color: var(--on-link);
   background: var(--link);
   text-decoration: none;
 }
 
 .site-nav .nav-cta[aria-current="page"] {
-  background: #e9f5ee;
   box-shadow: none;
+}
+
+.site-nav .nav-cta[aria-current="page"]:not(:hover) {
+  background: var(--tint);
 }
 
 /* Page sections. Inner pages separate sections with a rule across the text width. */
@@ -410,7 +420,7 @@ main > .hero > .hero-grid {
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #45ff95;
+  color: var(--bright);
 }
 
 .hero-byline::before {
@@ -436,6 +446,7 @@ main > .hero > .hero-grid {
 }
 
 .hero .actions {
+  gap: 0.8rem 1rem;
   margin-top: 2rem;
 }
 
@@ -448,7 +459,7 @@ main > .hero > .hero-grid {
 }
 
 .hero :focus-visible {
-  outline-color: #ffffff;
+  outline-color: var(--cover-text);
 }
 
 /* Actions */
@@ -479,18 +490,18 @@ main > .hero > .hero-grid {
 }
 
 .btn-primary {
-  color: #ffffff;
+  color: var(--on-link);
   background: var(--link);
 }
 
 .btn-primary:hover {
-  color: #ffffff;
+  color: var(--on-link);
   background: var(--link-hover);
 }
 
 .btn-secondary {
   color: var(--ink);
-  background: #ffffff;
+  background: var(--bg);
   border-color: var(--field-border);
 }
 
@@ -514,22 +525,22 @@ main > .hero > .hero-grid {
 }
 
 .hero .btn-primary:hover {
-  background: #7dffb6;
+  background: var(--bright-hover);
 }
 
 .hero .btn-secondary {
-  color: #ffffff;
+  color: var(--cover-text);
   background: rgba(0, 0, 0, 0.25);
-  border-color: #ffffff;
+  border-color: var(--cover-text);
 }
 
 .hero .btn-secondary:hover {
   color: var(--on-bright);
-  background: #ffffff;
+  background: var(--cover-text);
 }
 
 .hero .btn-text {
-  padding-inline: 0.35rem;
+  padding-inline: 0;
   color: var(--bright);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -1037,8 +1048,8 @@ figcaption {
   margin-bottom: 0.75rem;
 }
 
-.svg-node { fill: #ffffff; stroke: var(--field-border); stroke-width: 1.25; }
-.svg-node-accent { fill: #e9f5ee; stroke: var(--link); stroke-width: 1.25; }
+.svg-node { fill: var(--bg); stroke: var(--field-border); stroke-width: 1.25; }
+.svg-node-accent { fill: var(--tint); stroke: var(--link); stroke-width: 1.25; }
 .svg-line { stroke: var(--field-border); stroke-width: 1.25; fill: none; }
 .svg-arrowhead { fill: var(--field-border); }
 .svg-text { fill: var(--ink); font-family: var(--font-sans); font-size: 14px; }
@@ -1092,6 +1103,10 @@ summary {
   grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
   gap: 2rem clamp(2rem, 5vw, 5rem);
   align-items: end;
+}
+
+.record-head h1 {
+  font-size: clamp(2rem, 1.35rem + 2.4vw, 3.25rem);
 }
 
 .record-head .fact-list {
@@ -1207,7 +1222,7 @@ main a[href^="https://"]:not(.btn)::after,
   font-size: max(1rem, 16px);
   line-height: 1.5;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--bg);
   border: 1px solid var(--field-border);
   border-radius: var(--radius);
 }
@@ -1219,8 +1234,8 @@ main a[href^="https://"]:not(.btn)::after,
 .field input:user-invalid,
 .field select:user-invalid,
 .field textarea:user-invalid {
-  border-color: #a3260f;
-  box-shadow: inset 0 0 0 1px #a3260f;
+  border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
 }
 
 .field-check {
@@ -1424,6 +1439,18 @@ main a[href^="https://"]:not(.btn)::after,
   }
 }
 
+/* Phones with a large default text size */
+@media (max-width: 18rem) {
+  .record-head .fact-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+
+  .record-head .fact-list dd {
+    margin-bottom: 0.75rem;
+  }
+}
+
 /* High-contrast modes keep the visitor's colors, so decoration goes and borders carry the meaning. */
 @media (forced-colors: active) {
   .hero-cover,
@@ -1446,7 +1473,7 @@ main a[href^="https://"]:not(.btn)::after,
   .hero,
   .hero h1,
   .hero-byline {
-    color: #000000;
+    color: var(--ink);
     background: none;
   }
 
@@ -1479,6 +1506,11 @@ main a[href^="https://"]:not(.btn)::after,
 
   .record-head .fact-list {
     margin-top: 1.25rem;
+  }
+
+  .split > h2,
+  .split-side {
+    margin-bottom: 0.75rem;
   }
 
   .code-snippet {

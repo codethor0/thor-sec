@@ -256,7 +256,7 @@
       "defensive_publication": false,
       "feed_id": "https://doi.org/10.5281/zenodo.23146801",
       "description": "Zero-trust reference architecture for autonomous agents that keeps consequential authority outside the model at deterministic effect boundaries.",
-      "home_summary": "A reference architecture that treats an AI agent's reasoning as untrusted and keeps the authority to act outside the model.",
+      "home_summary": "A proposed reference architecture that treats an AI agent's reasoning as untrusted and keeps the authority to act outside the model.",
       "archive_summary": "A zero-trust reference architecture and evidence synthesis for autonomous agents. ASCP separates model reasoning from authorization, distinguishes vertical authority attenuation from horizontal specialist handoff, requires complete mediation at the actual effect boundary, models correlated multi-agent failure without assuming independence, and explicitly preserves authorized-but-harmful behavior as residual risk.",
       "feed_summary": "Zero-trust agent-security reference architecture that externalizes consequential authority from model reasoning and enforces it at deterministic effect boundaries.",
       "abstract": [

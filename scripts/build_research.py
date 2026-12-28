@@ -18,7 +18,6 @@ from pathlib import Path
 import json
 import re
 import sys
-import textwrap
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = json.loads((ROOT / "scripts/research.json").read_text(encoding="utf-8"))
@@ -39,6 +38,15 @@ SOCIAL_ALT = "THOR-SEC: independent security research by Thor Thor"
 def h(text: str) -> str:
     # Attributes are always double-quoted, so apostrophes can stay readable.
     return escape(text, quote=False).replace('"', "&quot;")
+
+
+def sentence(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def heading(text: str) -> str:
+    """Keep a number on the same line as the word before it, as in AirPods 4."""
+    return re.sub(r" (?=\d)", "&nbsp;", h(text))
 
 
 def day(date: str) -> str:
@@ -63,7 +71,7 @@ def plain_citation(e: dict) -> str:
     version = version_value(e)
     version_suffix = f" ({version})" if version else ""
     text = f"{SITE['author_citation'].split(',')[0]}, T. ({year}). {e['full_title']}{version_suffix}. {e['publisher']}. {doi_url(e)}"
-    return "\n".join(textwrap.wrap(text, 78))
+    return text
 
 
 def bibtex(e: dict) -> str:
@@ -106,7 +114,7 @@ def latest_block() -> str:
         target = f"./{paper_path(e)}" if paper else h(e["url"])
         out += [
             '          <li class="entry">',
-            f'            <p class="entry-meta">{day(e["date"])} <span class="tag">{h(e["kind"].capitalize())}</span></p>',
+            f'            <p class="entry-meta">{day(e["date"])} <span class="tag">{h(sentence(e["kind"]))}</span></p>',
             '            <div class="entry-body">',
             f'              <h3><a href="{target}">{h(e["title"])}</a></h3>',
             f'              <p>{h(e["home_summary"])}</p>',
@@ -132,7 +140,7 @@ def papers_block() -> str:
         cite = h(plain_citation(e))
         out += [
             f'          <li class="entry" id="{e["id"]}">',
-            f'            <p class="entry-meta">{day(e["date"])} <span class="tag">{h(e["status"].capitalize())}</span>'
+            f'            <p class="entry-meta">{day(e["date"])} <span class="tag">{h(sentence(e["status"]))}</span>'
             + (f' <span>Version {h(version_value(e))}</span>' if version_value(e) else "") + f' <span>{h(e["license"])}</span></p>',
             '            <div class="entry-body">',
             f'              <h3><a href="./{paper_path(e)}">{h(e["title"])}</a></h3>',
@@ -316,7 +324,7 @@ def paper_page(e: dict) -> str:
       <div class="container record-head">
         <div>
           <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
-          <h1>{h(e['title'])}</h1>
+          <h1>{heading(e['title'])}</h1>
           <p class="lead">{h(e['subtitle'])}</p>
           <div class="actions">
             <a class="btn btn-primary" href="{h(e['pdf'])}">Read the paper (PDF)</a>
@@ -327,7 +335,7 @@ def paper_page(e: dict) -> str:
           <dt>Published</dt>
           <dd>{day(e['date'])}</dd>
           <dt>Type</dt>
-          <dd>{h(e['status'].capitalize())}</dd>
+          <dd>{h(sentence(e['status']))}</dd>
 {version_fact}          <dt>License</dt>
           <dd>{h(e['license'])}</dd>
           <dt>DOI</dt>
