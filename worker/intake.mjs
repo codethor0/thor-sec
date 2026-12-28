@@ -187,14 +187,16 @@ export async function handleIntake(request, env, { deliveryTimeoutMs = DELIVERY_
   if (raw === null) return reply(413, "Request too large.");
   const params = new URLSearchParams(raw);
 
-  if (params.get(HONEYPOT)) return accepted();
+  // Form fillers and browser extensions can fill the hidden field for a real person,
+  // so never show the confirmation page for a request that was not recorded.
+  if (params.get(HONEYPOT)) return reply(400, "The request was not recorded because it looked automated. A form filler or browser extension can cause this.");
 
   const data = validate(params);
   if (!data) return reply(400, "The request is missing required fields or contains invalid values. Please go back and check the form.");
 
   if (!env.INTAKE_GITHUB_TOKEN) return reply(503, "The request form is temporarily unavailable.");
   const { title, body } = buildIssue(data, crypto.randomUUID(), new Date().toISOString());
-  let ok = false;
+  let status = 0;
   try {
     const res = await fetch(`https://api.github.com/repos/${INTAKE_REPO}/issues`, {
       method: "POST",
@@ -208,12 +210,14 @@ export async function handleIntake(request, env, { deliveryTimeoutMs = DELIVERY_
       body: JSON.stringify({ title, body }),
       signal: AbortSignal.timeout(deliveryTimeoutMs),
     });
-    ok = res.status === 201;
+    status = res.status;
   } catch {
-    ok = false;
+    // Timeout or network failure: GitHub may or may not have saved the request.
   }
-  if (!ok) return reply(503, "The request could not be recorded right now.");
-  return accepted();
+  if (status === 201) return accepted();
+  // Only a 4xx answer shows that nothing was saved.
+  if (status >= 400 && status < 500) return reply(503, "The request could not be recorded right now.");
+  return reply(503, "The request could not be confirmed. It may or may not have been recorded. Sending it again is fine, even if that creates a duplicate.");
 }
 
 // The Workers runtime used for local development does not start if a named export is a bare string

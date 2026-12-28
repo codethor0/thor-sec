@@ -85,9 +85,11 @@ for (const [label, fields] of [
   });
 }
 
-test("honeypot returns generic success without filing", async () => {
-  const res = await handleIntake(req({ ...VALID, website: "spam" }), env());
-  assert.equal(res.status, 303);
+test("a filled hidden field is refused openly, never shown as recorded", async () => {
+  const res = await handleIntake(req({ ...VALID, website: "https://example.org" }), env());
+  assert.equal(res.status, 400);
+  assert.equal(res.headers.get("Location"), null);
+  assert.match(await res.text(), /not recorded[\s\S]*email /);
   assert.equal(calls.length, 0);
 });
 
@@ -292,6 +294,20 @@ test("only a created issue counts as delivered", async () => {
     assert.equal(res.status, 503, `downstream ${status}`);
     assert.equal(res.headers.get("Location"), null);
   }
+});
+
+test("the message says when the outcome is unknown", async () => {
+  const text = async (reply) => {
+    globalThis.fetch = reply;
+    return (await handleIntake(req(VALID), env())).text();
+  };
+  for (const status of [401, 403, 404, 422, 429]) {
+    assert.match(await text(async () => new Response("", { status })), /could not be recorded/, `downstream ${status}`);
+  }
+  for (const status of [200, 202, 500, 502, 504]) {
+    assert.match(await text(async () => new Response("", { status })), /may or may not have been recorded/, `downstream ${status}`);
+  }
+  assert.match(await text(async () => { throw new Error("network down"); }), /may or may not have been recorded/);
 });
 
 // ---- the module must start on the Workers runtime, which is stricter than Node.js about exports

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -91,6 +92,12 @@ SUPPORT_LINKS = {
 }
 SUPPORT_LINK_WORDS = {"monthly": "monthly", "one-time": "one-time", "sponsors": "github"}
 SUPPORT_PAGES = (Path("index.html"), Path("support.html"))
+# What support.html must say beside each payment link: (kind, heading, start of the description).
+SUPPORT_CARDS = {
+    "one-time": ("One-time", "$50, paid once", "A single payment through Stripe. Nothing recurs."),
+    "monthly": ("Monthly", "$9 every month", "A recurring payment through Stripe that continues until it is canceled."),
+    "sponsors": ("GitHub Sponsors", "An amount you choose", "Sponsor once or on a recurring basis with a GitHub account."),
+}
 FUNDING_FILE = "github: codethor0\ncustom: https://codethor0.github.io/thor-sec/support.html\n"
 PAYMENT_HOSTS = (
     "stripe.com", "stripe.me", "paypal.com", "paypal.me", "ko-fi.com", "patreon.com", "buymeacoffee.com",
@@ -312,6 +319,35 @@ def check_support_links(pages: dict[Path, PageParser], texts: dict[Path, str]) -
     return errors
 
 
+def plain(markup: str) -> str:
+    return " ".join(unescape(re.sub(r"<[^>]+>", " ", markup)).split())
+
+
+def check_support_cards(texts: dict[Path, str]) -> list[str]:
+    """The amount and schedule shown beside a payment link must match the approved ones."""
+    errors: list[str] = []
+    page = Path("support.html")
+    seen: set[str] = set()
+    for card in re.findall(r'<li class="card">.*?</li>', texts.get(page, ""), re.S):
+        kinds = [kind for kind, url in SUPPORT_LINKS.items() if f'href="{url}"' in card]
+        if len(kinds) > 1:
+            errors.append(f"{page}: one card holds several payment links: {', '.join(kinds)}")
+        for kind in kinds:
+            seen.add(kind)
+            parts = [plain(m) for m in re.findall(r'<(?:p|h3)\b[^>]*>(.*?)</(?:p|h3)>', card, re.S)]
+            wanted = SUPPORT_CARDS[kind]
+            if parts[:2] != list(wanted[:2]) or len(parts) != 3 or not parts[2].startswith(wanted[2]):
+                errors.append(f"{page}: the {kind} card must read {' / '.join(wanted)!r}")
+    for kind in SUPPORT_CARDS.keys() - seen:
+        errors.append(f"{page}: the {kind} card is missing")
+    approved = sorted(a for _, heading, _ in SUPPORT_CARDS.values() for a in re.findall(r"\$\d[\d,.]*\d|\$\d", heading))
+    for rel, text in texts.items():
+        amounts = sorted(re.findall(r"\$\s?\d[\d,.]*\d|\$\s?\d", unescape(text)))
+        if amounts != (approved if rel == page else []):
+            errors.append(f"{rel}: amount outside the approved support cards: {', '.join(amounts) or 'none found'}")
+    return errors
+
+
 def check_shared_chrome(texts: dict[Path, str]) -> list[str]:
     """Navigation and footer are repeated in every static page, so every copy must match the home page."""
     def block(text: str, tag: str) -> str:
@@ -405,6 +441,7 @@ def main() -> None:
     texts = {rel: (ROOT / rel).read_text(encoding="utf-8") for rel in pages}
     records = ("README.md", "ARCHITECTURE.md", "SECURITY.md", "feed.xml", "scripts/research.json", "scripts/case_studies.json")
     errors.extend(check_support_links(pages, {**texts, **{Path(r): (ROOT / r).read_text(encoding="utf-8") for r in records}}))
+    errors.extend(check_support_cards(texts))
     errors.extend(check_shared_chrome(texts))
     errors.extend(check_path_style(pages))
     # Hidden folders and dependencies are never published as pages.

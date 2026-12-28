@@ -125,6 +125,7 @@ Each command exits with status 0 on success. The audit ends with `STATIC SITE AU
 | `BUILD OUT OF DATE` | A generated page and its JSON record differ. Run the named builder without `--check` and review the result. |
 | `unapproved payment link` | A page links to a payment address that is not in `SUPPORT_LINKS` in `scripts/site_audit.py`. Do not edit the list to make it pass. Confirm the address in the payment account first. |
 | `link text ... does not match` | A monthly link is labeled one-time, or the reverse. |
+| `must read` or `amount outside` | An amount or schedule differs from `SUPPORT_CARDS` in `scripts/site_audit.py`, or appears somewhere other than the support page. Compare it with checkout before editing either one. |
 | `nav differs` or `footer differs` | A page has its own version of the navigation or footer. Copy the block from `index.html`. Case-study pages take theirs from `scripts/build_case_studies.py`, and paper pages copy `research.html`. |
 | `page is not covered by this audit` | A new HTML page is missing from `HTML_FILES` in `scripts/site_audit.py`. |
 | `is indexable but not listed` | Add the page to `sitemap` in `scripts/research.json` and run `python3 scripts/build_research.py`. |

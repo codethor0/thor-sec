@@ -83,6 +83,52 @@ class SupportLinks(unittest.TestCase):
         self.assertEqual(self.check({OTHER: "<p>Payment is made through Stripe.</p>"}), [])
 
 
+class SupportCards(unittest.TestCase):
+    """Deliberate changes to the real support page. Each one must be caught."""
+
+    page = (audit.ROOT / SUPPORT).read_text(encoding="utf-8")
+
+    def check(self, old: str = "", new: str = "", **extra: str) -> list[str]:
+        self.assertIn(old, self.page)
+        return audit.check_support_cards({SUPPORT: self.page.replace(old, new) if old else self.page, **{Path(f"{k}.html"): v for k, v in extra.items()}})
+
+    def test_published_page_passes(self):
+        self.assertEqual(self.check(), [])
+
+    def test_wrong_amount_fails(self):
+        for old, new in (("$50, paid once", "$500, paid once"), ("$9 every month", "$90 every month"), ("$9 every month", "9 dollars every month")):
+            self.assertTrue(any("must read" in e for e in self.check(old, new)), new)
+
+    def test_wrong_schedule_fails(self):
+        for old, new in (
+            ("$9 every month", "$9, paid once"),
+            ("$50, paid once", "$50 every month"),
+            ('card-kind">Monthly', 'card-kind">One-time'),
+            ("Nothing recurs.", "Renews every year."),
+            ("A recurring payment through Stripe", "A single payment through Stripe"),
+        ):
+            self.assertTrue(any("must read" in e for e in self.check(old, new)), new)
+
+    def test_swapped_destinations_fail_even_if_the_link_text_moves_too(self):
+        one = f'href="{ONE_TIME}">Give one-time support'
+        month = f'href="{MONTHLY}">Support monthly'
+        swapped = self.page.replace(one, "TMP").replace(month, one).replace("TMP", month)
+        self.assertEqual(len([e for e in audit.check_support_cards({SUPPORT: swapped}) if "must read" in e]), 2)
+
+    def test_second_payment_link_in_a_card_fails(self):
+        extra = f'<a href="{MONTHLY}">Support monthly</a></div>'
+        errors = self.check('Give one-time support</a>\n            </div>', f"Give one-time support</a>{extra}")
+        self.assertTrue(any("several payment links" in e for e in errors), errors)
+
+    def test_removed_card_fails(self):
+        self.assertTrue(any("monthly card is missing" in e for e in self.check(MONTHLY, "https://example.org/")))
+
+    def test_amount_elsewhere_fails(self):
+        self.assertTrue(any("amount outside" in e for e in self.check(work="<p>Reviews start at $750.</p>")))
+        self.assertTrue(any("amount outside" in e for e in self.check(work="<p>Reviews start at &#36;750.</p>")))
+        self.assertTrue(any("amount outside" in e for e in self.check("Nothing recurs.", "Nothing recurs. A $5 fee applies.")))
+
+
 class SharedChrome(unittest.TestCase):
     def test_same_chrome_passes_across_depth_and_current_page(self):
         nested = (NAV + FOOTER).replace("./", "../").replace("<a href", '<a aria-current="page" href', 1)
