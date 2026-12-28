@@ -51,7 +51,7 @@ The only server-side logic is `worker/intake.mjs`, which runs on the Cloudflare 
 - Delivery: the Worker waits up to 10 seconds for GitHub. Only a `201 Created` response counts as delivered. Anything else, including a timeout, returns a generic 503 and never the confirmation page. After a timeout or a server error the request may still have been recorded. The message says so, and a retry can create a duplicate, which is closed by hand.
 - Errors return generic plain-text messages that point to the email fallback. The email link on the commission page always remains available.
 - Trade-off: the rate limit has one shared key, so a burst of abusive traffic can temporarily delay legitimate submissions; email remains the fallback. Cloudflare counts each of its locations separately and the counts are approximate, so this is a brake on bursts and not a strict worldwide limit.
-- Tests: `node --test worker/intake.test.mjs` runs in CI.
+- Tests: `node --test worker/intake.test.mjs` runs in CI and sends nothing. `scripts/intake-selftest.sh --live` is a manual check of the deployed form. It files one labeled request in the private repository and closes it, and it refuses to run without `--live`.
 
 ## Payment boundary
 
