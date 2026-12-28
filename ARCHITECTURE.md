@@ -70,7 +70,7 @@ The only server-side logic is `worker/intake.mjs`, which runs on the Cloudflare 
 
 ## Public previews and contact
 
-Each page uses the canonical host for the Open Graph and Twitter image. Use a new file name containing the first 12 characters of the PNG SHA-256 when the card changes, and keep it under 600 KB, the limit WhatsApp documents for link previews. Refresh the legacy social card as well for clients with older HTML. Keep previously published file names available. The static audit compares card bytes, image dimensions, links and the version parameters on styles and icons. After edits, refresh references in HTML and both page generators. Include new assets in the mirror verification list. No runtime cache clearing or splash script is needed. Existing shared posts may keep their original preview.
+Each page uses the canonical host for the Open Graph and Twitter image. Use a new file name containing the first 12 characters of the PNG SHA-256 when the card changes, add it to `PUBLISHED_CARDS` in `scripts/site_audit.py`, and keep it under 600 KB, the limit WhatsApp documents for link previews. Refresh the legacy social card as well for clients with older HTML. Keep previously published file names available. The static audit compares card bytes, image dimensions, links and the version parameters on styles and icons. After edits, refresh references in HTML and both page generators. Include new assets in the mirror verification list. No runtime cache clearing or splash script is needed. Existing shared posts may keep their original preview.
 
 Every footer links to the public contact section. The audit checks email destinations and the visible address in the main contact and fallback paths. It cannot establish delivery.
 
@@ -82,7 +82,7 @@ The source audit compares recognized payment URLs in the files it scans against 
 
 The audit checks outside hosts against `EXTERNAL_SITES`. It compares sentences matched by its schedule and billing rules with `BILLING_TEXT` in page order. Review changes to these lists against the provider's actual terms.
 
-The audit reads only this repository. It cannot verify a change inside the Stripe or GitHub account, such as a new price or account name. Its other limits include
+The audit reads only this repository. It cannot verify a change inside the Stripe or GitHub account, such as a new price or account name. Its other limits include:
 
 - a payment page on an approved site, other than Stripe and GitHub Sponsors
 - a misleading sentence that uses none of the listed schedule or billing words

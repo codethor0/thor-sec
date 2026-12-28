@@ -487,8 +487,23 @@ class PublicPreviewTests(unittest.TestCase):
     def test_card_changes(self):
         for old, new in (("thor-sec-social-", "old-"), ('name="twitter:image"', 'name="old"'),
                          ('content="630"', 'content="640"'), ('content="1200"', 'content="600"'),
-                         ('</head>', '<meta property="og:image" content="old"></head>')):
+                         ('</head>', '<meta property="og:image" content="old"></head>'),
+                         ('</head>', '<meta property="og:image:url" content="https://codethor0.github.io/other.png"></head>')):
             self.assertTrue(audit.check_public_previews(self.home(old, new)), old)
+
+    def test_preview_text_belongs_to_the_page(self):
+        for old in ('property="og:title" content="', 'name="twitter:title" content="', 'property="og:description" content="',
+                    'name="twitter:description" content="', 'property="og:url" content="', "<title>"):
+            errors = audit.check_public_previews(self.home(old, old + "Research "))
+            self.assertTrue(any("must match the page" in e for e in errors), old)
+
+    def test_card_file_mistakes(self):
+        with mock.patch.object(audit, "PNG_END", b"another ending"):
+            self.assertTrue(any("cut off" in e for e in audit.check_public_previews(self.home())))
+        with mock.patch.object(audit, "PUBLISHED_CARDS", audit.PUBLISHED_CARDS + ("assets/earlier.png",)):
+            self.assertTrue(any("missing: assets/earlier.png" in e for e in audit.check_public_previews(self.home())))
+        with mock.patch.object(audit, "PUBLISHED_CARDS", ()):
+            self.assertTrue(any("add assets/" in e for e in audit.check_public_previews(self.home())))
 
     def test_card_stays_small_enough_for_messaging_apps(self):
         size = (audit.ROOT / "assets/thor-sec-social-card.png").stat().st_size
@@ -508,6 +523,13 @@ class PublicPreviewTests(unittest.TestCase):
         for old, new in (('mailto:codethor@gmail.com', 'mailto:other@example.org'),
                          ('?subject=', '?cc='), ('>codethor@gmail.com</a>', '>Email</a>')):
             self.assertTrue(audit.check_public_contact(self.home(old, new)), old)
+
+    def test_contact_wording(self):
+        old = ">codethor@gmail.com</a>"
+        for new in (">Email codethor@gmail.com</a>", ">codethor@gmail.com.</a>"):
+            self.assertEqual(audit.check_public_contact(self.home(old, new)), [], new)
+        for new in (">Email other@example.org</a>", ">xcodethor@gmail.com</a>", ">codethor@gmail.com.example.org</a>"):
+            self.assertTrue(audit.check_public_contact(self.home(old, new)), new)
 
 
 if __name__ == "__main__":

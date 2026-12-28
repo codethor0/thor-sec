@@ -136,6 +136,9 @@ LOCAL_PREVIEW = "127.0.0.1:8080"  # README only
 FORM_PAGE = Path("work.html")
 # WhatsApp documents a 600 KB limit for link preview images.
 MAX_CARD_BYTES = 600_000
+# Every link preview image ever published. Shared posts keep asking for the old names, so add to this list and never remove from it.
+PUBLISHED_CARDS = ("assets/thor-sec-social-card.png", "assets/thor-sec-social-c0ac4343bc6f.png")
+PNG_END = b"\0\0\0\0IEND\xaeB`\x82"
 FORM_ACTION = "https://thor-sec.codethor0.workers.dev/api/request"
 FORM_ACTION_CSP = "form-action https://thor-sec.codethor0.workers.dev https://codethor0.github.io"
 # name: maxlength (None for selects/checkboxes); must mirror worker/intake.mjs FIELDS.
@@ -218,6 +221,8 @@ class PageParser(HTMLParser):
         self.path = path
         self.meta: dict[str, list[str]] = {}
         self.resources: dict[str, list[str]] = {}
+        self.title = ""
+        self._in_title = False
         self.ids: list[str] = []
         self.links: list[tuple[str, str]] = []
         self.csp: str | None = None
@@ -242,10 +247,14 @@ class PageParser(HTMLParser):
 
     def handle_data(self, data: str):
         self.blocks[-1].append(data)
+        if self._in_title:
+            self.title += data
         if self._anchor is not None:
             self._anchor_text.append(data)
 
     def handle_endtag(self, tag: str):
+        if tag.lower() == "title":
+            self._in_title = False
         if tag.lower() not in INLINE_TAGS:
             self.blocks.append([])
         if tag.lower() == "select":
@@ -257,6 +266,8 @@ class PageParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs_list):
         tag = tag.lower()
         attrs = {k.lower(): v for k, v in attrs_list if k}
+        if tag == "title" and not self.title:  # Diagrams have titles too. The page title comes first.
+            self._in_title = True
         if tag not in INLINE_TAGS:
             self.blocks.append([])
         self.blocks[-1:-1] = [[attrs[key]] for key in TEXT_ATTRIBUTES if attrs.get(key)]
@@ -518,9 +529,10 @@ def check_public_contact(pages: dict[Path, PageParser]) -> list[str]:
             if (not href.startswith("mailto:" + address) or url.path != address or url.fragment
                     or any(key not in {"subject", "body"} for key, value in headers)):
                 errors.append(f"{rel}: unexpected email destination or header")
-            if "@" in label and label != address:
+            shown = re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", label)
+            if any(found != address for found in shown):
                 errors.append(f"{rel}: visible email and destination must agree")
-            readable |= label == address
+            readable |= address in shown
         if rel in {Path("index.html"), Path("about.html"), FORM_PAGE} and not readable:
             errors.append(f"{rel}: show the email fallback as link text")
     return errors
@@ -535,12 +547,17 @@ def check_public_previews(pages: dict[Path, PageParser]) -> list[str]:
     data = legacy.read_bytes()
     if data[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" or data[16:24] != b"\0\0\x04\xb0\0\0\x02\x76":
         errors.append("social card must be a 1200 by 630 PNG")
+    if not data.endswith(PNG_END):
+        errors.append("social card is cut off: the PNG has no ending")
     if len(data) > MAX_CARD_BYTES:
         errors.append(f"social card is {len(data)} bytes, and WhatsApp shows no picture above {MAX_CARD_BYTES}")
     name = f"assets/thor-sec-social-{sha256(data).hexdigest()[:12]}.png"
     asset = ROOT / name
     if not asset.is_file() or asset.read_bytes() != data:
         errors.append(f"refresh {name} from the social card")
+    if name not in PUBLISHED_CARDS:
+        errors.append(f"add {name} to PUBLISHED_CARDS")
+    errors.extend(f"published link preview image is missing: {card}" for card in PUBLISHED_CARDS if not (ROOT / card).is_file())
     expected = {
         "og:image": CANONICAL_BASE + name, "twitter:image": CANONICAL_BASE + name,
         "og:image:type": "image/png", "og:image:width": "1200", "og:image:height": "630",
@@ -551,6 +568,14 @@ def check_public_previews(pages: dict[Path, PageParser]) -> list[str]:
         for key, value in expected.items():
             if page.meta.get(key) != [value]:
                 errors.append(f"{rel}: unexpected or duplicate {key}")
+        allowed = {"og:image", "og:image:type", "og:image:width", "og:image:height", "og:image:alt", "twitter:image", "twitter:image:alt"}
+        errors.extend(f"{rel}: second preview image in {key}" for key in page.meta if key.startswith(("og:image", "twitter:image")) and key not in allowed)
+        for key, others, value in (
+            ("title", ("og:title", "twitter:title"), page.title.strip()),
+            ("description", ("og:description", "twitter:description"), "".join(page.meta.get("description", []))),
+            ("canonical address", ("og:url",), "".join(page.resources.get("canonical", []))),
+        ):
+            errors.extend(f"{rel}: {other} must match the page {key}" for other in others if not value or page.meta.get(other) != [value])
         for key in ("og:image:alt", "twitter:image:alt"):
             descriptions = page.meta.get(key, [])
             if len(descriptions) != 1 or not descriptions[0].strip():
@@ -564,7 +589,7 @@ def check_public_previews(pages: dict[Path, PageParser]) -> list[str]:
             if rel == NOT_FOUND_PAGE:
                 prefixes = [SITE_PATH, "/"] if kind == "stylesheet" else [SITE_PATH]
             if page.resources.get(kind) != [f"{prefix}{path}?v={version}" for prefix in prefixes]:
-                errors.append(f"{rel}: stale or unexpected {kind} reference")
+                errors.append(f"{rel}: stale or unexpected {kind} reference, expected {path}?v={version}")
     return errors
 
 

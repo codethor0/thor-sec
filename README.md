@@ -140,6 +140,9 @@ These commands work offline and never contact production. Each one exits with st
 | `must read` or `amount outside` | An amount or schedule differs from `SUPPORT_CARDS` in `scripts/site_audit.py`, or appears somewhere other than the support page. Compare it with checkout before editing either one. |
 | `nav differs` or `footer differs` | A page has its own version of the navigation or footer. Copy the block from `index.html`. Case-study pages take theirs from `scripts/build_case_studies.py`, and paper pages copy `research.html`. |
 | `needs a contrast of at least`, `may use only colors defined in :root` or `not approved` | A color in `styles.css` is too faint, is written outside the first `:root` block, or is used on the wrong surface. Use one of the existing colors, or define a readable one there. |
+| `stale or unexpected ... reference` | `styles.css` or an icon changed, so its address needs the new version shown in the message. Update it on every page and in `scripts/build_research.py` and `scripts/build_case_studies.py`, then run both builders. |
+| `social card`, `preview image` or `PUBLISHED_CARDS` | The link preview picture changed or is missing. See "Public previews and contact" in [ARCHITECTURE.md](ARCHITECTURE.md). |
+| `must match the page` | The title, description or address used in link previews differs from the page itself. |
 | `page is not covered by this audit` | A new HTML page is missing from `HTML_FILES` in `scripts/site_audit.py`. |
 | `is indexable but not listed` | Add the page to `sitemap` in `scripts/research.json` and run `python3 scripts/build_research.py`. |
 | `security.txt: Expires value is not in the future` | Review the disclosure contact, then set a new date in `.well-known/security.txt`. |

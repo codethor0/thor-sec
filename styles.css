@@ -437,7 +437,7 @@ main > .hero > .hero-grid {
 
 .hero h1 {
   margin: 1.35rem 0;
-  font-size: clamp(2rem, 1.5rem + 2.5vw, 3.75rem);
+  font-size: min(clamp(2rem, 1.5rem + 2.5vw, 3.75rem), 12.5vw);
   font-weight: 620;
   line-height: 1.12;
   letter-spacing: -0.025em;
