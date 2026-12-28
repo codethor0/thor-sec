@@ -101,6 +101,8 @@ body {
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.65;
+  /* Long DOIs, addresses, and URLs wrap instead of widening the page at large text sizes. */
+  overflow-wrap: break-word;
   color: var(--text-body);
   background-color: var(--bg);
   background-image:
@@ -973,7 +975,63 @@ main a[href^="https://"]:not(.btn)::after {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
 }
 
+/* Support and sponsorship */
+
+.card-action {
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.card-grid + .note,
+.actions + .note,
+.request-form + .note,
+.steps + p {
+  margin-top: 1.25rem;
+}
+
+.inline-links li {
+  min-width: 0;
+}
+
+.brief {
+  margin-bottom: 1rem;
+}
+
+.fact-list {
+  display: grid;
+  grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr);
+  gap: 0.6rem 1.25rem;
+  margin: 0;
+}
+
+.fact-list dt {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.fact-list dd {
+  max-width: var(--measure);
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .fact-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.15rem;
+  }
+
+  .fact-list dd {
+    margin-bottom: 0.75rem;
+  }
+}
+
 /* Research request form */
+
+.hint {
+  max-width: var(--measure);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
 
 .request-form fieldset {
   margin: 0 0 1.25rem;

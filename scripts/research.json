@@ -9,7 +9,7 @@
   "sitemap": [
     {
       "path": "",
-      "lastmod": "2026-11-17"
+      "lastmod": "2026-12-28"
     },
     {
       "path": "research.html",
@@ -17,7 +17,15 @@
     },
     {
       "path": "work.html",
-      "lastmod": "2026-09-28"
+      "lastmod": "2026-12-28"
+    },
+    {
+      "path": "sponsorship.html",
+      "lastmod": "2026-12-28"
+    },
+    {
+      "path": "support.html",
+      "lastmod": "2026-12-28"
     },
     {
       "path": "about.html",
@@ -29,7 +37,7 @@
     },
     {
       "path": "security.html",
-      "lastmod": "2026-09-28"
+      "lastmod": "2026-12-28"
     },
     {
       "path": "now.html",

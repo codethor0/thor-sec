@@ -26,7 +26,9 @@ No custom domain is in use. GitHub Pages is never redirected to the mirror.
 - No cookies, browser analytics, advertising trackers, or visitor counters.
 - No third-party runtime assets. The Inter typeface is self-hosted in `assets/fonts/` under the SIL Open Font License 1.1.
 - `form-action 'none'` on every page except `work.html`, whose policy allows only the intake endpoint host and the canonical host (for the post-submit redirect); `object-src 'none'`, `frame-src 'none'`, `worker-src 'none'`, `frame-ancestors 'none'` (mirror header).
-- `Referrer-Policy: no-referrer` everywhere.
+- `Referrer-Policy: no-referrer` on every page except `work.html`, which uses `strict-origin`. Browsers send `Origin: null` with a form posted from a `no-referrer` page, and the intake Worker rejects that.
+- Navigation and footer are repeated in every static page. The audit fails if any copy differs from `index.html`.
+- Every HTML page in the repository must be covered by the audit, and the sitemap must list exactly the indexable pages.
 - HSTS is not set by this repository.
 - CI (`.github/workflows/site-check.yml`) runs the fail-closed static audit on every push to main and every pull request targeting main.
 - `main` is protected by a repository ruleset: no deletion or force pushes, linear history only, and every commit must carry a GitHub-verified signature.
@@ -35,27 +37,65 @@ No custom domain is in use. GitHub Pages is never redirected to the mirror.
 
 The repository is public, and GitHub Pages publishes it as-is, so nothing in it is secret. The Cloudflare mirror serves only public site files: repository internals and tooling (`.git`, `.github`, `scripts`, `worker`, `README.md`, `SECURITY.md`, `ARCHITECTURE.md`, `LICENSE`, `wrangler.jsonc`, `.assetsignore`, `.gitignore`, `.nojekyll`) are excluded from the Cloudflare upload by `.assetsignore` and by the deploy script's allowlist, and the deploy script verifies they return 404.
 
-## Research-request intake
+## Request intake
 
 The only server-side logic is `worker/intake.mjs`, which runs on the Cloudflare mirror for exactly one path, `POST /api/request` (`run_worker_first`). Every other path is served from static assets.
 
 - Input: the plain HTML form on `work.html`, `application/x-www-form-urlencoded` only, 24 KiB maximum, no file uploads.
-- Checks, in order: method, `Origin` (the canonical host or the mirror host only), content type, size, native rate limit (5 requests per 60 seconds for the endpoint as a whole), hidden honeypot field, then strict server-side validation of every field against fixed lengths and allowed values.
+- Request types: commissioned work, sponsorship or other funding, collaboration, and general questions. The type sets the prefix of the private issue title so requests can be sorted. A submission without a type is treated as commissioned work, which keeps older cached copies of the form working.
+- Required fields: request type, name, email, message, and the confirmation box. Authorization status is required by the Worker only for commissioned work.
+- Checks, in order: method, `Origin` (the canonical host or the mirror host only), content type, declared size, native rate limit (5 requests per 60 seconds, shared by all visitors), actual size while reading, hidden honeypot field, then strict server-side validation of every field against fixed lengths and allowed values.
 - Output: an accepted request becomes an issue in the private repository `codethor0/thor-sec-intake`, and the browser is sent a 303 redirect to `request-received.html` on the canonical host. Submitted text is fenced and has `@` mentions and `#` references neutralized.
 - Credential: a fine-grained GitHub token limited to issues on that one repository, stored only as the Cloudflare secret `INTAKE_GITHUB_TOKEN`. It is never committed. If it is missing, the endpoint fails closed with a generic 503.
 - Not recorded: visitor IP address, User-Agent, location, cookies, or raw request headers. Worker observability and logging are disabled.
+- Delivery: the Worker waits up to 10 seconds for GitHub. Only a `201 Created` response counts as delivered. Anything else, including a timeout, returns a generic 503 and never the confirmation page. After a timeout the request may still have been recorded, so a retry can create a duplicate.
 - Errors return generic plain-text messages that point to the email fallback. The email link on the commission page always remains available.
-- Trade-off: the rate limit is global to the endpoint, so a burst of abusive traffic can temporarily delay legitimate submissions; email remains the fallback.
+- Trade-off: the rate limit has one shared key, so a burst of abusive traffic can temporarily delay legitimate submissions; email remains the fallback. Cloudflare counts each of its locations separately and the counts are approximate, so this is a brake on bursts and not a strict worldwide limit.
 - Tests: `node --test worker/intake.test.mjs` runs in CI.
 
 ## Payment boundary
 
-THOR-SEC never collects or processes payment data. Commissioned research is paid through an external Stripe invoice or payment link only after a written scope and fee are agreed. The research-support links are separate from commissioned work.
+THOR-SEC never collects or processes payment data. Commissioned and sponsored research is paid through an external Stripe invoice or payment link, or GitHub Sponsors, only after written terms are agreed. The support links are separate from both.
+
+The approved payment destinations are listed once, as `SUPPORT_LINKS` in `scripts/site_audit.py`. The audit fails if any page or document links to another payment address, if a link's text does not match its billing frequency, if a support page is missing an option, or if `.github/FUNDING.yml` changes. The audit reads only this repository. It cannot see a change made inside the Stripe or GitHub account, such as a new price or account name, so the amounts on `support.html` need a manual check against checkout.
+
+## Third parties
+
+| Service | Used for | What it receives |
+| --- | --- | --- |
+| GitHub Pages | Canonical hosting | Ordinary web request data from every visitor |
+| Cloudflare Workers | Mirror hosting and the form endpoint | Ordinary web request data from mirror visitors, and form submissions in transit |
+| GitHub (private repository) | Storing accepted requests | The fields the sender filled in |
+| Stripe | One-time and monthly support, invoices | Payment details entered on Stripe's own pages |
+| GitHub Sponsors | Sponsorships | Payment details entered on GitHub |
+| Email provider | Direct contact and the form fallback | Messages the sender chooses to email |
+| Zenodo | Archived papers and DOIs | Requests from visitors who follow a paper link |
+
+THOR-SEC does not control the logging or retention of these services.
 
 ## Data minimization
 
 Initial contact must not include secrets, credentials, customer data, exploit code, or confidential logs. Sensitive material is exchanged only after a channel is agreed for an accepted engagement.
 
+## Configuration
+
+| Name | Kind | Where it is set |
+| --- | --- | --- |
+| `INTAKE_GITHUB_TOKEN` | Secret | Cloudflare Worker secret. Never committed. |
+| `INTAKE_LIMITER` | Rate limit binding | `wrangler.jsonc` |
+| `ASSETS` | Static assets binding | `wrangler.jsonc` |
+| `THOR_SEC_REPO` | Optional local path | Environment of the deploy script |
+
+## Changing the form
+
+`work.html` is published by GitHub Pages as soon as a change reaches `main`. The Worker changes only when the mirror is deployed by hand, so for a while the new form talks to the old Worker. Form changes must work with both:
+
+1. Every value a new form sends by default must already be valid for the deployed Worker.
+2. Every field the new Worker adds must have a safe default for the old form.
+3. After the merge, run `scripts/cloudflare-staging-deploy.sh` to bring the Worker up to date.
+
 ## Rollback
 
 Each change is a single commit on `main` that can be reverted with a normal `git revert`. History is never rewritten. Local checkpoint bundles are kept outside the repository. GitHub Pages remains available as the canonical site if the mirror is taken down.
+
+Reverting on `main` restores GitHub Pages. It does not change the Worker, so run the deploy script again to roll the mirror back. If only the form is failing, the email link on the commission page keeps working without either deployment.

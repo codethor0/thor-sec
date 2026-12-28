@@ -48,6 +48,7 @@
             <li><a href="./#projects">Projects</a></li>
             <li><a href="./#writing">Writing</a></li>
             <li><a href="./about.html">About</a></li>
+            <li><a href="./support.html">Support</a></li>
             <li><a class="nav-cta" href="./work.html">Commission</a></li>
           </ul>
         </nav>
@@ -73,7 +74,7 @@
             <h3>Nothing runs in your browser</h3>
             <ul class="bullet-list">
               <li>No JavaScript, cookies, or analytics.</li>
-              <li>One plain research-request form, on the commission page only. It accepts no uploads and records no IP address, browser details, or cookies.</li>
+              <li>One plain request form, on the commission page only. It accepts no uploads and records no IP address, browser details, or cookies.</li>
               <li>No third-party fonts, scripts, or runtime assets.</li>
               <li>Same-origin CSS and images only.</li>
               <li>Light and dark themes follow your device setting. No preference is stored.</li>
@@ -85,7 +86,7 @@
             <ul class="bullet-list">
               <li>Content Security Policy blocks scripts, frames, workers, objects, and network connections, and allows form submission only from the commission page, to the request endpoint and back to this site for the confirmation page.</li>
               <li>Remote images and styles are blocked.</li>
-              <li>Referrer policy is <code>no-referrer</code>.</li>
+              <li>Referrer policy is <code>no-referrer</code>. The commission page sends only the site address, without the page path, because the request endpoint checks where a form came from.</li>
             </ul>
           </li>
           <li class="card">
@@ -97,7 +98,7 @@
               <li>The workflow runs with read-only permissions and a commit-pinned checkout action.</li>
             </ul>
           </li>
-          <li class="card">
+          <li class="card" id="disclosure">
             <p class="card-kind">Disclosure</p>
             <h3>Report an issue</h3>
             <ul class="bullet-list">
@@ -106,8 +107,17 @@
               <li><a href="mailto:codethor@gmail.com">codethor@gmail.com</a></li>
             </ul>
           </li>
+          <li class="card">
+            <p class="card-kind">Payments</p>
+            <h3>Handled by Stripe and GitHub</h3>
+            <ul class="bullet-list">
+              <li>This site has no payment form and never receives card details.</li>
+              <li>Payment links go only to <strong>buy.stripe.com</strong> and <strong>github.com/sponsors/codethor0</strong>. An automated check rejects any other payment address.</li>
+              <li>The <a href="./support.html#ways">support page</a> lists what each checkout should show.</li>
+            </ul>
+          </li>
         </ul>
-        <p class="note">Hosting boundary: the site is served by GitHub Pages. Research requests are received by a single validating endpoint on the Cloudflare mirror and stored privately. Repository content enforces in-document browser controls and CI policy but cannot set every HTTP response header the host sends. External links leave the THOR-SEC boundary.</p>
+        <p class="note">Hosting boundary: the site is served by GitHub Pages. Form submissions are received by a single validating endpoint on the Cloudflare mirror and stored in a private GitHub repository. Repository content enforces in-document browser controls and CI policy but cannot set every HTTP response header the host sends. External links leave the THOR-SEC boundary.</p>
       </div>
     </section>
   </main>
@@ -119,6 +129,8 @@
         <li><a href="./case-studies.html">Case Studies</a></li>
         <li><a href="./inventions.html">Inventions</a></li>
         <li><a href="./work.html">Commission research</a></li>
+        <li><a href="./sponsorship.html">Sponsorship</a></li>
+        <li><a href="./support.html">Support</a></li>
         <li><a href="./about.html">About</a></li>
         <li><a href="./now.html">Now</a></li>
         <li><a href="./security.html">Site security</a></li>

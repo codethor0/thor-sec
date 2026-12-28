@@ -48,6 +48,7 @@
             <li><a href="./#projects">Projects</a></li>
             <li><a href="./#writing">Writing</a></li>
             <li><a href="./about.html">About</a></li>
+            <li><a href="./support.html">Support</a></li>
             <li><a class="nav-cta" aria-current="page" href="./work.html">Commission</a></li>
           </ul>
         </nav>
@@ -102,9 +103,9 @@
         <h2 id="offer-heading">Engagement types</h2>
         <ul class="card-grid card-grid-2">
           <li class="card">
-            <p class="card-kind">Sponsored research</p>
+            <p class="card-kind">Research study</p>
             <h3>A question, answered properly</h3>
-            <p>Fund focused research on a topic you need understood: an attack technique, a defensive design, a class of AI risk. Deliverables are a written report, reproducible artifacts, and a briefing.</p>
+            <p>Commission focused research on a topic you need understood: an attack technique, a defensive design, a class of AI risk. Deliverables are a written report, reproducible artifacts, and a briefing.</p>
           </li>
           <li class="card">
             <p class="card-kind">Architecture review</p>
@@ -122,6 +123,7 @@
             <p>Research reports, whitepapers, and executive or engineering briefings that people can act on.</p>
           </li>
         </ul>
+        <p class="note">Want to fund public research rather than receive a deliverable? See <a href="./sponsorship.html">sponsorship</a>.</p>
       </div>
     </section>
 
@@ -179,11 +181,22 @@
       <div class="container">
         <div class="panel panel-accent">
           <h2 id="request-heading">Start a request</h2>
+          <p class="prose">Use this form for commissioned work, sponsorship, collaboration, or a general question. Short answers are fine, and only the fields marked required are needed. Submitting it does not create an engagement.</p>
           <p class="prose">For an AI workflow review, summarize what the workflow does, the actions it can take, and the decision you need to make. Use a high-level description or a public link for the first inquiry.</p>
-          <p class="prose">Short answers are fine. Fields marked required are needed to review the request. Submitting a request is for scoping only and does not create an engagement.</p>
+          <p class="prose">Reporting a security issue in this site? Use the <a href="./security.html#disclosure">disclosure contact</a> instead.</p>
           <form class="request-form" method="post" action="https://thor-sec.codethor0.workers.dev/api/request" accept-charset="UTF-8">
             <fieldset>
-              <legend>Contact</legend>
+              <legend>About you</legend>
+              <div class="field">
+                <label for="f-category">What is this about? (required)</label>
+                <select id="f-category" name="category" required>
+                  <option value="">Select one</option>
+                  <option value="commission">Commission research or a review</option>
+                  <option value="sponsorship">Sponsorship, grant or other funding</option>
+                  <option value="collaboration">Academic or open-source collaboration</option>
+                  <option value="other">Media or general question</option>
+                </select>
+              </div>
               <div class="field">
                 <label for="f-name">Name (required)</label>
                 <input id="f-name" name="name" type="text" required maxlength="120" autocomplete="name">
@@ -196,13 +209,14 @@
                 <label for="f-organization">Organization</label>
                 <input id="f-organization" name="organization" type="text" maxlength="200" autocomplete="organization">
               </div>
-            </fieldset>
-            <fieldset>
-              <legend>Research</legend>
               <div class="field">
-                <label for="f-question">Research question (required)</label>
-                <textarea id="f-question" name="question" required maxlength="2500" rows="4"></textarea>
+                <label for="f-question">Your question or message (required)</label>
+                <textarea id="f-question" name="question" required maxlength="2500" rows="5"></textarea>
               </div>
+            </fieldset>
+            <fieldset aria-describedby="commission-hint">
+              <legend>For commissioned work</legend>
+              <p class="hint" id="commission-hint">Optional. Skip this part for sponsorship, collaboration, and general questions.</p>
               <div class="field">
                 <label for="f-objective">Objective and intended use of results</label>
                 <textarea id="f-objective" name="objective" maxlength="1500" rows="3"></textarea>
@@ -212,18 +226,14 @@
                 <textarea id="f-scope" name="scope" maxlength="2000" rows="3"></textarea>
               </div>
               <div class="field">
-                <label for="f-authorization">Authorization status (required)</label>
-                <select id="f-authorization" name="authorization" required>
-                  <option value="">Select one</option>
+                <label for="f-authorization">Authorization to examine those systems</label>
+                <select id="f-authorization" name="authorization">
+                  <option value="other">Not applicable or not sure yet</option>
                   <option value="owner">Owner or authorized representative of the systems</option>
                   <option value="written">Written authorization exists</option>
                   <option value="planning">Planning or scoping only</option>
-                  <option value="other">Other / needs discussion</option>
                 </select>
               </div>
-            </fieldset>
-            <fieldset>
-              <legend>Terms</legend>
               <div class="field">
                 <label for="f-timeline">Timeline</label>
                 <input id="f-timeline" name="timeline" type="text" maxlength="200">
@@ -252,7 +262,7 @@
             </div>
             <div class="field field-check">
               <input id="f-confirm" name="confirm" type="checkbox" value="yes" required>
-              <label for="f-confirm">I understand this submission is for scoping only, does not create an engagement, and must not contain secrets, credentials, customer data, exploit code, or confidential logs. (required)</label>
+              <label for="f-confirm">I understand this submission is for discussion only, does not create an engagement, and must not contain secrets, credentials, customer data, exploit code, or confidential logs. (required)</label>
             </div>
             <div class="actions">
               <button class="btn btn-primary" type="submit">Submit request</button>
@@ -271,12 +281,14 @@
         <li><a href="./case-studies.html">Case Studies</a></li>
         <li><a href="./inventions.html">Inventions</a></li>
         <li><a href="./work.html">Commission research</a></li>
+        <li><a href="./sponsorship.html">Sponsorship</a></li>
+        <li><a href="./support.html">Support</a></li>
         <li><a href="./about.html">About</a></li>
         <li><a href="./now.html">Now</a></li>
         <li><a href="./security.html">Site security</a></li>
         <li><a href="./.well-known/security.txt">security.txt</a></li>
         <li><a href="./feed.xml">RSS/Atom</a></li>
-        <li><a href="https://github.com/codethor0/thor-sec" rel="noreferrer">Source</a></li>
+        <li><a href="https://github.com/codethor0/thor-sec">Source</a></li>
       </ul>
       <p>&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
     </div>

@@ -16,6 +16,8 @@ HTML_FILES = [
     Path("research.html"),
     Path("case-studies.html"),
     Path("work.html"),
+    Path("support.html"),
+    Path("sponsorship.html"),
     Path("about.html"),
     Path("inventions.html"),
     Path("security.html"),
@@ -55,6 +57,7 @@ REQUIRED_FILES = [
     Path("assets/thor-sec-social-card.png"),
     Path("assets/favicon.png"),
     Path("assets/apple-touch-icon.png"),
+    Path("scripts/test_site_audit.py"),
     Path("scripts/build_research.py"),
     Path("scripts/research.json"),
     Path("scripts/build_case_studies.py"),
@@ -64,6 +67,8 @@ REQUIRED_FILES = [
     Path("INVENTION-GATE.md"),
 ]
 CANONICAL_BASE = "https://codethor0.github.io/thor-sec/"
+SITE_PATH = "/thor-sec/"
+NOT_FOUND_PAGE = Path("404.html")
 REQUIRED_META = (
     'property="og:title"', 'property="og:description"', 'property="og:url"',
     'property="og:image"', 'property="og:image:alt"', 'property="og:image:width"',
@@ -73,20 +78,36 @@ REQUIRED_META = (
 )
 MISSION = "THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence that they work."
 MISSION_PAGES = (Path("index.html"), Path("about.html"))
-NAV_TARGETS = ("research.html", "case-studies.html", "about.html", "work.html")
-FOOTER_TARGETS = ("research.html", "case-studies.html", "work.html")
+NAV_TARGETS = ("research.html", "case-studies.html", "about.html", "support.html", "work.html")
+FOOTER_TARGETS = ("research.html", "case-studies.html", "work.html", "support.html", "sponsorship.html")
 HOME_REQUEST_LINK = 'href="./work.html#request"'
+HOME_ACTIONS = ("./research.html", "./work.html", "./support.html")
+# The only payment destinations this site may link to. A change here is a change of
+# recipient or billing frequency: check it against the payment account before editing.
+SUPPORT_LINKS = {
+    "monthly": "https://buy.stripe.com/7sY3cobB2bYEdMYa7R3Nm00",
+    "one-time": "https://buy.stripe.com/00w6oA7kM4wc4co5RB3Nm01",
+    "sponsors": "https://github.com/sponsors/codethor0",
+}
+SUPPORT_LINK_WORDS = {"monthly": "monthly", "one-time": "one-time", "sponsors": "github"}
+SUPPORT_PAGES = (Path("index.html"), Path("support.html"))
+FUNDING_FILE = "github: codethor0\ncustom: https://codethor0.github.io/thor-sec/support.html\n"
+PAYMENT_HOSTS = (
+    "stripe.com", "stripe.me", "paypal.com", "paypal.me", "ko-fi.com", "patreon.com", "buymeacoffee.com",
+    "opencollective.com", "liberapay.com", "gofundme.com", "venmo.com", "cash.app", "square.link", "gumroad.com",
+)
 FORM_PAGE = Path("work.html")
 FORM_ACTION = "https://thor-sec.codethor0.workers.dev/api/request"
 FORM_ACTION_CSP = "form-action https://thor-sec.codethor0.workers.dev https://codethor0.github.io"
 # name: maxlength (None for selects/checkboxes); must mirror worker/intake.mjs FIELDS.
 FORM_FIELDS = {
-    "name": "120", "email": "254", "organization": "200", "question": "2500",
+    "category": None, "name": "120", "email": "254", "organization": "200", "question": "2500",
     "objective": "1500", "scope": "2000", "timeline": "200", "budget": "200",
     "notes": "2500", "authorization": None, "publication": None, "website": None, "confirm": None,
 }
 FORM_OPTIONS = {
-    "authorization": {"", "owner", "written", "planning", "other"},
+    "category": {"", "commission", "sponsorship", "collaboration", "other"},
+    "authorization": {"owner", "written", "planning", "other"},
     "publication": {"public", "delayed", "private", "unsure"},
 }
 REQUIRED_ASSET_IGNORES = (".git", ".github", ".wrangler", "scripts", "worker", "wrangler.jsonc", ".assetsignore", "ARCHITECTURE.md", "INVENTION-GATE.md", "README.md", "SECURITY.md")
@@ -134,10 +155,20 @@ class PageParser(HTMLParser):
         self.controls: list[tuple[str, dict[str, str | None]]] = []
         self.options: dict[str, set[str]] = {}
         self._select: str | None = None
+        self.anchors: list[tuple[str, str]] = []
+        self._anchor: str | None = None
+        self._anchor_text: list[str] = []
+
+    def handle_data(self, data: str):
+        if self._anchor is not None:
+            self._anchor_text.append(data)
 
     def handle_endtag(self, tag: str):
         if tag.lower() == "select":
             self._select = None
+        if tag.lower() == "a" and self._anchor is not None:
+            self.anchors.append((self._anchor, " ".join("".join(self._anchor_text).split())))
+            self._anchor = None
 
     def handle_starttag(self, tag: str, attrs_list):
         tag = tag.lower()
@@ -152,6 +183,8 @@ class PageParser(HTMLParser):
             if key.startswith("on"):
                 self.errors.append(f"{self.path}: inline event handler {key}= is forbidden")
 
+        if tag == "a":
+            self._anchor, self._anchor_text = attrs.get("href") or "", []
         if tag == "form":
             self.forms.append(attrs)
         if tag in ("input", "textarea", "select", "button"):
@@ -185,6 +218,9 @@ def resolve_local(base: Path, value: str) -> tuple[Path | None, str | None]:
     if value.startswith("#"):
         return base, value[1:]
 
+    if value.startswith(CANONICAL_BASE):
+        base, value = Path("index.html"), "./" + value[len(CANONICAL_BASE):]
+
     parsed = urlparse(value)
     if parsed.scheme:
         return None, None
@@ -194,8 +230,10 @@ def resolve_local(base: Path, value: str) -> tuple[Path | None, str | None]:
 
     if raw_path in ("", "."):
         target = base
-    elif raw_path in ("./", "/"):
+    elif raw_path in ("./", "/", SITE_PATH):
         target = Path("index.html")
+    elif raw_path.startswith("/"):
+        target = Path(raw_path.removeprefix(SITE_PATH).lstrip("/"))
     else:
         target = Path((base.parent / raw_path).as_posix())
 
@@ -229,7 +267,7 @@ def check_forms(pages: dict[Path, PageParser]) -> list[str]:
         for name, maxlength in FORM_FIELDS.items():
             if name in named and maxlength and named[name].get("maxlength") != maxlength:
                 errors.append(f"{rel}: field {name} must have maxlength={maxlength}")
-        for name in ("name", "email", "question", "authorization", "confirm"):
+        for name in ("category", "name", "email", "question", "confirm"):
             if name in named and "required" not in named[name]:
                 errors.append(f"{rel}: field {name} must be required")
         if named.get("confirm", {}).get("value") != "yes":
@@ -239,6 +277,82 @@ def check_forms(pages: dict[Path, PageParser]) -> list[str]:
         for name, values in FORM_OPTIONS.items():
             if parser.options.get(name) != values:
                 errors.append(f"{rel}: {name} options must be exactly {sorted(values)}")
+    return errors
+
+
+def is_payment_url(url: str) -> bool:
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if host in ("github.com", "www.github.com"):
+        return parsed.path.lower().startswith("/sponsors")
+    return any(host == h or host.endswith("." + h) for h in PAYMENT_HOSTS)
+
+
+def check_support_links(pages: dict[Path, PageParser], texts: dict[Path, str]) -> list[str]:
+    """Payment links must be exactly the approved ones, and their text must match what they charge."""
+    errors: list[str] = []
+    for rel, text in texts.items():
+        for url in sorted(set(re.findall(r"https?://[^\s\"'<>)\]]+", text, re.I))):
+            if is_payment_url(url) and url.rstrip(".,;") not in SUPPORT_LINKS.values():
+                errors.append(f"{rel}: unapproved payment link: {url}")
+    for rel, parser in pages.items():
+        for href, label in parser.anchors:
+            for kind, url in SUPPORT_LINKS.items():
+                if href != url:
+                    continue
+                words = label.lower()
+                others = [word for other, word in SUPPORT_LINK_WORDS.items() if other != kind]
+                if SUPPORT_LINK_WORDS[kind] not in words or any(word in words for word in others):
+                    errors.append(f"{rel}: link text {label!r} does not match the {kind} payment link")
+    for rel in SUPPORT_PAGES:
+        hrefs = {href for href, _ in pages[rel].anchors} if rel in pages else set()
+        for kind, url in SUPPORT_LINKS.items():
+            if url not in hrefs:
+                errors.append(f"{rel}: missing the {kind} support link")
+    return errors
+
+
+def check_shared_chrome(texts: dict[Path, str]) -> list[str]:
+    """Navigation and footer are repeated in every static page, so every copy must match the home page."""
+    def block(text: str, tag: str) -> str:
+        m = re.search(rf"<{tag}\b.*?</{tag}>", text, re.S)
+        return m.group(0).replace(' aria-current="page"', "").replace('"../', '"./').replace(f'"{CANONICAL_BASE}', '"./') if m else ""
+
+    errors: list[str] = []
+    home = texts[Path("index.html")]
+    for rel, text in texts.items():
+        for tag in ("nav", "footer"):
+            if block(text, tag) != block(home, tag):
+                errors.append(f"{rel}: {tag} differs from index.html")
+    return errors
+
+
+def check_path_style(pages: dict[Path, PageParser]) -> list[str]:
+    """Pages use relative paths, which work on both hosts. The 404 page is served at any depth, so it cannot."""
+    errors: list[str] = []
+    for rel, parser in pages.items():
+        values = [value for _, value in parser.links]
+        if rel == NOT_FOUND_PAGE:
+            errors.extend(
+                f"{rel}: relative path breaks inside folders: {value}"
+                for value in values if not value.startswith(("#", "/", "https://", "mailto:"))
+            )
+            errors.extend(f"{rel}: missing stylesheet {css}" for css in (SITE_PATH + "styles.css", "/styles.css") if css not in values)
+        else:
+            errors.extend(f"{rel}: root path works on one host only: {value}" for value in values if re.match(r"/(?!/)", value))
+    return errors
+
+
+def check_inventory(texts: dict[Path, str], found: set[Path], locs: set[str]) -> list[str]:
+    """Every published page is audited, and the sitemap lists exactly the indexable ones."""
+    errors = [f"{rel}: page is not covered by this audit (add it to HTML_FILES)" for rel in sorted(found - set(texts))]
+    for rel, text in texts.items():
+        loc = CANONICAL_BASE + ("" if rel == Path("index.html") else rel.as_posix())
+        hidden = bool(re.search(r'<meta name="robots" content="[^"]*noindex', text))
+        if hidden and loc in locs:
+            errors.append(f"sitemap.xml: {rel} is noindex but listed")
+        if not hidden and loc not in locs:
+            errors.append(f"sitemap.xml: {rel} is indexable but not listed")
     return errors
 
 
@@ -288,6 +402,18 @@ def main() -> None:
 
     errors.extend(check_forms(pages))
 
+    texts = {rel: (ROOT / rel).read_text(encoding="utf-8") for rel in pages}
+    records = ("README.md", "ARCHITECTURE.md", "SECURITY.md", "feed.xml", "scripts/research.json", "scripts/case_studies.json")
+    errors.extend(check_support_links(pages, {**texts, **{Path(r): (ROOT / r).read_text(encoding="utf-8") for r in records}}))
+    errors.extend(check_shared_chrome(texts))
+    errors.extend(check_path_style(pages))
+    # Hidden folders and dependencies are never published as pages.
+    found = {p for p in (f.relative_to(ROOT) for f in ROOT.rglob("*.html")) if not any(part.startswith(".") or part == "node_modules" for part in p.parts)}
+    locs = set(re.findall(r"<loc>([^<]+)</loc>", (ROOT / "sitemap.xml").read_text(encoding="utf-8")))
+    errors.extend(check_inventory(texts, found, locs))
+    if (ROOT / ".github/FUNDING.yml").read_text(encoding="utf-8") != FUNDING_FILE:
+        errors.append(".github/FUNDING.yml: funding destinations changed")
+
     id_maps = {rel: set(parser.ids) for rel, parser in pages.items()}
 
     for rel, parser in pages.items():
@@ -302,7 +428,7 @@ def main() -> None:
                 errors.append(f"{rel}: insecure external URL: {value}")
                 continue
 
-            if parsed.scheme in ("https", "mailto"):
+            if parsed.scheme in ("https", "mailto") and not value.startswith(CANONICAL_BASE):
                 continue
 
             if value.startswith("//"):
@@ -454,7 +580,7 @@ def main() -> None:
             if not m:
                 errors.append(f"{rel}: missing <{block}>")
                 continue
-            hrefs = {h.split("#")[0].lstrip("./") for h in re.findall(r'href="([^"]+)"', m.group(0))}
+            hrefs = {h.split("#")[0].removeprefix(CANONICAL_BASE).lstrip("./") for h in re.findall(r'href="([^"]+)"', m.group(0))}
             for target in targets:
                 if target not in hrefs:
                     errors.append(f"{rel}: {block} must link to {target}")
@@ -463,6 +589,10 @@ def main() -> None:
             errors.append(f"{rel}: mission statement missing or changed")
     if HOME_REQUEST_LINK not in (ROOT / "index.html").read_text(encoding="utf-8"):
         errors.append("index.html: commission call to action must link to work.html#request")
+    hero = re.search(r'<section class="hero".*?</section>', (ROOT / "index.html").read_text(encoding="utf-8"), re.S)
+    hero_actions = tuple(re.findall(r'<a class="btn [^"]*" href="([^"]+)"', hero.group(0))) if hero else ()
+    if hero_actions != HOME_ACTIONS:
+        errors.append(f"index.html: hero actions must be {HOME_ACTIONS}, found {hero_actions}")
 
     invention_data = ROOT / "scripts/invention_publications.json"
     if invention_data.exists():
@@ -552,6 +682,7 @@ def main() -> None:
     print(f"Case-study pages with evidence labels: {len([r for r in HTML_FILES if r.parts[0] == 'case-studies'])}")
     print("Invention publication gate: OK")
     print("Navigation and mission: OK")
+    print("Support links, shared navigation, and page inventory: OK")
 
 
 if __name__ == "__main__":

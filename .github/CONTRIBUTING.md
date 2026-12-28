@@ -22,6 +22,7 @@ The checks need Python 3 and Node.js and make no network requests. Run them befo
 
 ```sh
 python3 scripts/site_audit.py
+python3 scripts/test_site_audit.py
 python3 scripts/build_research.py --check
 python3 scripts/build_case_studies.py --check
 python3 scripts/build_inventions.py --check

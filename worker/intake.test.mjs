@@ -1,7 +1,11 @@
 // Unit tests for worker/intake.mjs. Run: node --test worker/
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, { handleIntake, readBody, SUCCESS_URL, MAX_BODY_BYTES } from "./intake.mjs";
+import { readFile } from "node:fs/promises";
+import worker, * as intake from "./intake.mjs";
+
+const { handleIntake, readBody } = intake;
+const { SUCCESS_URL, MAX_BODY_BYTES, FIELDS, CATEGORY, AUTHORIZATION, PUBLICATION } = intake.constants;
 
 const ORIGIN = "https://codethor0.github.io";
 const VALID = {
@@ -219,4 +223,98 @@ test("body at exactly the limit is read; one byte more is rejected", async () =>
 
 test("empty body is treated as empty input", async () => {
   assert.equal(await readBody({ body: null }), "");
+});
+
+// ---- request categories
+
+for (const [category, label, prefix] of [
+  ["commission", "Commissioned research or review", "Research request"],
+  ["sponsorship", "Sponsorship, grant or other funding", "Sponsorship inquiry"],
+  ["collaboration", "Academic or open-source collaboration", "Collaboration inquiry"],
+  ["other", "Media or general question", "General inquiry"],
+]) {
+  test(`category ${category} is recorded and leads the private title`, async () => {
+    const res = await handleIntake(req({ ...VALID, category }), env());
+    assert.equal(res.status, 303);
+    const issue = JSON.parse(calls[0].init.body);
+    assert.ok(issue.title.startsWith(`${prefix}: Example Org - `), issue.title);
+    assert.ok(issue.body.includes(`### Request type\n\n\`\`\`text\n${label}\n`), issue.body);
+  });
+}
+
+test("a form without a category is filed as a research request", async () => {
+  const res = await handleIntake(req(VALID), env());
+  assert.equal(res.status, 303);
+  assert.match(JSON.parse(calls[0].init.body).title, /^Research request: /);
+});
+
+test("unknown categories are rejected without filing or echoing", async () => {
+  for (const category of ["admin", "__proto__", "constructor", "Sponsorship"]) {
+    const res = await handleIntake(req({ ...VALID, category }), env());
+    assert.equal(res.status, 400, category);
+    assert.ok(!(await res.text()).includes(category));
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("a sponsor can submit only contact details and a message", async () => {
+  const fields = {
+    category: "sponsorship", name: "Test Sponsor", email: "sponsor@example.org",
+    question: "We would like to discuss funding a public project.", confirm: "yes",
+  };
+  const res = await handleIntake(req(fields), env());
+  assert.equal(res.status, 303);
+  assert.equal(calls.length, 1);
+});
+
+test("commissioned requests still need an authorization status", async () => {
+  const { authorization, ...fields } = VALID;
+  assert.equal((await handleIntake(req({ ...fields, category: "commission" }), env())).status, 400);
+  assert.equal((await handleIntake(req(fields), env())).status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("a delivery that hangs ends in a generic 503, never a success redirect", async () => {
+  globalThis.fetch = (url, init) => new Promise((resolve, reject) => {
+    init.signal?.addEventListener("abort", () => reject(init.signal.reason));
+  });
+  const pending = handleIntake(req(VALID), env(), { deliveryTimeoutMs: 20 });
+  const res = await Promise.race([pending, new Promise((r) => setTimeout(r, 1000, null))]);
+  assert.ok(res, "the request did not finish within one second");
+  assert.equal(res.status, 503);
+  assert.equal(res.headers.get("Location"), null);
+});
+
+test("only a created issue counts as delivered", async () => {
+  for (const status of [200, 202, 301, 401, 403, 404, 410, 422, 429, 500, 502]) {
+    globalThis.fetch = async () => new Response("detail", { status });
+    const res = await handleIntake(req(VALID), env());
+    assert.equal(res.status, 503, `downstream ${status}`);
+    assert.equal(res.headers.get("Location"), null);
+  }
+});
+
+// ---- the module must start on the Workers runtime, which is stricter than Node.js about exports
+
+test("the Worker exports only a handler, functions, and plain objects", () => {
+  assert.equal(typeof worker.fetch, "function");
+  for (const [name, value] of Object.entries(intake)) {
+    assert.ok(typeof value === "function" || (typeof value === "object" && value !== null), `${name} is a ${typeof value}`);
+  }
+});
+
+// ---- the published form and the Worker must agree
+
+test("work.html offers exactly the options and lengths the Worker accepts", async () => {
+  const html = await readFile(new URL("../work.html", import.meta.url), "utf8");
+  for (const [name, accepted] of Object.entries({ category: CATEGORY, authorization: AUTHORIZATION, publication: PUBLICATION })) {
+    const select = html.match(new RegExp(`<select [^>]*name="${name}"[^>]*>(.*?)</select>`, "s"))[1];
+    const values = [...select.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]).filter(Boolean);
+    assert.deepEqual(values.sort(), Object.keys(accepted).sort(), name);
+  }
+  for (const [name, [max, required]] of Object.entries(FIELDS)) {
+    const tag = html.match(new RegExp(`<(?:input|textarea) [^>]*name="${name}"[^>]*>`))[0];
+    assert.ok(tag.includes(`maxlength="${max}"`), `${name} maxlength`);
+    assert.equal(/\srequired\b/.test(tag), required, `${name} required`);
+  }
 });
