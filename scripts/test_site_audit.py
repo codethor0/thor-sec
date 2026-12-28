@@ -327,17 +327,25 @@ class LightPresentation(unittest.TestCase):
             (":root { --bg: #0a0c0f; }", "--bg must be defined once"),
             ("@media (max-width: 78rem) { :root { --copy: #b8c2bc; } }", "--copy must be defined once"),
             (".note { --quiet: #c0c8c3; }", "--quiet must be defined once"),
-            ("body { background: #0a0c0f; }", "must use a color defined in :root"),
-            ("main { background: black; }", "must use a color defined in :root"),
+            ("body { background: #0a0c0f; }", "may use only colors defined in :root"),
+            ("main { background: black; }", "may use only colors defined in :root"),
             ("main { background: var(--cover); }", "not approved outside the cover"),
             ("html, .note { background: var(--wash); }", "must stay var(--bg)"),
             (".note { background: rgba(0, 0, 0, 0.9); }", "not approved outside the cover"),
-            (".lead { color: #b8c2bc; }", "must use a color defined in :root"),
-            (".lead { color: hsl(140 8% 75%); }", "must use a color defined in :root"),
+            (".lead { color: #b8c2bc; }", "may use only colors defined in :root"),
+            (".lead { color: hsl(140 8% 75%); }", "may use only colors defined in :root"),
             (".lead { color: var(--rule); }", "is not approved for this surface"),
             (".lead, .hero p { color: var(--cover-text); }", "is not approved for this surface"),
             (".note { color: var(--on-link); background: var(--tint); }", "is not approved for this surface"),
-            ("a:visited { color: purple; }", "must use a color defined in :root"),
+            ("a:visited { color: purple; }", "may use only colors defined in :root"),
+            (":root { --accent: #0645ad; } .note { border-color: var(--accent); }", "may use only colors defined in :root"),
+            (".note { --mark: rgb(6, 69, 173); outline: 2px solid var(--mark); }", "may use only colors defined in :root"),
+            (".note { border-top: 1px solid var(--ruel); }", "may use only colors defined in :root"),
+            (".note { color: var(--ink); background: var(--link); }", "is not approved for this surface"),
+            (".hero-intro { color: var(--ink); }", "is not approved for this surface"),
+            (".hero .btn-primary { color: var(--cover-text); background: var(--bright); }", "is not approved for this surface"),
+            ("main > section { background: var(--link); }", "needs its own text color"),
+            (".heroic { background: var(--cover); }", "not approved outside the cover"),
         ):
             self.assertTrue(any(message in e for e in self.css(new=extra)), extra)
 
@@ -349,7 +357,9 @@ class LightPresentation(unittest.TestCase):
 
     def test_approved_additions_pass(self):
         for extra in (".new { color: var(--quiet); background: var(--wash); border: 1px solid var(--rule); }", ".hero .new { color: var(--bright); background: rgba(0, 0, 0, 0.4); }",
-                      ".new { color: var(--on-link); background: var(--link); }", ".new { color: inherit; background: none; }"):
+                      ".new { color: var(--on-link); background: var(--link); }", ".new { color: inherit; background: none; }",
+                      ".new { border: 1px dashed var(--rule); text-decoration: line-through; background: var(--wash) no-repeat; }", ".new { color: var(--error); border-top: thin solid var(--error); }",
+                      ".new { border-color: LinkText; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); }"):
             self.assertEqual(self.css(new=extra), [], extra)
 
     def test_second_stylesheet_fails(self):
@@ -376,6 +386,7 @@ class StaticDrawings(unittest.TestCase):
     def test_static_drawing_passes(self):
         for extra in ("<title>Surface</title>", '<path fill="url(\'#g\')"/>', '<path fill="url( #g )"/>', '<path fill="#24f48b" stroke="white"/>'):
             self.assertEqual(self.check(extra), [], extra)
+        self.assertEqual(audit.check_svg_assets({Path("assets/x.svg"): '<?xml version="1.0" encoding="UTF-8"?>\n' + self.SVG % '<g aria-hidden="true"/>'}), [])
 
     def test_active_or_remote_content_fails(self):
         for extra in ("<script>1</script>", '<g onload="x()"/>', "<foreignObject/>", '<image href="https://example.org/a.png"/>', '<use xlink:href="#g"/>',

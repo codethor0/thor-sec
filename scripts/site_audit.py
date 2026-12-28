@@ -188,19 +188,24 @@ CONTRAST_PAIRS = (
     ("on-bright", "bright", 4.5), ("on-bright", "bright-hover", 4.5), ("on-bright", "cover-text", 4.5),
     ("field-border", "bg", 3.0),
 )
-PAGE_TEXT = {"ink", "copy", "quiet", "link", "link-hover"}
-COVER_TEXT = {"cover-text", "cover-copy", "bright", "on-bright"}
+PAGE_TEXT = {"ink", "copy", "quiet", "link", "link-hover", "error"}
+COVER_TEXT = {"cover-text", "cover-copy", "bright"}
+TEXT_ON = {"link": "on-link", "link-hover": "on-link", "bright": "on-bright", "bright-hover": "on-bright", "cover-text": "on-bright"}
 PAGE_SURFACES = {"bg", "wash", "tint", "selection", "link", "link-hover"}
 COVER_SURFACES = {"cover", "cover-text", "bright", "bright-hover"}
 COLOR_PROPERTIES = re.compile(r"(?:.*-)?color|background(?:-image)?|border(?:-(?:top|right|bottom|left|block|inline)(?:-start|-end)?)?|outline|fill|stroke|(?:box|text)-shadow|text-decoration|column-rule")
-PLAIN_VALUES = {"none", "solid", "inset", "inherit", "currentcolor", "transparent", "buttontext", "underline", "linear-gradient"}
+PLAIN_VALUES = {
+    "none", "solid", "dashed", "dotted", "double", "thin", "medium", "thick", "inset", "inherit", "currentcolor", "transparent", "linear-gradient",
+    "underline", "overline", "line-through", "repeat", "no-repeat", "center", "top", "right", "bottom", "left",
+    "buttontext", "buttonface", "canvas", "canvastext", "linktext", "highlight", "highlighttext",
+}
 
 # A drawing may use only these elements and attributes.
 SVG_ELEMENTS = {"svg", "title", "desc", "defs", "g", "path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "pattern", "mask", "clipPath", "linearGradient", "radialGradient", "stop"}
 SVG_ATTRIBUTES = {
     "id", "viewBox", "width", "height", "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "d", "points", "offset", "transform",
     "patternUnits", "gradientUnits", "gradientTransform", "maskUnits", "fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity",
-    "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "stop-color", "stop-opacity", "opacity", "mask", "clip-path", "role",
+    "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "stop-color", "stop-opacity", "opacity", "mask", "clip-path", "role", "aria-hidden", "aria-label", "aria-labelledby", "aria-describedby",
 }
 
 
@@ -536,18 +541,23 @@ def check_light_presentation(texts: dict[Path, str], css: str) -> list[str]:
             errors.append(f"styles.css: --{text} needs a contrast of at least {least} on --{surface}")
 
     for selector, body in rules:
-        cover = all(part.strip().startswith(".hero") for part in selector.split(","))
+        cover = all(re.match(r"\.hero(?:-[\w-]+)?(?![\w-])", part.strip()) for part in selector.split(","))
         surfaces = {name for k, v in body if k.startswith("background") for name in re.findall(r"var\(--([\w-]+)\)", v)}
         for name, value in body:
             if name.startswith("--") or not COLOR_PROPERTIES.fullmatch(name):
                 continue
             rest = re.sub(r"var\(--[\w-]+\)|rgba\(0, 0, 0, [\d.]+\)|url\(\S+\)", " ", value)
             words = set(re.findall(r"#\w+|[a-z][\w-]*", re.sub(r"[\d.]+(?:px|r?em|deg|vw)?", " ", rest.lower())))
-            if "#" in rest or words - PLAIN_VALUES:
-                errors.append(f"styles.css: {selector}: {name} must use a color defined in :root, found {value}")
             used = set(re.findall(r"var\(--([\w-]+)\)", value))
-            if name == "color" and used - (PAGE_TEXT | (COVER_TEXT if cover else set()) | ({"on-link"} if surfaces & {"link", "link-hover"} else set())):
-                errors.append(f"styles.css: {selector}: text color {value} is not approved for this surface")
+            if "#" in rest or words - PLAIN_VALUES or used - set(tokens):
+                errors.append(f"styles.css: {selector}: {name} may use only colors defined in :root and plain keywords, found {value}")
+            if name == "color":
+                # Text on a filled surface must match that surface. Otherwise it follows the page or the cover.
+                approved = {TEXT_ON[s] for s in surfaces if s in TEXT_ON} or (COVER_TEXT if cover and not surfaces - {"cover"} else PAGE_TEXT)
+                if used - approved:
+                    errors.append(f"styles.css: {selector}: text color {value} is not approved for this surface")
+            if name.startswith("background") and used & set(TEXT_ON) and "color" not in dict(body) and not selector.endswith(":hover"):
+                errors.append(f"styles.css: {selector}: a filled background needs its own text color")
             if name.startswith("background") and (used - (PAGE_SURFACES | (COVER_SURFACES if cover else set())) or ("rgba" in value and not cover)):
                 errors.append(f"styles.css: {selector}: background {value} is not approved outside the cover")
             if name.startswith("background") and any(re.search(r"(?:^|[\s>])(?:html|body|main|:root)$", part.strip()) for part in selector.split(",")) and value not in ("var(--bg)", "none"):
@@ -574,6 +584,7 @@ def check_svg_assets(files: dict[Path, str]) -> list[str]:
     """Drawings are static: known shapes and colors only, with no way to run code or load a file."""
     errors: list[str] = []
     for rel, text in files.items():
+        text = re.sub(r"\A\s*<\?xml [^>]*\?>", "", text)
         if "<!" in text or "<?" in text:
             errors.append(f"{rel}: SVG files must not contain comments, document types, or processing instructions")
             continue
