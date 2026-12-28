@@ -105,6 +105,14 @@ test("untrusted and missing Origin are rejected", async () => {
   assert.equal(calls.length, 0);
 });
 
+test("the null Origin that browsers send from a no-referrer page is rejected", async () => {
+  // This is why work.html must keep its strict-origin policy. site_audit.py checks that.
+  const res = await handleIntake(req(VALID, { origin: "null" }), env());
+  assert.equal(res.status, 403);
+  assert.match(await res.text(), /email/i);
+  assert.equal(calls.length, 0);
+});
+
 test("wrong content type is rejected", async () => {
   assert.equal((await handleIntake(req(VALID, { type: "application/json" }), env())).status, 415);
   assert.equal((await handleIntake(req(VALID, { type: "multipart/form-data; boundary=x" }), env())).status, 415);

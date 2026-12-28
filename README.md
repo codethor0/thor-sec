@@ -51,6 +51,14 @@ Hosting:
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design and security invariants.
 
+## Request intake
+
+The form on the commission page posts to one endpoint, which files each accepted request as an issue in a private repository. The sender sees the confirmation page only after the request is stored.
+
+The form has no idempotency key, so the endpoint cannot tell a repeated submission from a new one. Pressing the button twice, reloading and resending, or trying again after a timeout can each create another private record. Duplicates are closed by hand. After a timeout or a server error the request may already be stored, and the message to the sender says so.
+
+The email link on the same page works without the form.
+
 Public indexes:
 
 - **Research archive:** https://codethor0.github.io/thor-sec/research.html
