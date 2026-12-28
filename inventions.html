@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'none'; connect-src 'none'; font-src 'self'; media-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <meta name="author" content="Thor Thor">
   <meta name="robots" content="index,follow">
   <title>Inventions | THOR-SEC</title>
@@ -32,27 +32,24 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container">
       <a class="site-brand" href="./">THOR-SEC</a>
-      <div class="header-right">
-        <nav class="site-nav" aria-label="Primary">
-          <ul>
-            <li><a href="./research.html">Research</a></li>
-            <li><a href="./case-studies.html">Case Studies</a></li>
-            <li><a href="./#projects">Projects</a></li>
-            <li><a href="./#writing">Writing</a></li>
-            <li><a href="./about.html">About</a></li>
-            <li><a href="./support.html">Support</a></li>
-            <li><a class="nav-cta" href="./work.html">Commission</a></li>
-          </ul>
-        </nav>
-      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="./research.html">Research</a></li>
+          <li><a href="./case-studies.html">Case studies</a></li>
+          <li><a href="./#projects">Projects</a></li>
+          <li><a href="./#writing">Writing</a></li>
+          <li><a href="./about.html">About</a></li>
+          <li><a href="./support.html">Support</a></li>
+          <li><a class="nav-cta" href="./work.html">Commission research</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
@@ -71,24 +68,36 @@
         <!-- build:public-disclosures:start -->
         <ol class="entry-list">
           <li class="entry" data-disclosure-id="meci">
-            <p class="entry-meta">2026 &middot; <span class="tag">AI memory security</span> &middot; DOI-backed publication</p>
-            <h3><a href="https://doi.org/10.5281/zenodo.23109676">Memory-Egress Cryptographic Interlock (MECI)</a></h3>
-            <p>Hardware-oriented capability-separation model that keeps unreleased protected information unreachable from enabled gated egress channels, with SafeOpen, epoch non-resurrection, executable models, and explicit release boundaries.</p>
+            <p class="entry-meta"><time datetime="2026">2026</time> <span class="tag">AI memory security</span></p>
+            <div class="entry-body">
+              <h3><a href="https://doi.org/10.5281/zenodo.23109676">Memory-Egress Cryptographic Interlock (MECI)</a></h3>
+              <p>Hardware-oriented capability-separation model that keeps unreleased protected information unreachable from enabled gated egress channels, with SafeOpen, epoch non-resurrection, executable models, and explicit release boundaries.</p>
+              <p class="entry-meta">DOI-backed publication</p>
+            </div>
           </li>
           <li class="entry" data-disclosure-id="miam">
-            <p class="entry-meta">2026 &middot; <span class="tag">defensive architecture</span> &middot; DOI-backed publication</p>
-            <h3><a href="https://doi.org/10.5281/zenodo.23001045">Mission-Invariant Architecture Morphing (MIAM)</a></h3>
-            <p>Application-level service-graph morphing with cryptographic epoch isolation and mission-domain state continuity. Appendix A of the paper is a reference claim set released as a defensive publication.</p>
+            <p class="entry-meta"><time datetime="2026">2026</time> <span class="tag">Defensive architecture</span></p>
+            <div class="entry-body">
+              <h3><a href="https://doi.org/10.5281/zenodo.23001045">Mission-Invariant Architecture Morphing (MIAM)</a></h3>
+              <p>Application-level service-graph morphing with cryptographic epoch isolation and mission-domain state continuity. Appendix A of the paper is a reference claim set released as a defensive publication.</p>
+              <p class="entry-meta">DOI-backed publication</p>
+            </div>
           </li>
           <li class="entry" data-disclosure-id="security-stack-engineering">
-            <p class="entry-meta">2026 &middot; <span class="tag">security architecture</span> &middot; public reference implementation</p>
-            <h3><a href="https://github.com/codethor0/security-stack-engineering">Security Stack Engineering (SSE)</a></h3>
-            <p>Layered architecture for governed security operations with explicit inputs, outputs, invariants, and assurance feedback.</p>
+            <p class="entry-meta"><time datetime="2026">2026</time> <span class="tag">Security architecture</span></p>
+            <div class="entry-body">
+              <h3><a href="https://github.com/codethor0/security-stack-engineering">Security Stack Engineering (SSE)</a></h3>
+              <p>Layered architecture for governed security operations with explicit inputs, outputs, invariants, and assurance feedback.</p>
+              <p class="entry-meta">Public reference implementation</p>
+            </div>
           </li>
           <li class="entry" data-disclosure-id="impact-forecast">
-            <p class="entry-meta">2026 &middot; <span class="tag">risk algorithm</span> &middot; public implementation</p>
-            <h3><a href="https://github.com/codethor0/impact-forecast">Impact Forecast Algorithm (IFA)</a></h3>
-            <p>Bayesian-inspired method for updating material-impact probability using explicit evidence likelihood ratios.</p>
+            <p class="entry-meta"><time datetime="2026">2026</time> <span class="tag">Risk algorithm</span></p>
+            <div class="entry-body">
+              <h3><a href="https://github.com/codethor0/impact-forecast">Impact Forecast Algorithm (IFA)</a></h3>
+              <p>Bayesian-inspired method for updating material-impact probability using explicit evidence likelihood ratios.</p>
+              <p class="entry-meta">Public implementation</p>
+            </div>
           </li>
         </ol>
         <!-- build:public-disclosures:end -->
@@ -96,14 +105,14 @@
     </section>
 
     <section aria-labelledby="policy-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="policy-heading">Patent status policy</h2>
         <p class="prose">No work on this page is described as patented, patent-pending, or filed unless a public identifier exists and its disclosure is intentional. Publication places a mechanism in the public record as prior art; it does not grant a patent license and is not legal advice.</p>
       </div>
     </section>
 
     <section aria-labelledby="gate-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="gate-heading">Publication gate</h2>
         <p class="prose">Before an invention appears on this page, it is classified as file first, keep private, publish intentionally, or ownership unresolved. Only an intentional public disclosure is allowed into the public registry that builds this page.</p>
         <ul class="plain-list prose">
@@ -119,21 +128,34 @@
 
   <footer class="site-footer">
     <div class="container">
-      <ul>
-        <li><a href="./research.html">Research</a></li>
-        <li><a href="./case-studies.html">Case Studies</a></li>
-        <li><a href="./inventions.html">Inventions</a></li>
-        <li><a href="./work.html">Commission research</a></li>
-        <li><a href="./sponsorship.html">Sponsorship</a></li>
-        <li><a href="./support.html">Support</a></li>
-        <li><a href="./about.html">About</a></li>
-        <li><a href="./now.html">Now</a></li>
-        <li><a href="./security.html">Site security</a></li>
-        <li><a href="./.well-known/security.txt">security.txt</a></li>
-        <li><a href="./feed.xml">RSS/Atom</a></li>
-        <li><a href="https://github.com/codethor0/thor-sec">Source</a></li>
-      </ul>
-      <p>&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
+      <div>
+        <p class="footer-title">Research</p>
+        <ul>
+          <li><a href="./research.html">Research archive</a></li>
+          <li><a href="./case-studies.html">Case studies</a></li>
+          <li><a href="./inventions.html">Inventions</a></li>
+          <li><a href="./feed.xml">RSS/Atom feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">Work together</p>
+        <ul>
+          <li><a href="./work.html">Commission research</a></li>
+          <li><a href="./sponsorship.html">Sponsor a project</a></li>
+          <li><a href="./support.html">Support THOR-SEC</a></li>
+          <li><a href="./now.html">Current focus</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">About</p>
+        <ul>
+          <li><a href="./about.html">Thor Thor</a></li>
+          <li><a href="./security.html">Site security</a></li>
+          <li><a href="./.well-known/security.txt">security.txt</a></li>
+          <li><a href="https://github.com/codethor0/thor-sec">Site source</a></li>
+        </ul>
+      </div>
+      <p class="footer-legal">&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
     </div>
   </footer>
 </body>

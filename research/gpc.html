@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'none'; connect-src 'none'; font-src 'self'; media-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <meta name="author" content="Thor Thor">
   <meta name="robots" content="index,follow">
   <title>Ghost Portal Cartographer | THOR-SEC</title>
@@ -40,55 +40,63 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container">
       <a class="site-brand" href="../">THOR-SEC</a>
-      <div class="header-right">
-        <nav class="site-nav" aria-label="Primary">
-          <ul>
-            <li><a href="../research.html">Research</a></li>
-            <li><a href="../case-studies.html">Case Studies</a></li>
-            <li><a href="../#projects">Projects</a></li>
-            <li><a href="../#writing">Writing</a></li>
-            <li><a href="../about.html">About</a></li>
-            <li><a href="../support.html">Support</a></li>
-            <li><a class="nav-cta" href="../work.html">Commission</a></li>
-          </ul>
-        </nav>
-      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../research.html">Research</a></li>
+          <li><a href="../case-studies.html">Case studies</a></li>
+          <li><a href="../#projects">Projects</a></li>
+          <li><a href="../#writing">Writing</a></li>
+          <li><a href="../about.html">About</a></li>
+          <li><a href="../support.html">Support</a></li>
+          <li><a class="nav-cta" href="../work.html">Commission research</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
   <main id="main">
     <div class="page-head">
-      <div class="container">
-        <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
-        <h1>Ghost Portal Cartographer</h1>
-        <p class="lead">Evidence-tiered mapping of indirect sensitive-data egress.</p>
-        <p class="entry-meta"><time datetime="2026-11-15">2026-11-15</time> &middot; <span class="tag">open research software</span> &middot; version 1.0.0 &middot; MIT &middot; DOI 10.5281/zenodo.24267416</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/codethor0/ghost-portal-cartographer/releases/download/v1.0.0/GPC_Research_Paper.pdf">Read the paper (PDF)</a>
-          <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.24267416">DOI record</a>
+      <div class="container record-head">
+        <div>
+          <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
+          <h1>Ghost Portal Cartographer</h1>
+          <p class="lead">Evidence-tiered mapping of indirect sensitive-data egress.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/codethor0/ghost-portal-cartographer/releases/download/v1.0.0/GPC_Research_Paper.pdf">Read the paper (PDF)</a>
+            <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.24267416">DOI record</a>
+          </div>
         </div>
+        <dl class="fact-list">
+          <dt>Published</dt>
+          <dd><time datetime="2026-11-15">15 Nov 2026</time></dd>
+          <dt>Type</dt>
+          <dd>Open research software</dd>
+          <dt>Version</dt>
+          <dd>1.0.0</dd>
+          <dt>License</dt>
+          <dd>MIT</dd>
+          <dt>DOI</dt>
+          <dd><a href="https://doi.org/10.5281/zenodo.24267416">10.5281/zenodo.24267416</a></dd>
+        </dl>
       </div>
     </div>
 
     <section aria-labelledby="status-heading">
-      <div class="container">
-        <div class="panel">
-          <h2 id="status-heading">Research status</h2>
-          <p class="prose">Open-source research software with a research paper, archived on Zenodo. Not a peer-reviewed article. Results are graph-relative: 171 tests, two separately coded oracles, and exhaustive small-graph enumeration support the kernel's search properties, but they are not a formal proof and do not demonstrate real-world leak detection. All evaluation uses synthetic graphs.</p>
-        </div>
+      <div class="container split">
+        <h2 id="status-heading">Research status</h2>
+        <p class="prose">Open-source research software with a research paper, archived on Zenodo. Not a peer-reviewed article. Results are graph-relative: 171 tests, two separately coded oracles, and exhaustive small-graph enumeration support the kernel's search properties, but they are not a formal proof and do not demonstrate real-world leak detection. All evaluation uses synthetic graphs.</p>
       </div>
     </section>
 
     <section aria-labelledby="preview-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="preview-heading">Paper preview</h2>
         <figure class="paper-preview">
           <a href="../assets/gpc-conceptual-cover.png"><img src="../assets/gpc-conceptual-cover.png" width="1536" height="1024" alt="Monochrome pencil-style illustration on a white background: a source box at left sends branching solid and dashed routes through smaller boxes toward layered gateways that fade to the right." loading="lazy" decoding="async"></a>
@@ -98,7 +106,7 @@
     </section>
 
     <section aria-labelledby="abstract-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="abstract-heading">Abstract</h2>
         <div class="prose">
           <p>Sensitive information can cross a security boundary through logs, traces, memory artifacts, caches, backups, and integrations even when the primary application response is protected. Ghost Portal Cartographer (GPC) analyzes these indirect routes as a finite, declared artifact-version graph without inspecting payload contents. Three independently bounded searches distinguish reported scalar-ordered lineage, reported lineage with unresolved order, and possible data or unknown-content reachability.</p>
@@ -108,7 +116,7 @@
     </section>
 
     <section aria-labelledby="methods-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="methods-heading">Methods</h2>
         <ul class="bullet-list prose">
           <li>Derive three nested edge relations from the declared graph: possible, reported (observed with an evidence locator), and ordered-eligible (reported with a sequence).</li>
@@ -119,7 +127,7 @@
     </section>
 
     <section aria-labelledby="observations-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="observations-heading">Key observations</h2>
         <ul class="bullet-list prose">
           <li>171 Python standard-library tests pass on CPython 3.9 through 3.15.</li>
@@ -131,7 +139,7 @@
     </section>
 
     <section aria-labelledby="limits-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="limits-heading">Known limitations</h2>
         <ul class="bullet-list prose">
           <li>GPC is a read-only research model, not a data-loss-prevention product, runtime collector, or enforcement mechanism.</li>
@@ -145,7 +153,7 @@
     </section>
 
     <section aria-labelledby="artifacts-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="artifacts-heading">Artifacts</h2>
         <ul class="contact-grid">
           <li><span>DOI</span><a href="https://doi.org/10.5281/zenodo.24267416">10.5281/zenodo.24267416</a></li>
@@ -159,14 +167,12 @@
     </section>
 
     <section aria-labelledby="cite-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="cite-heading">Cite this work</h2>
         <p class="code-label">Plain text</p>
-        <pre class="code-snippet" tabindex="0"><code>Thor, T. (2026). Ghost Portal Cartographer: Evidence-Tiered Mapping of
-Indirect Sensitive-Data Egress (1.0.0). Zenodo.
-https://doi.org/10.5281/zenodo.24267416</code></pre>
+        <pre class="code-snippet citation"><code>Thor, T. (2026). Ghost Portal Cartographer: Evidence-Tiered Mapping of Indirect Sensitive-Data Egress (1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24267416</code></pre>
         <p class="code-label">BibTeX</p>
-        <pre class="code-snippet" tabindex="0"><code>@misc{thor2026gpc,
+        <pre class="code-snippet citation"><code>@misc{thor2026gpc,
   author    = {Thor, Thor},
   title     = {Ghost Portal Cartographer: Evidence-Tiered Mapping of Indirect Sensitive-Data Egress},
   year      = {2026},
@@ -181,10 +187,10 @@ https://doi.org/10.5281/zenodo.24267416</code></pre>
 
 
     <section aria-labelledby="versions-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="versions-heading">Version history</h2>
         <ul class="plain-list">
-          <li>Version 1.0.0<span class="sub"><time datetime="2026-11-15">2026-11-15</time> &middot; Initial public release, archived on Zenodo. All-versions DOI 10.5281/zenodo.24267415.</span></li>
+          <li>Version 1.0.0<span class="sub"><time datetime="2026-11-15">15 Nov 2026</time> &middot; Initial public release, archived on Zenodo. All-versions DOI 10.5281/zenodo.24267415.</span></li>
         </ul>
       </div>
     </section>
@@ -192,21 +198,34 @@ https://doi.org/10.5281/zenodo.24267416</code></pre>
 
   <footer class="site-footer">
     <div class="container">
-      <ul>
-        <li><a href="../research.html">Research</a></li>
-        <li><a href="../case-studies.html">Case Studies</a></li>
-        <li><a href="../inventions.html">Inventions</a></li>
-        <li><a href="../work.html">Commission research</a></li>
-        <li><a href="../sponsorship.html">Sponsorship</a></li>
-        <li><a href="../support.html">Support</a></li>
-        <li><a href="../about.html">About</a></li>
-        <li><a href="../now.html">Now</a></li>
-        <li><a href="../security.html">Site security</a></li>
-        <li><a href="../.well-known/security.txt">security.txt</a></li>
-        <li><a href="../feed.xml">RSS/Atom</a></li>
-        <li><a href="https://github.com/codethor0/thor-sec">Source</a></li>
-      </ul>
-      <p>&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
+      <div>
+        <p class="footer-title">Research</p>
+        <ul>
+          <li><a href="../research.html">Research archive</a></li>
+          <li><a href="../case-studies.html">Case studies</a></li>
+          <li><a href="../inventions.html">Inventions</a></li>
+          <li><a href="../feed.xml">RSS/Atom feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">Work together</p>
+        <ul>
+          <li><a href="../work.html">Commission research</a></li>
+          <li><a href="../sponsorship.html">Sponsor a project</a></li>
+          <li><a href="../support.html">Support THOR-SEC</a></li>
+          <li><a href="../now.html">Current focus</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">About</p>
+        <ul>
+          <li><a href="../about.html">Thor Thor</a></li>
+          <li><a href="../security.html">Site security</a></li>
+          <li><a href="../.well-known/security.txt">security.txt</a></li>
+          <li><a href="https://github.com/codethor0/thor-sec">Site source</a></li>
+        </ul>
+      </div>
+      <p class="footer-legal">&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
     </div>
   </footer>
 </body>

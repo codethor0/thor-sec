@@ -75,7 +75,7 @@
       "defensive_publication": false,
       "feed_id": "https://doi.org/10.5281/zenodo.24267416",
       "description": "Open-source Python kernel that maps indirect sensitive-data routes through logs, telemetry, memory, and caches, and grades the evidence for each route.",
-      "home_summary": "A metadata-only research kernel that maps indirect sensitive-data routes through logs, traces, memory artifacts, caches, and integrations, and separates ordered, reported, and possible evidence. The release includes 171 reproducible tests, two separately coded oracles, eleven detected deliberate mutations, and explicit limitations.",
+      "home_summary": "Maps indirect routes that sensitive data can take through logs, caches, and integrations, and grades the evidence for each one.",
       "archive_summary": "Ghost Portal Cartographer analyzes a finite, declared artifact-version graph without reading payload contents. Three independently budgeted searches distinguish reported scalar-ordered lineage, reported lineage with unresolved order, and possible data or unknown-content reachability. A route found by one search is never erased by another search's limit, trace parentage is diagnostic only, and an authenticated transformation claim never removes a route. Version 1.0.0 includes a standard-library Python kernel, 171 tests, two separately coded oracles, exhaustive small-graph enumeration, eleven detected deliberate mutations, a research paper, and checksum-verified artifacts.",
       "feed_summary": "Open-source Python research kernel for evidence-tiered mapping of indirect sensitive-data routes over a declared artifact graph: ordered, reported, or possible lineage, with explicit unknowns.",
       "abstract": [
@@ -137,7 +137,7 @@
       "defensive_publication": false,
       "feed_id": "https://doi.org/10.5281/zenodo.24239735",
       "description": "Open-source Python kernel that checks proposed changes to a trusted static information-flow graph before commit and returns ALLOW, DENY, or UNKNOWN.",
-      "home_summary": "An executable static information-flow research kernel that evaluates proposed graph changes before commitment. The release includes 37 reproducible tests, an independent bounded DFS oracle, documented counterexamples, and explicit security limitations.",
+      "home_summary": "Checks proposed changes to a static information-flow graph for forbidden paths before they are committed.",
       "archive_summary": "RIFT evaluates whether proposed changes to a finite, trusted information-flow graph introduce prohibited reachability between protected facts and forbidden sinks. Version 0.1.1 includes an executable Python reference implementation, 37 regression tests, an independent bounded DFS oracle over 512 states and 3,072 single-edge proposals, an illustrated paper, and checksum-verified research artifacts. Every edge removal returns UNKNOWN; secure revocation is not supported.",
       "feed_summary": "Open-source Python research kernel for pre-commit information-flow certification over a trusted static graph: ALLOW, DENY, or UNKNOWN. Revocation is not supported in version 0.1.1.",
       "abstract": [
@@ -198,7 +198,7 @@
       "defensive_publication": false,
       "feed_id": "https://doi.org/10.5281/zenodo.24056722",
       "description": "Single-earbud AirPods 4 ANC firmware case study separating asset discovery, update initiation, transfer, and activation, with evidence and limitations.",
-      "home_summary": "A single-earbud firmware investigation that separates a published update and cached macOS UARP asset from transport, staging, and installation. Three authorized firmware offers were acknowledged; no image-data request or image transfer was observed, and the cause remains unresolved.",
+      "home_summary": "A firmware-update study of one AirPods configuration. The cause of the behavior it records is still unresolved.",
       "archive_summary": "An independent single-device case study of an AirPods 4 ANC A3056 still reporting 8B21 while family firmware 9A348 and a matching cached macOS UARP asset were available. It combines host-state verification, sanitized observations, and bounded direct-transport trials without establishing a successful update or a firmware defect.",
       "feed_summary": "Single-earbud AirPods 4 ANC case study: acknowledged firmware offers without observed image requests or image transfer. The missing companion earbud remains a hypothesis.",
       "abstract": [
@@ -256,7 +256,7 @@
       "defensive_publication": false,
       "feed_id": "https://doi.org/10.5281/zenodo.23146801",
       "description": "Zero-trust reference architecture for autonomous agents that keeps consequential authority outside the model at deterministic effect boundaries.",
-      "home_summary": "ASCP treats autonomous-agent reasoning as untrusted compute and moves consequential authority outside the model: workload identity, sponsor-preserving delegation, deterministic authorization, complete mediation at network and local effect boundaries, provenance, revocation, behavioral monitoring, and effect-level accountability.",
+      "home_summary": "A proposed reference architecture that treats an AI agent's reasoning as untrusted and keeps the authority to act outside the model.",
       "archive_summary": "A zero-trust reference architecture and evidence synthesis for autonomous agents. ASCP separates model reasoning from authorization, distinguishes vertical authority attenuation from horizontal specialist handoff, requires complete mediation at the actual effect boundary, models correlated multi-agent failure without assuming independence, and explicitly preserves authorized-but-harmful behavior as residual risk.",
       "feed_summary": "Zero-trust agent-security reference architecture that externalizes consequential authority from model reasoning and enforces it at deterministic effect boundaries.",
       "abstract": [

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'none'; connect-src 'none'; font-src 'self'; media-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <meta name="author" content="Thor Thor">
   <meta name="robots" content="index,follow">
   <meta name="thor-sec:evidence-status" content="implemented-and-tested">
@@ -33,41 +33,38 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container">
       <a class="site-brand" href="../">THOR-SEC</a>
-      <div class="header-right">
-        <nav class="site-nav" aria-label="Primary">
-          <ul>
-            <li><a href="../research.html">Research</a></li>
-            <li><a href="../case-studies.html">Case Studies</a></li>
-            <li><a href="../#projects">Projects</a></li>
-            <li><a href="../#writing">Writing</a></li>
-            <li><a href="../about.html">About</a></li>
-            <li><a href="../support.html">Support</a></li>
-            <li><a class="nav-cta" href="../work.html">Commission</a></li>
-          </ul>
-        </nav>
-      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../research.html">Research</a></li>
+          <li><a href="../case-studies.html">Case studies</a></li>
+          <li><a href="../#projects">Projects</a></li>
+          <li><a href="../#writing">Writing</a></li>
+          <li><a href="../about.html">About</a></li>
+          <li><a href="../support.html">Support</a></li>
+          <li><a class="nav-cta" href="../work.html">Commission research</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
   <main id="main">
     <div class="page-head">
       <div class="container">
-        <p class="eyebrow">Agent security case study &middot; <a href="../case-studies.html">Case Studies</a></p>
+        <p class="eyebrow">Agent security case study &middot; <a href="../case-studies.html">Case studies</a></p>
         <h1>LLM Agent Control Plane</h1>
+        <p class="status-line">Implemented and tested reference implementation</p>
         <p class="lead">A deterministic control boundary for tool-connected LLM agents, with authorization kept outside the model and mapped to automated tests.</p>
-        <p class="entry-meta"><span class="tag">implemented-and-tested</span> &middot; Implemented and tested reference implementation</p>
       </div>
     </div>
 
     <section aria-labelledby="problem-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="problem-heading">Problem</h2>
         <div class="prose">
           <p>Tool-connected language-model agents can turn generated text into actions with real effects. If the model itself is treated as the authority, prompt injection, retrieved content, or a bad model decision can become an authorization decision.</p>
@@ -76,7 +73,7 @@
     </section>
 
     <section aria-labelledby="common-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="common-heading">Why common approaches fall short</h2>
         <ul class="bullet-list prose">
           <li>Prompt instructions are not an authorization boundary. A model can ignore, reinterpret, or be induced to override them.</li>
@@ -87,7 +84,7 @@
     </section>
 
     <section aria-labelledby="approach-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="approach-heading">THOR-SEC approach</h2>
         <div class="prose">
           <p>The reference implementation puts a deterministic control plane between model output and simulated tools. The model proposes an action; the broker, policy engine, provenance checks, approval gate, tenant checks, and output filter decide whether the action can proceed.</p>
@@ -97,7 +94,7 @@
     </section>
 
     <section aria-labelledby="evidence-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="evidence-heading">Evidence</h2>
         <ul class="bullet-list prose">
           <li>Public repository documentation maps security invariants to automated tests for deny-by-default behavior, broker authority, provenance enforcement, approval gates, tenant isolation, output filtering, audit logging, and refusal to execute a real shell. This case study does not assert a newly verified test total.</li>
@@ -108,7 +105,7 @@
     </section>
 
     <section aria-labelledby="limitations-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="limitations-heading">Limitations</h2>
         <ul class="bullet-list prose">
           <li>This is a local, simulated defensive reference implementation, not a drop-in production service.</li>
@@ -121,17 +118,17 @@
     </section>
 
     <section aria-labelledby="status-heading">
-      <div class="container">
-        <div class="panel panel-accent">
-          <p class="eyebrow">Current status</p>
-          <h2 id="status-heading">Implemented and tested reference implementation</h2>
-          <p class="prose">Implemented reference architecture with tested security invariants. Production integration and operational validation remain outside the demonstrated scope.</p>
+      <div class="container split">
+        <h2 id="status-heading">Current status</h2>
+        <div class="prose">
+          <p><strong>Implemented and tested reference implementation</strong></p>
+          <p>Implemented reference architecture with tested security invariants. Production integration and operational validation remain outside the demonstrated scope.</p>
         </div>
       </div>
     </section>
 
     <section aria-labelledby="artifacts-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="artifacts-heading">Artifacts</h2>
         <ul class="contact-grid">
           <li><span>Repository</span><a href="https://github.com/codethor0/llm-agent-control-plane">Source and documentation</a></li>
@@ -144,21 +141,34 @@
   </main>
   <footer class="site-footer">
     <div class="container">
-      <ul>
-        <li><a href="../research.html">Research</a></li>
-        <li><a href="../case-studies.html">Case Studies</a></li>
-        <li><a href="../inventions.html">Inventions</a></li>
-        <li><a href="../work.html">Commission research</a></li>
-        <li><a href="../sponsorship.html">Sponsorship</a></li>
-        <li><a href="../support.html">Support</a></li>
-        <li><a href="../about.html">About</a></li>
-        <li><a href="../now.html">Now</a></li>
-        <li><a href="../security.html">Site security</a></li>
-        <li><a href="../.well-known/security.txt">security.txt</a></li>
-        <li><a href="../feed.xml">RSS/Atom</a></li>
-        <li><a href="https://github.com/codethor0/thor-sec">Source</a></li>
-      </ul>
-      <p>&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
+      <div>
+        <p class="footer-title">Research</p>
+        <ul>
+          <li><a href="../research.html">Research archive</a></li>
+          <li><a href="../case-studies.html">Case studies</a></li>
+          <li><a href="../inventions.html">Inventions</a></li>
+          <li><a href="../feed.xml">RSS/Atom feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">Work together</p>
+        <ul>
+          <li><a href="../work.html">Commission research</a></li>
+          <li><a href="../sponsorship.html">Sponsor a project</a></li>
+          <li><a href="../support.html">Support THOR-SEC</a></li>
+          <li><a href="../now.html">Current focus</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">About</p>
+        <ul>
+          <li><a href="../about.html">Thor Thor</a></li>
+          <li><a href="../security.html">Site security</a></li>
+          <li><a href="../.well-known/security.txt">security.txt</a></li>
+          <li><a href="https://github.com/codethor0/thor-sec">Site source</a></li>
+        </ul>
+      </div>
+      <p class="footer-legal">&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
     </div>
   </footer>
 </body>

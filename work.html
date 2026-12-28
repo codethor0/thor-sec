@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action https://thor-sec.codethor0.workers.dev https://codethor0.github.io; img-src 'self'; style-src 'self'; script-src 'none'; connect-src 'none'; font-src 'self'; media-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <meta name="author" content="Thor Thor">
   <meta name="robots" content="index,follow">
   <title>Bring a Hard Problem | THOR-SEC</title>
@@ -32,27 +32,24 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container">
       <a class="site-brand" href="./">THOR-SEC</a>
-      <div class="header-right">
-        <nav class="site-nav" aria-label="Primary">
-          <ul>
-            <li><a href="./research.html">Research</a></li>
-            <li><a href="./case-studies.html">Case Studies</a></li>
-            <li><a href="./#projects">Projects</a></li>
-            <li><a href="./#writing">Writing</a></li>
-            <li><a href="./about.html">About</a></li>
-            <li><a href="./support.html">Support</a></li>
-            <li><a class="nav-cta" aria-current="page" href="./work.html">Commission</a></li>
-          </ul>
-        </nav>
-      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="./research.html">Research</a></li>
+          <li><a href="./case-studies.html">Case studies</a></li>
+          <li><a href="./#projects">Projects</a></li>
+          <li><a href="./#writing">Writing</a></li>
+          <li><a href="./about.html">About</a></li>
+          <li><a href="./support.html">Support</a></li>
+          <li><a class="nav-cta" aria-current="page" href="./work.html">Commission research</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
@@ -70,7 +67,7 @@
     </div>
 
     <section aria-labelledby="problems-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="problems-heading">Problems worth bringing</h2>
         <ul class="card-grid card-grid-2">
           <li class="card">
@@ -99,7 +96,7 @@
     </section>
 
     <section aria-labelledby="offer-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="offer-heading">Engagement types</h2>
         <ul class="card-grid card-grid-2">
           <li class="card">
@@ -128,7 +125,7 @@
     </section>
 
     <section id="how" aria-labelledby="how-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="how-heading">How it works</h2>
         <ol class="steps">
           <li><strong>Send a request</strong><span>Use the form below or email: the question, scope, timeline, and budget range.</span></li>
@@ -141,7 +138,7 @@
     </section>
 
     <section aria-labelledby="deliverables-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="deliverables-heading">What comes back</h2>
         <ul class="bullet-list">
           <li>A written answer to the scoped question: what was examined, how, and what was out of scope.</li>
@@ -154,7 +151,7 @@
     </section>
 
     <section aria-labelledby="ip-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="ip-heading">Publication, confidentiality, and IP</h2>
         <ul class="bullet-list">
           <li>Publication is decided before work starts: public, published after a disclosure window, or private.</li>
@@ -167,7 +164,7 @@
     </section>
 
     <section aria-labelledby="terms-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="terms-heading">Ground rules</h2>
         <ul class="bullet-list">
           <li>Work covers systems you own or are explicitly authorized to test. Written authorization is required for any hands-on testing.</li>
@@ -178,9 +175,9 @@
     </section>
 
     <section id="request" aria-labelledby="request-heading">
-      <div class="container">
-        <div class="panel panel-accent">
-          <h2 id="request-heading">Start a request</h2>
+      <div class="container split">
+        <h2 id="request-heading">Start a request</h2>
+        <div>
           <p class="note">If you submitted an inquiry between September 28 and December 10, 2026, and did not receive a response, please resubmit your request or <a href="mailto:codethor@gmail.com">contact me directly by email</a>.</p>
           <p class="prose">Use this form for commissioned work, sponsorship, collaboration, or a general question. Short answers are fine, and only the fields marked required are needed. Submitting it does not create an engagement.</p>
           <p class="prose">For an AI workflow review, summarize what the workflow does, the actions it can take, and the decision you need to make. Use a high-level description or a public link for the first inquiry.</p>
@@ -277,21 +274,34 @@
 
   <footer class="site-footer">
     <div class="container">
-      <ul>
-        <li><a href="./research.html">Research</a></li>
-        <li><a href="./case-studies.html">Case Studies</a></li>
-        <li><a href="./inventions.html">Inventions</a></li>
-        <li><a href="./work.html">Commission research</a></li>
-        <li><a href="./sponsorship.html">Sponsorship</a></li>
-        <li><a href="./support.html">Support</a></li>
-        <li><a href="./about.html">About</a></li>
-        <li><a href="./now.html">Now</a></li>
-        <li><a href="./security.html">Site security</a></li>
-        <li><a href="./.well-known/security.txt">security.txt</a></li>
-        <li><a href="./feed.xml">RSS/Atom</a></li>
-        <li><a href="https://github.com/codethor0/thor-sec">Source</a></li>
-      </ul>
-      <p>&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
+      <div>
+        <p class="footer-title">Research</p>
+        <ul>
+          <li><a href="./research.html">Research archive</a></li>
+          <li><a href="./case-studies.html">Case studies</a></li>
+          <li><a href="./inventions.html">Inventions</a></li>
+          <li><a href="./feed.xml">RSS/Atom feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">Work together</p>
+        <ul>
+          <li><a href="./work.html">Commission research</a></li>
+          <li><a href="./sponsorship.html">Sponsor a project</a></li>
+          <li><a href="./support.html">Support THOR-SEC</a></li>
+          <li><a href="./now.html">Current focus</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">About</p>
+        <ul>
+          <li><a href="./about.html">Thor Thor</a></li>
+          <li><a href="./security.html">Site security</a></li>
+          <li><a href="./.well-known/security.txt">security.txt</a></li>
+          <li><a href="https://github.com/codethor0/thor-sec">Site source</a></li>
+        </ul>
+      </div>
+      <p class="footer-legal">&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
     </div>
   </footer>
 </body>

@@ -85,9 +85,12 @@ def disclosure_block() -> str:
     for entry in ENTRIES:
         out += [
             f'          <li class="entry" data-disclosure-id="{h(entry["id"])}">',
-            f'            <p class="entry-meta">{h(entry["year"])} &middot; <span class="tag">{h(entry["tag"])}</span> &middot; {h(entry["record_type"])}</p>',
-            f'            <h3><a href="{h(entry["url"])}">{h(entry["title"])}</a></h3>',
-            f'            <p>{h(entry["summary"])}</p>',
+            f'            <p class="entry-meta"><time datetime="{h(entry["year"])}">{h(entry["year"])}</time> <span class="tag">{h(entry["tag"][0].upper() + entry["tag"][1:])}</span></p>',
+            '            <div class="entry-body">',
+            f'              <h3><a href="{h(entry["url"])}">{h(entry["title"])}</a></h3>',
+            f'              <p>{h(entry["summary"])}</p>',
+            f'              <p class="entry-meta">{h(entry["record_type"][0].upper() + entry["record_type"][1:])}</p>',
+            '            </div>',
             '          </li>',
         ]
     out.append("        </ol>")
