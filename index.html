@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'none'; connect-src 'none'; font-src 'self'; media-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <meta name="author" content="Thor Thor">
   <meta name="robots" content="index,follow">
   <title>THOR-SEC | Independent Security Research by Thor Thor</title>
@@ -33,52 +33,42 @@
   <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container">
       <a class="site-brand" href="./">THOR-SEC</a>
-      <div class="header-right">
-        <nav class="site-nav" aria-label="Primary">
-          <ul>
-            <li><a href="./research.html">Research</a></li>
-            <li><a href="./case-studies.html">Case Studies</a></li>
-            <li><a href="./#projects">Projects</a></li>
-            <li><a href="./#writing">Writing</a></li>
-            <li><a href="./about.html">About</a></li>
-            <li><a href="./support.html">Support</a></li>
-            <li><a class="nav-cta" href="./work.html">Commission</a></li>
-          </ul>
-        </nav>
-      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="./research.html">Research</a></li>
+          <li><a href="./case-studies.html">Case studies</a></li>
+          <li><a href="./#projects">Projects</a></li>
+          <li><a href="./#writing">Writing</a></li>
+          <li><a href="./about.html">About</a></li>
+          <li><a href="./support.html">Support</a></li>
+          <li><a class="nav-cta" href="./work.html">Commission research</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" class="home">
     <section class="hero" aria-labelledby="hero-heading">
-      <div class="container">
-        <div class="hero-banner">
-          <img class="hero-cover" src="assets/thor-sec-cover.jpg" width="1702" height="630" alt="Black-and-white photograph of silhouetted figures in protective helmets." fetchpriority="high">
-          <div class="hero-banner-text">
-            <p class="eyebrow">Independent security research</p>
-            <h1 id="hero-heading">THOR-SEC</h1>
-            <p class="hero-tagline">Research on how attackers use access, and how systems can make that access worthless.</p>
+      <img class="hero-cover" src="assets/thor-sec-cover.jpg" width="1702" height="630" alt="" fetchpriority="high">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-byline">Research by Thor Thor</p>
+          <h1 id="hero-heading">Independent<br>security research.</h1>
+          <p class="hero-intro">I study how sensitive data moves through systems and how to limit what an attacker can do with access. Explore the papers, source code and tests behind the work.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="./research.html">Explore research</a>
+            <a class="btn btn-secondary" href="./work.html">Commission research</a>
+            <a class="btn btn-text" href="./support.html">Support THOR-SEC</a>
           </div>
         </div>
-        <p class="hero-intro">THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence that they work. Papers, reference implementations, and labs by Thor Thor on AI and LLM security, firmware observability, moving target defense, and security architecture. Every claim ships with the artifacts to check it.</p>
-        <ul class="status-line" aria-label="Research status">
-          <li><span class="status-dot" aria-hidden="true"></span><strong>Accepting research requests</strong></li>
-          <li><span>latest</span> <a href="./research/gpc.html">Ghost Portal Cartographer</a></li>
-          <li><span>orcid</span> <a href="https://orcid.org/0009-0001-6573-385X">0009-0001-6573-385X</a></li>
-        </ul>
-        <div class="actions">
-          <a class="btn btn-primary" href="./research.html">Explore research</a>
-          <a class="btn btn-secondary" href="./work.html">Commission research</a>
-          <a class="btn btn-secondary" href="./support.html">Support THOR-SEC</a>
-        </div>
+        <img class="hero-mesh" src="assets/research-surface.svg" width="612" height="420" alt="">
       </div>
     </section>
 
@@ -91,43 +81,51 @@
         <ol class="entry-list">
           <!-- build:latest:start -->
           <li class="entry">
-            <p class="entry-meta"><time datetime="2026-11-15">2026-11-15</time> &middot; <span class="tag">paper</span> &middot; DOI 10.5281/zenodo.24267416</p>
-            <h3><a href="./research/gpc.html">Ghost Portal Cartographer</a></h3>
-            <p>A metadata-only research kernel that maps indirect sensitive-data routes through logs, traces, memory artifacts, caches, and integrations, and separates ordered, reported, and possible evidence. The release includes 171 reproducible tests, two separately coded oracles, eleven detected deliberate mutations, and explicit limitations.</p>
+            <p class="entry-meta"><time datetime="2026-11-15">15 Nov 2026</time> <span class="tag">Paper</span></p>
+            <div class="entry-body">
+              <h3><a href="./research/gpc.html">Ghost Portal Cartographer</a></h3>
+              <p>Maps indirect routes that sensitive data can take through logs, caches, and integrations, and grades the evidence for each one.</p>
+            </div>
             <ul class="inline-links">
-              <li><a href="https://doi.org/10.5281/zenodo.24267416">DOI</a></li>
-              <li><a href="https://github.com/codethor0/ghost-portal-cartographer/releases/download/v1.0.0/GPC_Research_Paper.pdf">PDF</a></li>
+              <li><a href="https://github.com/codethor0/ghost-portal-cartographer/releases/download/v1.0.0/GPC_Research_Paper.pdf">Paper</a></li>
               <li><a href="https://github.com/codethor0/ghost-portal-cartographer">Source code</a></li>
+              <li><a href="https://doi.org/10.5281/zenodo.24267416">DOI</a></li>
             </ul>
           </li>
           <li class="entry">
-            <p class="entry-meta"><time datetime="2026-11-14">2026-11-14</time> &middot; <span class="tag">paper</span> &middot; DOI 10.5281/zenodo.24239735</p>
-            <h3><a href="./research/rift.html">RIFT: Reach-Invariant Firewall for Trust</a></h3>
-            <p>An executable static information-flow research kernel that evaluates proposed graph changes before commitment. The release includes 37 reproducible tests, an independent bounded DFS oracle, documented counterexamples, and explicit security limitations.</p>
+            <p class="entry-meta"><time datetime="2026-11-14">14 Nov 2026</time> <span class="tag">Paper</span></p>
+            <div class="entry-body">
+              <h3><a href="./research/rift.html">RIFT: Reach-Invariant Firewall for Trust</a></h3>
+              <p>Checks proposed changes to a static information-flow graph for forbidden paths before they are committed.</p>
+            </div>
             <ul class="inline-links">
-              <li><a href="https://doi.org/10.5281/zenodo.24239735">DOI</a></li>
-              <li><a href="https://github.com/codethor0/rift/releases/download/v0.1.1/RIFT_Research_Paper.pdf">PDF</a></li>
+              <li><a href="https://github.com/codethor0/rift/releases/download/v0.1.1/RIFT_Research_Paper.pdf">Paper</a></li>
               <li><a href="https://github.com/codethor0/rift">Source code</a></li>
+              <li><a href="https://doi.org/10.5281/zenodo.24239735">DOI</a></li>
             </ul>
           </li>
           <li class="entry">
-            <p class="entry-meta"><time datetime="2026-11-08">2026-11-08</time> &middot; <span class="tag">paper</span> &middot; DOI 10.5281/zenodo.24056722</p>
-            <h3><a href="./research/echo-trace.html">ECHO TRACE: AirPods 4 ANC Firmware-Update Observability</a></h3>
-            <p>A single-earbud firmware investigation that separates a published update and cached macOS UARP asset from transport, staging, and installation. Three authorized firmware offers were acknowledged; no image-data request or image transfer was observed, and the cause remains unresolved.</p>
+            <p class="entry-meta"><time datetime="2026-11-08">8 Nov 2026</time> <span class="tag">Paper</span></p>
+            <div class="entry-body">
+              <h3><a href="./research/echo-trace.html">ECHO TRACE: AirPods 4 ANC Firmware-Update Observability</a></h3>
+              <p>A firmware-update study of one AirPods configuration. The cause of the behavior it records is still unresolved.</p>
+            </div>
             <ul class="inline-links">
-              <li><a href="https://doi.org/10.5281/zenodo.24056722">DOI</a></li>
-              <li><a href="https://github.com/codethor0/echo-trace-a3056-firmware-study/raw/3d19a3b9541f652de8f6e59483f174c6f4c189db/paper/ECHO_TRACE_A3056_Research_Paper.pdf">PDF</a></li>
+              <li><a href="https://github.com/codethor0/echo-trace-a3056-firmware-study/raw/3d19a3b9541f652de8f6e59483f174c6f4c189db/paper/ECHO_TRACE_A3056_Research_Paper.pdf">Paper</a></li>
               <li><a href="https://github.com/codethor0/echo-trace-a3056-firmware-study">Source and data</a></li>
+              <li><a href="https://doi.org/10.5281/zenodo.24056722">DOI</a></li>
             </ul>
           </li>
           <li class="entry">
-            <p class="entry-meta"><time datetime="2026-10-04">2026-10-04</time> &middot; <span class="tag">paper</span> &middot; DOI 10.5281/zenodo.23146801</p>
-            <h3><a href="./research/ascp.html">The Agent Security Control Plane</a></h3>
-            <p>ASCP treats autonomous-agent reasoning as untrusted compute and moves consequential authority outside the model: workload identity, sponsor-preserving delegation, deterministic authorization, complete mediation at network and local effect boundaries, provenance, revocation, behavioral monitoring, and effect-level accountability.</p>
+            <p class="entry-meta"><time datetime="2026-10-04">4 Oct 2026</time> <span class="tag">Paper</span></p>
+            <div class="entry-body">
+              <h3><a href="./research/ascp.html">The Agent Security Control Plane</a></h3>
+              <p>A reference architecture that treats an AI agent's reasoning as untrusted and keeps the authority to act outside the model.</p>
+            </div>
             <ul class="inline-links">
-              <li><a href="https://doi.org/10.5281/zenodo.23146801">DOI</a></li>
-              <li><a href="https://zenodo.org/records/23146801/files/The-Agent-Security-Control-Plane.pdf?download=1">PDF</a></li>
+              <li><a href="https://zenodo.org/records/23146801/files/The-Agent-Security-Control-Plane.pdf?download=1">Paper</a></li>
               <li><a href="https://github.com/codethor0/agent-security-control-plane">Source and reproduction</a></li>
+              <li><a href="https://doi.org/10.5281/zenodo.23146801">DOI</a></li>
             </ul>
           </li>
           <!-- build:latest:end -->
@@ -139,9 +137,9 @@
       <div class="container">
         <div class="section-head">
           <h2 id="case-studies-heading">Case studies</h2>
-          <a class="section-link" href="./case-studies.html">Full case-study archive</a>
+          <a class="section-link" href="./case-studies.html">All case studies</a>
         </div>
-        <p class="prose">THOR-SEC separates what is proposed, what is implemented, what is tested, and what is still unproven.</p>
+        <p class="lead">THOR-SEC separates what is proposed, what is implemented, what is tested, and what is still unproven.</p>
         <ul class="card-grid">
           <!-- build:case-studies:start -->
           <li class="card">
@@ -165,8 +163,9 @@
     </section>
 
     <section id="areas" aria-labelledby="areas-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="areas-heading">Research areas</h2>
+        <p class="mission">THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence that they work.</p>
         <ul class="area-grid">
           <li><strong>AI and LLM security</strong><span>Agent authorization, tool boundaries, model identity, LLM infrastructure.</span></li>
           <li><strong>Moving target defense</strong><span>Making post-access reconnaissance expire at the application layer.</span></li>
@@ -225,35 +224,39 @@
           <h2 id="writing-heading">Writing</h2>
           <a class="section-link" href="https://uniqueviolation.substack.com/">Read UNIQUE VIOLATION on Substack</a>
         </div>
-        <ul class="card-grid">
-          <li class="card">
-            <p class="card-kind">Book</p>
-            <h3>Exploit the Reader: Cybersecurity Writing for Reports That Survive Reality</h3>
-            <p class="card-foot"><a href="https://www.amazon.com/dp/B0H2R5WPRQ">Kindle</a> &middot; <a href="https://www.amazon.com/dp/B0H2S3VPDJ">Paperback</a></p>
-          </li>
-          <li class="card">
-            <p class="card-kind">Book</p>
-            <h3>Prompting as a Programming Language: A Practical Guide to Prompt-Oriented Programming, AI Workflows, and Automation</h3>
-            <p class="card-foot"><a href="https://www.amazon.com/dp/B0H21VSPJQ">Kindle</a> &middot; <a href="https://www.amazon.com/dp/B0H231MBBX">Paperback</a></p>
-          </li>
-        </ul>
-        <h3 class="code-label">Selected essays</h3>
-        <ul class="plain-list">
-            <li><a href="https://uniqueviolation.substack.com/p/the-breach-that-never-broke-in">The Breach That Never Broke In</a><span class="sub">AI agent authority</span></li>
-            <li><a href="https://uniqueviolation.substack.com/p/siri-resisted-the-attack-then-it">Siri Resisted the Attack. Then It Forgot Who Had Permission to Act.</a><span class="sub">AI assistant testing</span></li>
-            <li><a href="https://uniqueviolation.substack.com/p/the-15-failure-points-hiding-inside">The 15 Failure Points Hiding Inside Every LLM API</a><span class="sub">LLM API security</span></li>
-            <li><a href="https://uniqueviolation.substack.com/p/a-model-that-says-no-is-not-a-firewall">A Model That Says &ldquo;No&rdquo; Is Not a Firewall</a><span class="sub">Agent security</span></li>
-            <li><a href="https://uniqueviolation.substack.com/p/the-mcp-attack-surface-why-your-ai">The MCP Attack Surface: Why Your AI Agent&rsquo;s New &ldquo;USB-C Port&rdquo; Is a Remote Execution Tier</a><span class="sub">MCP attack surface</span></li>
-            <li><a href="https://uniqueviolation.substack.com/p/skillmd-is-an-unsigned-binary-with">skill.md Is an Unsigned Binary With Your Keys</a><span class="sub">Supply chain</span></li>
-        </ul>
+        <div class="writing">
+          <ul class="book-list">
+            <li class="card">
+              <p class="card-kind">Book</p>
+              <h3>Exploit the Reader: Cybersecurity Writing for Reports That Survive Reality</h3>
+              <p class="card-foot"><a href="https://www.amazon.com/dp/B0H2R5WPRQ">Kindle</a> &middot; <a href="https://www.amazon.com/dp/B0H2S3VPDJ">Paperback</a></p>
+            </li>
+            <li class="card">
+              <p class="card-kind">Book</p>
+              <h3>Prompting as a Programming Language: A Practical Guide to Prompt-Oriented Programming, AI Workflows, and Automation</h3>
+              <p class="card-foot"><a href="https://www.amazon.com/dp/B0H21VSPJQ">Kindle</a> &middot; <a href="https://www.amazon.com/dp/B0H231MBBX">Paperback</a></p>
+            </li>
+          </ul>
+          <div class="essays">
+            <h3>Selected essays</h3>
+            <ul class="plain-list">
+              <li><a href="https://uniqueviolation.substack.com/p/the-breach-that-never-broke-in">The Breach That Never Broke In</a><span class="sub">AI agent authority</span></li>
+              <li><a href="https://uniqueviolation.substack.com/p/siri-resisted-the-attack-then-it">Siri Resisted the Attack. Then It Forgot Who Had Permission to Act.</a><span class="sub">AI assistant testing</span></li>
+              <li><a href="https://uniqueviolation.substack.com/p/the-15-failure-points-hiding-inside">The 15 Failure Points Hiding Inside Every LLM API</a><span class="sub">LLM API security</span></li>
+              <li><a href="https://uniqueviolation.substack.com/p/a-model-that-says-no-is-not-a-firewall">A Model That Says &ldquo;No&rdquo; Is Not a Firewall</a><span class="sub">Agent security</span></li>
+              <li><a href="https://uniqueviolation.substack.com/p/the-mcp-attack-surface-why-your-ai">The MCP Attack Surface: Why Your AI Agent&rsquo;s New &ldquo;USB-C Port&rdquo; Is a Remote Execution Tier</a><span class="sub">MCP attack surface</span></li>
+              <li><a href="https://uniqueviolation.substack.com/p/skillmd-is-an-unsigned-binary-with">skill.md Is an Unsigned Binary With Your Keys</a><span class="sub">Supply chain</span></li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 
     <section id="commission" aria-labelledby="commission-heading">
-      <div class="container">
-        <div class="panel panel-accent">
-          <p class="eyebrow">Work with THOR-SEC</p>
-          <h2 id="commission-heading">Bring THOR-SEC a hard problem</h2>
+      <div class="container split">
+        <h2 id="commission-heading">Bring THOR-SEC a hard problem</h2>
+        <div>
+          <p class="status-line">Accepting research requests</p>
           <p class="prose">THOR-SEC takes on a small number of commissioned engagements: agent and AI security, system trust, and security architecture problems that routine tools do not answer. Results are labeled by strength of evidence and come with the artifacts behind them.</p>
           <div class="actions">
             <a class="btn btn-primary" href="./work.html#request">Start a request</a>
@@ -265,7 +268,7 @@
     </section>
 
     <section id="support" aria-labelledby="support-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="support-heading">Support independent research</h2>
         <p class="prose">THOR-SEC is self-funded. Support can go toward lab infrastructure, compute, and the time to publish research and tools openly.</p>
         <div class="actions">
@@ -278,7 +281,7 @@
     </section>
 
     <section id="connect" aria-labelledby="connect-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="connect-heading">Connect</h2>
         <p class="prose">Research questions, collaboration, and responsible disclosure. Do not send secrets, credentials, customer data, or exploit code in a first message.</p>
         <ul class="contact-grid">
@@ -295,21 +298,34 @@
 
   <footer class="site-footer">
     <div class="container">
-      <ul>
-        <li><a href="./research.html">Research</a></li>
-        <li><a href="./case-studies.html">Case Studies</a></li>
-        <li><a href="./inventions.html">Inventions</a></li>
-        <li><a href="./work.html">Commission research</a></li>
-        <li><a href="./sponsorship.html">Sponsorship</a></li>
-        <li><a href="./support.html">Support</a></li>
-        <li><a href="./about.html">About</a></li>
-        <li><a href="./now.html">Now</a></li>
-        <li><a href="./security.html">Site security</a></li>
-        <li><a href="./.well-known/security.txt">security.txt</a></li>
-        <li><a href="./feed.xml">RSS/Atom</a></li>
-        <li><a href="https://github.com/codethor0/thor-sec">Source</a></li>
-      </ul>
-      <p>&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
+      <div>
+        <p class="footer-title">Research</p>
+        <ul>
+          <li><a href="./research.html">Research archive</a></li>
+          <li><a href="./case-studies.html">Case studies</a></li>
+          <li><a href="./inventions.html">Inventions</a></li>
+          <li><a href="./feed.xml">RSS/Atom feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">Work together</p>
+        <ul>
+          <li><a href="./work.html">Commission research</a></li>
+          <li><a href="./sponsorship.html">Sponsor a project</a></li>
+          <li><a href="./support.html">Support THOR-SEC</a></li>
+          <li><a href="./now.html">Current focus</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">About</p>
+        <ul>
+          <li><a href="./about.html">Thor Thor</a></li>
+          <li><a href="./security.html">Site security</a></li>
+          <li><a href="./.well-known/security.txt">security.txt</a></li>
+          <li><a href="https://github.com/codethor0/thor-sec">Site source</a></li>
+        </ul>
+      </div>
+      <p class="footer-legal">&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
     </div>
   </footer>
 </body>

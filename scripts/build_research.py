@@ -31,6 +31,7 @@ CASE_DATA = json.loads(CASE_DATA_PATH.read_text(encoding="utf-8")) if CASE_DATA_
 CASE_STUDIES = CASE_DATA["entries"]
 LATEST_KINDS = ("paper", "tool", "lab")
 LATEST_COUNT = 4
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 SOCIAL_IMAGE = BASE + "assets/thor-sec-social-card.png"
 SOCIAL_ALT = "THOR-SEC: independent security research by Thor Thor"
 
@@ -38,6 +39,11 @@ SOCIAL_ALT = "THOR-SEC: independent security research by Thor Thor"
 def h(text: str) -> str:
     # Attributes are always double-quoted, so apostrophes can stay readable.
     return escape(text, quote=False).replace('"', "&quot;")
+
+
+def day(date: str) -> str:
+    """A machine-readable date with a short label, such as 15 Nov 2026."""
+    return f'<time datetime="{date}">{int(date[8:])} {MONTHS[int(date[5:7]) - 1]} {date[:4]}</time>'
 
 
 def paper_path(entry: dict) -> str:
@@ -50,11 +56,6 @@ def doi_url(entry: dict) -> str:
 
 def version_value(e: dict) -> str:
     return str(e.get("version", "")).strip()
-
-
-def version_meta(e: dict) -> str:
-    version = version_value(e)
-    return f" &middot; version {h(version)}" if version else ""
 
 
 def plain_citation(e: dict) -> str:
@@ -101,20 +102,24 @@ def latest_block() -> str:
     items = sorted((e for e in ENTRIES if e["kind"] in LATEST_KINDS), key=lambda e: e["date"], reverse=True)[:LATEST_COUNT]
     out = []
     for e in items:
-        out.append('          <li class="entry">')
-        if e["kind"] == "paper":
-            out.append(f'            <p class="entry-meta"><time datetime="{e["date"]}">{e["date"]}</time> &middot; <span class="tag">paper</span> &middot; DOI {h(e["doi"])}</p>')
-            out.append(f'            <h3><a href="./{paper_path(e)}">{h(e["title"])}</a></h3>')
-            out.append(f'            <p>{h(e["home_summary"])}</p>')
-            out.append('            <ul class="inline-links">')
-            out.append(f'              <li><a href="{doi_url(e)}">DOI</a></li>')
-            out.append(f'              <li><a href="{h(e["pdf"])}">PDF</a></li>')
-            out.append(f'              <li><a href="{h(e["source"])}">{h(e.get("source_label", "Source and reproduction"))}</a></li>')
-            out.append('            </ul>')
-        else:
-            out.append(f'            <p class="entry-meta"><time datetime="{e["date"]}">{e["date"]}</time> &middot; <span class="tag">{h(e["kind"])}</span></p>')
-            out.append(f'            <h3><a href="{h(e["url"])}">{h(e["title"])}</a></h3>')
-            out.append(f'            <p>{h(e["home_summary"])}</p>')
+        paper = e["kind"] == "paper"
+        target = f"./{paper_path(e)}" if paper else h(e["url"])
+        out += [
+            '          <li class="entry">',
+            f'            <p class="entry-meta">{day(e["date"])} <span class="tag">{h(e["kind"].capitalize())}</span></p>',
+            '            <div class="entry-body">',
+            f'              <h3><a href="{target}">{h(e["title"])}</a></h3>',
+            f'              <p>{h(e["home_summary"])}</p>',
+            '            </div>',
+        ]
+        if paper:
+            out += [
+                '            <ul class="inline-links">',
+                f'              <li><a href="{h(e["pdf"])}">Paper</a></li>',
+                f'              <li><a href="{h(e["source"])}">{h(e.get("source_label", "Source and reproduction"))}</a></li>',
+                f'              <li><a href="{doi_url(e)}">DOI</a></li>',
+                '            </ul>',
+            ]
         out.append('          </li>')
     return "\n".join(out) + "\n"
 
@@ -127,21 +132,24 @@ def papers_block() -> str:
         cite = h(plain_citation(e))
         out += [
             f'          <li class="entry" id="{e["id"]}">',
-            f'            <p class="entry-meta"><time datetime="{e["date"]}">{e["date"]}</time> &middot; <span class="tag">{h(e["status"])}</span>{version_meta(e)} &middot; {h(e["license"])}</p>',
-            f'            <h3><a href="./{paper_path(e)}">{h(e["title"])}</a></h3>',
-            f'            <p>{h(e["subtitle"])}</p>',
-            f'            <p>{h(e["archive_summary"])}</p>',
-            '            <ul class="inline-links">',
-            f'              <li><a href="./{paper_path(e)}">Paper page</a></li>',
-            f'              <li><a href="{doi_url(e)}">DOI {h(e["doi"])}</a></li>',
-            f'              <li><a href="{h(e["pdf"])}">PDF</a></li>',
-            f'              <li><a href="{h(e["source"])}">Source</a></li>',
-            *([f'              <li><a href="{h(e["release"])}">Release</a></li>'] if e.get("release") else []),
-            '            </ul>',
-            '            <details>',
-            '              <summary>Cite this paper</summary>',
-            f'              <pre class="code-snippet" tabindex="0"><code>{cite}</code></pre>',
-            '            </details>',
+            f'            <p class="entry-meta">{day(e["date"])} <span class="tag">{h(e["status"].capitalize())}</span>'
+            + (f' <span>Version {h(version_value(e))}</span>' if version_value(e) else "") + f' <span>{h(e["license"])}</span></p>',
+            '            <div class="entry-body">',
+            f'              <h3><a href="./{paper_path(e)}">{h(e["title"])}</a></h3>',
+            f'              <p class="entry-subtitle">{h(e["subtitle"])}</p>',
+            f'              <p>{h(e["archive_summary"])}</p>',
+            '              <ul class="inline-links">',
+            f'                <li><a href="./{paper_path(e)}">Paper page</a></li>',
+            f'                <li><a href="{h(e["pdf"])}">PDF</a></li>',
+            f'                <li><a href="{h(e["source"])}">Source</a></li>',
+            *([f'                <li><a href="{h(e["release"])}">Release</a></li>'] if e.get("release") else []),
+            f'                <li><a href="{doi_url(e)}">DOI {h(e["doi"])}</a></li>',
+            '              </ul>',
+            '              <details>',
+            '                <summary>Cite this paper</summary>',
+            f'                <pre class="code-snippet citation"><code>{cite}</code></pre>',
+            '              </details>',
+            '            </div>',
             '          </li>',
         ]
     return "\n".join(out) + "\n"
@@ -180,7 +188,7 @@ def cover_section(e: dict) -> str:
         raise ValueError(f"{e['id']}: cover requires descriptive alternative text")
     return (
         '\n\n    <section aria-labelledby="preview-heading">\n'
-        '      <div class="container">\n'
+        '      <div class="container split">\n'
         '        <h2 id="preview-heading">Paper preview</h2>\n'
         '        <figure class="paper-preview">\n'
         f'          <a href="../{h(path)}"><img src="../{h(path)}" width="{cover["width"]}" height="{cover["height"]}" alt="{h(cover["alt"])}" loading="lazy" decoding="async"></a>\n'
@@ -199,7 +207,7 @@ def evidence_sections(e: dict) -> str:
         items = "\n".join(f"          <li>{h(item)}</li>" for item in e[key])
         out.append(
             f'\n\n    <section aria-labelledby="{key}-heading">\n'
-            '      <div class="container">\n'
+            '      <div class="container split">\n'
             f'        <h2 id="{key}-heading">{title}</h2>\n'
             '        <ul class="bullet-list prose">\n'
             f'{items}\n'
@@ -220,14 +228,14 @@ def paper_page(e: dict) -> str:
     abstract = "\n".join(f"          <p>{h(p)}</p>" for p in e["abstract"])
     limits = "\n".join(f"          <li>{h(item)}</li>" for item in e["limitations"])
     versions = "\n".join(
-        f'          <li>Version {h(v["version"])}<span class="sub"><time datetime="{v["date"]}">{v["date"]}</time> &middot; {h(v["note"])}</span></li>'
+        f'          <li>Version {h(v["version"])}<span class="sub">{day(v["date"])} &middot; {h(v["note"])}</span></li>'
         for v in e.get("versions", [])
     )
     versions_section = ""
     if versions:
         versions_section = (
             '\n\n    <section aria-labelledby="versions-heading">\n'
-            '      <div class="container">\n'
+            '      <div class="container split">\n'
             '        <h2 id="versions-heading">Version history</h2>\n'
             '        <ul class="plain-list">\n'
             f'{versions}\n'
@@ -236,6 +244,7 @@ def paper_page(e: dict) -> str:
             '    </section>'
         )
     paper_label = "PDF" + ((", version " + h(version_value(e))) if version_value(e) else "")
+    version_fact = f'          <dt>Version</dt>\n          <dd>{h(version_value(e))}</dd>\n' if version_value(e) else ""
     release_artifact = ""
     if e.get("release"):
         release_artifact = (
@@ -246,7 +255,7 @@ def paper_page(e: dict) -> str:
     if e.get("defensive_publication"):
         defensive = (
             '\n\n    <section aria-labelledby="disclosure-heading">\n'
-            '      <div class="container">\n'
+            '      <div class="container split">\n'
             '        <h2 id="disclosure-heading">Disclosure status</h2>\n'
             '        <p class="prose">Appendix A of the paper is a reference claim set released as a defensive publication. '
             'It places the mechanism in the public record as prior art. No patent or filing status is claimed. '
@@ -262,7 +271,7 @@ def paper_page(e: dict) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 {csp.rstrip()}
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <meta name="author" content="{h(SITE['author'])}">
   <meta name="robots" content="index,follow">
   <title>{h(title)}</title>
@@ -297,37 +306,45 @@ def paper_page(e: dict) -> str:
   <link rel="stylesheet" href="../styles.css">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 {header}
   <main id="main">
     <div class="page-head">
-      <div class="container">
-        <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
-        <h1>{h(e['title'])}</h1>
-        <p class="lead">{h(e['subtitle'])}</p>
-        <p class="entry-meta"><time datetime="{e['date']}">{e['date']}</time> &middot; <span class="tag">{h(e['status'])}</span>{version_meta(e)} &middot; {h(e['license'])} &middot; DOI {h(e['doi'])}</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="{h(e['pdf'])}">Read the paper (PDF)</a>
-          <a class="btn btn-secondary" href="{doi_url(e)}">DOI record</a>
+      <div class="container record-head">
+        <div>
+          <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
+          <h1>{h(e['title'])}</h1>
+          <p class="lead">{h(e['subtitle'])}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="{h(e['pdf'])}">Read the paper (PDF)</a>
+            <a class="btn btn-secondary" href="{doi_url(e)}">DOI record</a>
+          </div>
         </div>
+        <dl class="fact-list">
+          <dt>Published</dt>
+          <dd>{day(e['date'])}</dd>
+          <dt>Type</dt>
+          <dd>{h(e['status'].capitalize())}</dd>
+{version_fact}          <dt>License</dt>
+          <dd>{h(e['license'])}</dd>
+          <dt>DOI</dt>
+          <dd><a href="{doi_url(e)}">{h(e['doi'])}</a></dd>
+        </dl>
       </div>
     </div>
 
     <section aria-labelledby="status-heading">
-      <div class="container">
-        <div class="panel">
-          <h2 id="status-heading">Research status</h2>
-          <p class="prose">{h(e['status_note'])}</p>
-        </div>
+      <div class="container split">
+        <h2 id="status-heading">Research status</h2>
+        <p class="prose">{h(e['status_note'])}</p>
       </div>
     </section>{cover_section(e)}
 
     <section aria-labelledby="abstract-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="abstract-heading">Abstract</h2>
         <div class="prose">
 {abstract}
@@ -336,7 +353,7 @@ def paper_page(e: dict) -> str:
     </section>{evidence_sections(e)}
 
     <section aria-labelledby="limits-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="limits-heading">Known limitations</h2>
         <ul class="bullet-list prose">
 {limits}
@@ -346,7 +363,7 @@ def paper_page(e: dict) -> str:
     </section>
 
     <section aria-labelledby="artifacts-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="artifacts-heading">Artifacts</h2>
         <ul class="contact-grid">
           <li><span>DOI</span><a href="{doi_url(e)}">{h(e['doi'])}</a></li>
@@ -359,12 +376,12 @@ def paper_page(e: dict) -> str:
     </section>
 
     <section aria-labelledby="cite-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="cite-heading">Cite this work</h2>
         <p class="code-label">Plain text</p>
-        <pre class="code-snippet" tabindex="0"><code>{h(plain_citation(e))}</code></pre>
+        <pre class="code-snippet citation"><code>{h(plain_citation(e))}</code></pre>
         <p class="code-label">BibTeX</p>
-        <pre class="code-snippet" tabindex="0"><code>{h(bibtex(e))}</code></pre>
+        <pre class="code-snippet citation"><code>{h(bibtex(e))}</code></pre>
       </div>
     </section>
 

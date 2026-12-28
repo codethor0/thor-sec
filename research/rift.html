@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'none'; connect-src 'none'; font-src 'self'; media-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <meta name="author" content="Thor Thor">
   <meta name="robots" content="index,follow">
   <title>RIFT: Reach-Invariant Firewall for Trust | THOR-SEC</title>
@@ -40,55 +40,63 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container">
       <a class="site-brand" href="../">THOR-SEC</a>
-      <div class="header-right">
-        <nav class="site-nav" aria-label="Primary">
-          <ul>
-            <li><a href="../research.html">Research</a></li>
-            <li><a href="../case-studies.html">Case Studies</a></li>
-            <li><a href="../#projects">Projects</a></li>
-            <li><a href="../#writing">Writing</a></li>
-            <li><a href="../about.html">About</a></li>
-            <li><a href="../support.html">Support</a></li>
-            <li><a class="nav-cta" href="../work.html">Commission</a></li>
-          </ul>
-        </nav>
-      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../research.html">Research</a></li>
+          <li><a href="../case-studies.html">Case studies</a></li>
+          <li><a href="../#projects">Projects</a></li>
+          <li><a href="../#writing">Writing</a></li>
+          <li><a href="../about.html">About</a></li>
+          <li><a href="../support.html">Support</a></li>
+          <li><a class="nav-cta" href="../work.html">Commission research</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
   <main id="main">
     <div class="page-head">
-      <div class="container">
-        <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
-        <h1>RIFT: Reach-Invariant Firewall for Trust</h1>
-        <p class="lead">An executable static kernel for pre-commit information-flow certification.</p>
-        <p class="entry-meta"><time datetime="2026-11-14">2026-11-14</time> &middot; <span class="tag">open research software</span> &middot; version 0.1.1 &middot; MIT &middot; DOI 10.5281/zenodo.24239735</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/codethor0/rift/releases/download/v0.1.1/RIFT_Research_Paper.pdf">Read the paper (PDF)</a>
-          <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.24239735">DOI record</a>
+      <div class="container record-head">
+        <div>
+          <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
+          <h1>RIFT: Reach-Invariant Firewall for Trust</h1>
+          <p class="lead">An executable static kernel for pre-commit information-flow certification.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/codethor0/rift/releases/download/v0.1.1/RIFT_Research_Paper.pdf">Read the paper (PDF)</a>
+            <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.24239735">DOI record</a>
+          </div>
         </div>
+        <dl class="fact-list">
+          <dt>Published</dt>
+          <dd><time datetime="2026-11-14">14 Nov 2026</time></dd>
+          <dt>Type</dt>
+          <dd>Open research software</dd>
+          <dt>Version</dt>
+          <dd>0.1.1</dd>
+          <dt>License</dt>
+          <dd>MIT</dd>
+          <dt>DOI</dt>
+          <dd><a href="https://doi.org/10.5281/zenodo.24239735">10.5281/zenodo.24239735</a></dd>
+        </dl>
       </div>
     </div>
 
     <section aria-labelledby="status-heading">
-      <div class="container">
-        <div class="panel">
-          <h2 id="status-heading">Research status</h2>
-          <p class="prose">Open-source research software with an illustrated research paper, archived on Zenodo. Not a peer-reviewed article. Results are model-relative: 37 tests and a bounded oracle support the static kernel, but they are not a formal proof and do not demonstrate runtime enforcement. Every edge removal returns UNKNOWN, so revocation is not supported in version 0.1.1.</p>
-        </div>
+      <div class="container split">
+        <h2 id="status-heading">Research status</h2>
+        <p class="prose">Open-source research software with an illustrated research paper, archived on Zenodo. Not a peer-reviewed article. Results are model-relative: 37 tests and a bounded oracle support the static kernel, but they are not a formal proof and do not demonstrate runtime enforcement. Every edge removal returns UNKNOWN, so revocation is not supported in version 0.1.1.</p>
       </div>
     </section>
 
     <section aria-labelledby="preview-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="preview-heading">Paper preview</h2>
         <figure class="paper-preview">
           <a href="../assets/rift-sphere-flow-figure.png"><img src="../assets/rift-sphere-flow-figure.png" width="1774" height="887" alt="Black-and-white RIFT research illustration depicting a glass-like sphere surrounded by curved information-flow paths and network nodes." loading="lazy" decoding="async"></a>
@@ -98,7 +106,7 @@
     </section>
 
     <section aria-labelledby="abstract-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="abstract-heading">Abstract</h2>
         <div class="prose">
           <p>How can a proposed change to an information-flow graph be evaluated before it becomes part of the trusted static state? RIFT provides an executable Python kernel for pre-commit certification over a finite, trusted, static information-flow graph. For a supported mutation, it constructs a candidate state and decides ALLOW, DENY, or UNKNOWN using reachability from actual protected holdings to forbidden sinks.</p>
@@ -108,7 +116,7 @@
     </section>
 
     <section aria-labelledby="methods-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="methods-heading">Methods</h2>
         <ul class="bullet-list prose">
           <li>Build the candidate graph for a proposed mutation without changing the committed state.</li>
@@ -119,7 +127,7 @@
     </section>
 
     <section aria-labelledby="observations-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="observations-heading">Key observations</h2>
         <ul class="bullet-list prose">
           <li>37 reproducible Python standard-library tests pass against the hardened source.</li>
@@ -131,7 +139,7 @@
     </section>
 
     <section aria-labelledby="limits-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="limits-heading">Known limitations</h2>
         <ul class="bullet-list prose">
           <li>RIFT is a conditional static research model, not an operational firewall.</li>
@@ -145,7 +153,7 @@
     </section>
 
     <section aria-labelledby="artifacts-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="artifacts-heading">Artifacts</h2>
         <ul class="contact-grid">
           <li><span>DOI</span><a href="https://doi.org/10.5281/zenodo.24239735">10.5281/zenodo.24239735</a></li>
@@ -159,14 +167,14 @@
     </section>
 
     <section aria-labelledby="cite-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="cite-heading">Cite this work</h2>
         <p class="code-label">Plain text</p>
-        <pre class="code-snippet" tabindex="0"><code>Thor, T. (2026). RIFT: Reach-Invariant Firewall for Trust - An Executable
+        <pre class="code-snippet citation"><code>Thor, T. (2026). RIFT: Reach-Invariant Firewall for Trust - An Executable
 Static Kernel for Pre-Commit Information-Flow Certification (0.1.1). Zenodo.
 https://doi.org/10.5281/zenodo.24239735</code></pre>
         <p class="code-label">BibTeX</p>
-        <pre class="code-snippet" tabindex="0"><code>@misc{thor2026rift,
+        <pre class="code-snippet citation"><code>@misc{thor2026rift,
   author    = {Thor, Thor},
   title     = {RIFT: Reach-Invariant Firewall for Trust - An Executable Static Kernel for Pre-Commit Information-Flow Certification},
   year      = {2026},
@@ -181,10 +189,10 @@ https://doi.org/10.5281/zenodo.24239735</code></pre>
 
 
     <section aria-labelledby="versions-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="versions-heading">Version history</h2>
         <ul class="plain-list">
-          <li>Version 0.1.1<span class="sub"><time datetime="2026-11-14">2026-11-14</time> &middot; Initial public release, archived on Zenodo. All-versions DOI 10.5281/zenodo.24239734.</span></li>
+          <li>Version 0.1.1<span class="sub"><time datetime="2026-11-14">14 Nov 2026</time> &middot; Initial public release, archived on Zenodo. All-versions DOI 10.5281/zenodo.24239734.</span></li>
         </ul>
       </div>
     </section>
@@ -192,21 +200,34 @@ https://doi.org/10.5281/zenodo.24239735</code></pre>
 
   <footer class="site-footer">
     <div class="container">
-      <ul>
-        <li><a href="../research.html">Research</a></li>
-        <li><a href="../case-studies.html">Case Studies</a></li>
-        <li><a href="../inventions.html">Inventions</a></li>
-        <li><a href="../work.html">Commission research</a></li>
-        <li><a href="../sponsorship.html">Sponsorship</a></li>
-        <li><a href="../support.html">Support</a></li>
-        <li><a href="../about.html">About</a></li>
-        <li><a href="../now.html">Now</a></li>
-        <li><a href="../security.html">Site security</a></li>
-        <li><a href="../.well-known/security.txt">security.txt</a></li>
-        <li><a href="../feed.xml">RSS/Atom</a></li>
-        <li><a href="https://github.com/codethor0/thor-sec">Source</a></li>
-      </ul>
-      <p>&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
+      <div>
+        <p class="footer-title">Research</p>
+        <ul>
+          <li><a href="../research.html">Research archive</a></li>
+          <li><a href="../case-studies.html">Case studies</a></li>
+          <li><a href="../inventions.html">Inventions</a></li>
+          <li><a href="../feed.xml">RSS/Atom feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">Work together</p>
+        <ul>
+          <li><a href="../work.html">Commission research</a></li>
+          <li><a href="../sponsorship.html">Sponsor a project</a></li>
+          <li><a href="../support.html">Support THOR-SEC</a></li>
+          <li><a href="../now.html">Current focus</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">About</p>
+        <ul>
+          <li><a href="../about.html">Thor Thor</a></li>
+          <li><a href="../security.html">Site security</a></li>
+          <li><a href="../.well-known/security.txt">security.txt</a></li>
+          <li><a href="https://github.com/codethor0/thor-sec">Site source</a></li>
+        </ul>
+      </div>
+      <p class="footer-legal">&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
     </div>
   </footer>
 </body>

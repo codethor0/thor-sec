@@ -42,7 +42,7 @@ THOR-SEC uses a static-first publication model:
 - Payment links limited to approved Stripe and GitHub Sponsors addresses, and all other links to a short list of approved sites, enforced by the audit
 - Public `security.txt` and vulnerability disclosure policy
 - CI security audit on every push to main and every pull request targeting main
-- Light and dark themes follow the visitor's device setting; no stored preference
+- One light presentation on every page, whatever the device color setting; no stored preference
 
 Hosting:
 
@@ -139,6 +139,7 @@ These commands work offline and never contact production. Each one exits with st
 | `link text ... does not match` | A monthly link is labeled one-time, or the reverse. |
 | `must read` or `amount outside` | An amount or schedule differs from `SUPPORT_CARDS` in `scripts/site_audit.py`, or appears somewhere other than the support page. Compare it with checkout before editing either one. |
 | `nav differs` or `footer differs` | A page has its own version of the navigation or footer. Copy the block from `index.html`. Case-study pages take theirs from `scripts/build_case_studies.py`, and paper pages copy `research.html`. |
+| `needs a contrast of at least` or `must not change with the device color setting` | A color in `styles.css` is too faint to read, or a second color theme was added. Choose a darker color, or remove the theme rule. |
 | `page is not covered by this audit` | A new HTML page is missing from `HTML_FILES` in `scripts/site_audit.py`. |
 | `is indexable but not listed` | Add the page to `sitemap` in `scripts/research.json` and run `python3 scripts/build_research.py`. |
 | `security.txt: Expires value is not in the future` | Review the disclosure contact, then set a new date in `.well-known/security.txt`. |

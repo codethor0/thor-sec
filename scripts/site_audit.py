@@ -180,6 +180,10 @@ ATTRIBUTION_PATTERNS = [
 ]
 
 
+# Least contrast for each text color, and for the borders of form fields, on the two light surfaces.
+TEXT_CONTRAST = {"ink": 4.5, "copy": 4.5, "quiet": 4.5, "link": 4.5, "link-hover": 4.5, "field-border": 3.0}
+
+
 class PageParser(HTMLParser):
     def __init__(self, path: Path):
         super().__init__(convert_charrefs=True)
@@ -472,6 +476,56 @@ def check_inventory(texts: dict[Path, str], found: set[Path], locs: set[str]) ->
     return errors
 
 
+def contrast(first: str, second: str) -> float:
+    """WCAG contrast ratio of two #rrggbb colors."""
+    def luminance(color: str) -> float:
+        parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    high, low = sorted((luminance(first), luminance(second)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def check_light_presentation(texts: dict[Path, str], css: str) -> list[str]:
+    """Every visitor gets the same white pages with readable text, whatever the device setting."""
+    errors: list[str] = []
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    if re.search(r"prefers-color-scheme", css):
+        errors.append("styles.css: the presentation must not change with the device color setting")
+    schemes = re.findall(r"(?<![\w-])color-scheme\s*:\s*([^;}]+)", css)
+    if [s.strip() for s in schemes] != ["light"]:
+        errors.append("styles.css: color-scheme must be set once, to light")
+    root = re.findall(r":root\s*\{([^}]*)\}", css)
+    tokens = dict(re.findall(r"--([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;", root[0])) if root else {}
+    if tokens.get("bg", "").lower() != "#ffffff":
+        errors.append("styles.css: the page background --bg must be #ffffff")
+    body = re.findall(r"(?:^|\})\s*body\s*\{([^}]*)\}", css)
+    if not body or not re.search(r"background\s*:\s*var\(--bg\)\s*;", body[0]):
+        errors.append("styles.css: body must use the --bg background")
+    for name, least in TEXT_CONTRAST.items():
+        if name not in tokens:
+            errors.append(f"styles.css: missing color --{name}")
+            continue
+        for surface in ("bg", "wash"):
+            if surface in tokens and contrast(tokens[name], tokens[surface]) < least:
+                errors.append(f"styles.css: --{name} needs a contrast of at least {least} on --{surface}")
+    for rel, text in texts.items():
+        for name, expected in (("color-scheme", "light"), ("theme-color", "#ffffff")):
+            tags = re.findall(rf'<meta name="{name}"[^>]*>', text)
+            if tags != [f'<meta name="{name}" content="{expected}">']:
+                errors.append(f"{rel}: must have one {name} tag, set to {expected}")
+    return errors
+
+
+def check_svg_assets(files: dict[Path, str]) -> list[str]:
+    """Drawings are static: no scripts, events, embedded pages, or references to other files."""
+    errors: list[str] = []
+    for rel, text in files.items():
+        if re.search(r"<!(?:DOCTYPE|ENTITY)|<\?xml-stylesheet|<(?:\w+:)?(?:script|foreignObject|iframe|image|use|a|animate\w*|set|style)\b|\son\w+\s*=|(?:href|src)\s*=|url\(\s*[\"']?(?!#)|javascript:", text, re.I):
+            errors.append(f"{rel}: SVG files must be static, with no scripts, events, styles, or outside references")
+    return errors
+
+
 def main() -> None:
     errors: list[str] = []
 
@@ -654,8 +708,8 @@ def main() -> None:
         errors.append("styles.css: remote CSS or font URLs are forbidden")
     if 'url("assets/fonts/InterVariable.woff2")' not in css:
         errors.append("styles.css: self-hosted Inter @font-face missing")
-    if "@media (prefers-color-scheme: light)" not in css:
-        errors.append("styles.css: the light theme must follow the device setting")
+    errors.extend(check_light_presentation(texts, css))
+    errors.extend(check_svg_assets({p.relative_to(ROOT): p.read_text(encoding="utf-8") for p in sorted((ROOT / "assets").rglob("*.svg"))}))
     if "theme-toggle" in css:
         errors.append("styles.css: stateful theme toggle styles must not return")
 
@@ -802,6 +856,7 @@ def main() -> None:
     print(f"Case-study pages with evidence labels: {len([r for r in HTML_FILES if r.parts[0] == 'case-studies'])}")
     print("Invention publication gate: OK")
     print("Navigation and mission: OK")
+    print("Light presentation and static drawings: OK")
     print("Support links, billing text, outside sites, shared navigation, and page inventory: OK")
 
 

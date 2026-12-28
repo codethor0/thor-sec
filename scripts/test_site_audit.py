@@ -286,6 +286,63 @@ class PageInventory(unittest.TestCase):
         self.assertTrue(any("404.html is noindex but listed" in e for e in errors))
 
 
+class LightPresentation(unittest.TestCase):
+    CSS = (audit.ROOT / "styles.css").read_text(encoding="utf-8")
+    PAGE = '<meta name="color-scheme" content="light"><meta name="theme-color" content="#ffffff">'
+
+    def css(self, old: str = "", new: str = "") -> list[str]:
+        if old:
+            self.assertIn(old, self.CSS)
+        return audit.check_light_presentation({INDEX: self.PAGE}, self.CSS.replace(old, new) if old else self.CSS + new)
+
+    def test_published_stylesheet_and_light_page_pass(self):
+        self.assertEqual(self.css(), [])
+
+    def test_device_dependent_colors_fail(self):
+        for query in ("dark", "light"):
+            self.assertTrue(any("device color setting" in e for e in self.css(new=f"@media (prefers-color-scheme: {query}) {{ body {{ color: red; }} }}")), query)
+
+    def test_missing_or_mixed_color_scheme_fails(self):
+        for value in ("", "color-scheme: dark;", "color-scheme: light dark;"):
+            self.assertTrue(any("color-scheme must be set once" in e for e in self.css("color-scheme: light;", value)), value)
+
+    def test_comment_does_not_count_as_a_rule(self):
+        self.assertTrue(any("color-scheme must be set once" in e for e in self.css("color-scheme: light;", "/* color-scheme: light; */")))
+
+    def test_dark_page_background_fails(self):
+        self.assertTrue(any("--bg must be #ffffff" in e for e in self.css("--bg: #ffffff;", "--bg: #0a0c0f;")))
+        self.assertTrue(any("body must use" in e for e in self.css("background: var(--bg);", "background: var(--cover);")))
+
+    def test_faint_text_and_field_borders_fail(self):
+        for name, faint in (("quiet", "#8a948e"), ("link", "#20f589"), ("field-border", "#d9e1dc")):
+            value = audit.re.search(rf"--{name}: (#[0-9a-f]{{6}});", self.CSS).group(1)
+            self.assertTrue(any(f"--{name} needs a contrast" in e for e in self.css(f"--{name}: {value};", f"--{name}: {faint};")), name)
+
+    def test_page_tags(self):
+        for page in ("", self.PAGE.replace('"light"', '"dark light"'), self.PAGE.replace("#ffffff", "#0a0c0f"), self.PAGE + self.PAGE,
+                     self.PAGE.replace('content="#ffffff"', 'content="#ffffff" media="(prefers-color-scheme: light)"')):
+            self.assertNotEqual(audit.check_light_presentation({INDEX: page}, self.CSS), [], page)
+
+    def test_contrast_matches_known_values(self):
+        self.assertAlmostEqual(audit.contrast("#000000", "#ffffff"), 21, places=2)
+        self.assertAlmostEqual(audit.contrast("#777777", "#ffffff"), 4.48, places=2)
+
+
+class StaticDrawings(unittest.TestCase):
+    SVG = '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"/></defs><path fill="url(#g)" d="M0 0"/>%s</svg>'
+
+    def check(self, extra: str) -> list[str]:
+        return audit.check_svg_assets({Path("assets/x.svg"): self.SVG % extra})
+
+    def test_static_drawing_passes(self):
+        self.assertEqual(self.check("<title>Surface</title>"), [])
+
+    def test_active_or_remote_content_fails(self):
+        for extra in ("<script>1</script>", '<g onload="x()"/>', "<foreignObject/>", '<image href="https://example.org/a.png"/>', '<use xlink:href="#g"/>',
+                      '<a href="https://example.org/">x</a>', '<animate attributeName="d"/>', "<style>path{fill:red}</style>", '<path fill="url(https://example.org/a)"/>'):
+            self.assertEqual(len(self.check(extra)), 1, extra)
+
+
 class LiveGuard(unittest.TestCase):
     TARGET = "target.example"
     GUARD = audit.ROOT / "scripts/live-guard.sh"

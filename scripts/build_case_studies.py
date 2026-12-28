@@ -52,31 +52,28 @@ def validate() -> None:
 
 def nav(depth: int, current: str = "") -> str:
     p = "../" if depth else "./"
-    def item(label: str, href: str, key: str, cls: str = "") -> str:
-        attrs = []
-        if cls:
-            attrs.append(f'class="{cls}"')
-        if current == key:
-            attrs.append('aria-current="page"')
-        a = (" " + " ".join(attrs)) if attrs else ""
-        return f'            <li><a{a} href="{p}{href}">{label}</a></li>'
+
+    def item(label: str, href: str, cls: str = "") -> str:
+        attrs = f' class="{cls}"' if cls else ""
+        if href == current:
+            attrs += ' aria-current="page"'
+        return f'          <li><a{attrs} href="{p}{href}">{label}</a></li>'
+
     return "\n".join([
         '  <header class="site-header">',
         '    <div class="container">',
         f'      <a class="site-brand" href="{p}">THOR-SEC</a>',
-        '      <div class="header-right">',
-        '        <nav class="site-nav" aria-label="Primary">',
-        '          <ul>',
-        item("Research", "research.html", "research"),
-        item("Case Studies", "case-studies.html", "case-studies"),
-        f'            <li><a href="{p}#projects">Projects</a></li>',
-        f'            <li><a href="{p}#writing">Writing</a></li>',
-        item("About", "about.html", "about"),
-        item("Support", "support.html", "support"),
-        item("Commission", "work.html", "work", "nav-cta"),
-        '          </ul>',
-        '        </nav>',
-        '      </div>',
+        '      <nav class="site-nav" aria-label="Primary">',
+        '        <ul>',
+        item("Research", "research.html"),
+        item("Case studies", "case-studies.html"),
+        f'          <li><a href="{p}#projects">Projects</a></li>',
+        f'          <li><a href="{p}#writing">Writing</a></li>',
+        item("About", "about.html"),
+        item("Support", "support.html"),
+        item("Commission research", "work.html", "nav-cta"),
+        '        </ul>',
+        '      </nav>',
         '    </div>',
         '  </header>',
     ])
@@ -86,21 +83,34 @@ def footer(depth: int) -> str:
     p = "../" if depth else "./"
     return f'''  <footer class="site-footer">
     <div class="container">
-      <ul>
-        <li><a href="{p}research.html">Research</a></li>
-        <li><a href="{p}case-studies.html">Case Studies</a></li>
-        <li><a href="{p}inventions.html">Inventions</a></li>
-        <li><a href="{p}work.html">Commission research</a></li>
-        <li><a href="{p}sponsorship.html">Sponsorship</a></li>
-        <li><a href="{p}support.html">Support</a></li>
-        <li><a href="{p}about.html">About</a></li>
-        <li><a href="{p}now.html">Now</a></li>
-        <li><a href="{p}security.html">Site security</a></li>
-        <li><a href="{p}.well-known/security.txt">security.txt</a></li>
-        <li><a href="{p}feed.xml">RSS/Atom</a></li>
-        <li><a href="https://github.com/codethor0/thor-sec">Source</a></li>
-      </ul>
-      <p>&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
+      <div>
+        <p class="footer-title">Research</p>
+        <ul>
+          <li><a href="{p}research.html">Research archive</a></li>
+          <li><a href="{p}case-studies.html">Case studies</a></li>
+          <li><a href="{p}inventions.html">Inventions</a></li>
+          <li><a href="{p}feed.xml">RSS/Atom feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">Work together</p>
+        <ul>
+          <li><a href="{p}work.html">Commission research</a></li>
+          <li><a href="{p}sponsorship.html">Sponsor a project</a></li>
+          <li><a href="{p}support.html">Support THOR-SEC</a></li>
+          <li><a href="{p}now.html">Current focus</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">About</p>
+        <ul>
+          <li><a href="{p}about.html">Thor Thor</a></li>
+          <li><a href="{p}security.html">Site security</a></li>
+          <li><a href="{p}.well-known/security.txt">security.txt</a></li>
+          <li><a href="https://github.com/codethor0/thor-sec">Site source</a></li>
+        </ul>
+      </div>
+      <p class="footer-legal">&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
     </div>
   </footer>'''
 
@@ -113,7 +123,7 @@ def head(title: str, description: str, canonical: str, depth: int, evidence_stat
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'none'; connect-src 'none'; font-src 'self'; media-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <meta name="author" content="{h(SITE['author'])}">
   <meta name="robots" content="index,follow">
 {extra}  <title>{h(title)}</title>
@@ -140,8 +150,7 @@ def head(title: str, description: str, canonical: str, depth: int, evidence_stat
   <link rel="stylesheet" href="{p}styles.css">
   <link rel="icon" type="image/png" sizes="96x96" href="{p}assets/favicon.png">
   <link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff">
 </head>'''
 
 
@@ -172,12 +181,12 @@ def archive_page() -> str:
 {head(title, desc, BASE + "case-studies.html", 0)}
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
-{nav(0, "case-studies")}
+{nav(0, "case-studies.html")}
   <main id="main">
     <div class="page-head">
       <div class="container">
         <p class="eyebrow">Evidence before claims</p>
-        <h1>Case Studies</h1>
+        <h1>Case studies</h1>
         <p class="lead">{h(SITE['tagline'])} Each case study states the problem, the approach, the evidence, the limitations, and the current status.</p>
       </div>
     </div>
@@ -195,7 +204,7 @@ def archive_page() -> str:
     </section>
 
     <section aria-labelledby="labels-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="labels-heading">Evidence labels</h2>
         <ul class="plain-list prose">
           <li><strong>Formal design</strong><span class="sub">Architecture, model, or proposal with defined reasoning or evaluation methods but without empirical efficacy results.</span></li>
@@ -228,15 +237,15 @@ def case_page(e: dict) -> str:
   <main id="main">
     <div class="page-head">
       <div class="container">
-        <p class="eyebrow">{h(e['eyebrow'])} &middot; <a href="../case-studies.html">Case Studies</a></p>
+        <p class="eyebrow">{h(e['eyebrow'])} &middot; <a href="../case-studies.html">Case studies</a></p>
         <h1>{h(e['title'])}</h1>
+        <p class="status-line">{h(e['evidence_label'])}</p>
         <p class="lead">{h(e['description'])}</p>
-        <p class="entry-meta"><span class="tag">{h(e['evidence_status'])}</span> &middot; {h(e['evidence_label'])}</p>
       </div>
     </div>
 
     <section aria-labelledby="problem-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="problem-heading">Problem</h2>
         <div class="prose">
 {prose(e['problem'])}
@@ -245,7 +254,7 @@ def case_page(e: dict) -> str:
     </section>
 
     <section aria-labelledby="common-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="common-heading">Why common approaches fall short</h2>
         <ul class="bullet-list prose">
 {ul(e['common_failures'])}
@@ -254,7 +263,7 @@ def case_page(e: dict) -> str:
     </section>
 
     <section aria-labelledby="approach-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="approach-heading">THOR-SEC approach</h2>
         <div class="prose">
 {prose(e['approach'])}
@@ -263,7 +272,7 @@ def case_page(e: dict) -> str:
     </section>
 
     <section aria-labelledby="evidence-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="evidence-heading">Evidence</h2>
         <ul class="bullet-list prose">
 {ul(e['evidence'])}
@@ -272,7 +281,7 @@ def case_page(e: dict) -> str:
     </section>
 
     <section aria-labelledby="limitations-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="limitations-heading">Limitations</h2>
         <ul class="bullet-list prose">
 {ul(e['limitations'])}
@@ -281,17 +290,17 @@ def case_page(e: dict) -> str:
     </section>
 
     <section aria-labelledby="status-heading">
-      <div class="container">
-        <div class="panel panel-accent">
-          <p class="eyebrow">Current status</p>
-          <h2 id="status-heading">{h(e['evidence_label'])}</h2>
-          <p class="prose">{h(e['status'])}</p>
+      <div class="container split">
+        <h2 id="status-heading">Current status</h2>
+        <div class="prose">
+          <p><strong>{h(e['evidence_label'])}</strong></p>
+          <p>{h(e['status'])}</p>
         </div>
       </div>
     </section>
 
     <section aria-labelledby="artifacts-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="artifacts-heading">Artifacts</h2>
         <ul class="contact-grid">
 {artifacts}

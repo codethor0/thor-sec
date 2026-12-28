@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'none'; connect-src 'none'; font-src 'self'; media-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <meta name="author" content="Thor Thor">
   <meta name="robots" content="index,follow">
   <title>Sponsor Security Research | THOR-SEC</title>
@@ -32,27 +32,24 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container">
       <a class="site-brand" href="./">THOR-SEC</a>
-      <div class="header-right">
-        <nav class="site-nav" aria-label="Primary">
-          <ul>
-            <li><a href="./research.html">Research</a></li>
-            <li><a href="./case-studies.html">Case Studies</a></li>
-            <li><a href="./#projects">Projects</a></li>
-            <li><a href="./#writing">Writing</a></li>
-            <li><a href="./about.html">About</a></li>
-            <li><a href="./support.html">Support</a></li>
-            <li><a class="nav-cta" href="./work.html">Commission</a></li>
-          </ul>
-        </nav>
-      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="./research.html">Research</a></li>
+          <li><a href="./case-studies.html">Case studies</a></li>
+          <li><a href="./#projects">Projects</a></li>
+          <li><a href="./#writing">Writing</a></li>
+          <li><a href="./about.html">About</a></li>
+          <li><a href="./support.html">Support</a></li>
+          <li><a class="nav-cta" href="./work.html">Commission research</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
@@ -100,10 +97,12 @@
         <h2 id="projects-heading">Projects open to sponsors</h2>
         <p class="prose">Each project is already public. The next step listed for each one comes from the limits stated in its own published record.</p>
 
-        <article class="panel brief" aria-labelledby="gpc-heading">
-          <p class="card-kind">Research software, version 1.0.0</p>
-          <h3 id="gpc-heading"><a href="./research/gpc.html">Ghost Portal Cartographer</a></h3>
-          <p class="prose">Sensitive data can leave a system through logs, traces, caches, and integrations even when the main application is protected. This tool maps those side routes and grades the evidence for each one.</p>
+        <article class="brief" aria-labelledby="gpc-heading">
+          <div>
+            <p class="card-kind">Research software, version 1.0.0</p>
+            <h3 id="gpc-heading"><a href="./research/gpc.html">Ghost Portal Cartographer</a></h3>
+            <p class="prose">Sensitive data can leave a system through logs, traces, caches, and integrations even when the main application is protected. This tool maps those side routes and grades the evidence for each one.</p>
+          </div>
           <dl class="fact-list">
             <dt>Evidence</dt>
             <dd>Published paper with a <a href="https://doi.org/10.5281/zenodo.24267416">DOI</a> and <a href="https://github.com/codethor0/ghost-portal-cartographer">source code</a>. 171 reproducible tests pass, and two separately written checkers by the same author agree with the tool on randomized graphs.</dd>
@@ -116,10 +115,12 @@
           </dl>
         </article>
 
-        <article class="panel brief" aria-labelledby="lacp-heading">
-          <p class="card-kind">Implemented and tested reference, version 0.3.0</p>
-          <h3 id="lacp-heading"><a href="./case-studies/llm-agent-control-plane.html">LLM Agent Control Plane</a></h3>
-          <p class="prose">An AI agent that holds real authority can be talked into misusing it. This reference design keeps the decision to act outside the model, so a persuaded model still cannot approve its own request.</p>
+        <article class="brief" aria-labelledby="lacp-heading">
+          <div>
+            <p class="card-kind">Implemented and tested reference, version 0.3.0</p>
+            <h3 id="lacp-heading"><a href="./case-studies/llm-agent-control-plane.html">LLM Agent Control Plane</a></h3>
+            <p class="prose">An AI agent that holds real authority can be talked into misusing it. This reference design keeps the decision to act outside the model, so a persuaded model still cannot approve its own request.</p>
+          </div>
           <dl class="fact-list">
             <dt>Evidence</dt>
             <dd><a href="https://github.com/codethor0/llm-agent-control-plane">Public implementation</a> that maps its security rules to automated tests. The wider architecture is described in a <a href="./research/ascp.html">published paper</a>.</dd>
@@ -132,10 +133,12 @@
           </dl>
         </article>
 
-        <article class="panel brief" aria-labelledby="miam-heading">
-          <p class="card-kind">Formal design, version 1.0.0</p>
-          <h3 id="miam-heading"><a href="./case-studies/miam.html">Mission-Invariant Architecture Morphing (MIAM)</a></h3>
-          <p class="prose">After breaking in, an attacker maps the application from the inside, and that map stays useful. MIAM proposes changing the internal structure on a schedule so the map goes stale while the service keeps working.</p>
+        <article class="brief" aria-labelledby="miam-heading">
+          <div>
+            <p class="card-kind">Formal design, version 1.0.0</p>
+            <h3 id="miam-heading"><a href="./case-studies/miam.html">Mission-Invariant Architecture Morphing (MIAM)</a></h3>
+            <p class="prose">After breaking in, an attacker maps the application from the inside, and that map stays useful. MIAM proposes changing the internal structure on a schedule so the map goes stale while the service keeps working.</p>
+          </div>
           <dl class="fact-list">
             <dt>Evidence</dt>
             <dd>Published paper with a <a href="https://doi.org/10.5281/zenodo.23001045">DOI</a>, a defined test protocol, and a <a href="https://github.com/codethor0/miam">script</a> that reproduces the paper's numbers.</dd>
@@ -153,7 +156,7 @@
     </section>
 
     <section aria-labelledby="process-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="process-heading">How sponsorship works</h2>
         <ol class="steps">
           <li><strong>Inquiry</strong><span>Say who you are, which project or question interests you, and any timing that matters.</span></li>
@@ -166,7 +169,7 @@
     </section>
 
     <section aria-labelledby="independence-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="independence-heading">Independence</h2>
         <ul class="bullet-list">
           <li>Sponsors do not control the method, the findings, or the conclusions.</li>
@@ -180,9 +183,9 @@
     </section>
 
     <section id="inquire" aria-labelledby="inquire-heading">
-      <div class="container">
-        <div class="panel panel-accent">
-          <h2 id="inquire-heading">Start a conversation</h2>
+      <div class="container split">
+        <h2 id="inquire-heading">Start a conversation</h2>
+        <div>
           <p class="prose">Use the request form and choose <strong>Sponsorship, grant or other funding</strong>. Only your name, email address, and a short message are needed. Leave out confidential information.</p>
           <div class="actions">
             <a class="btn btn-primary" href="./work.html#request">Open the request form</a>
@@ -195,21 +198,34 @@
 
   <footer class="site-footer">
     <div class="container">
-      <ul>
-        <li><a href="./research.html">Research</a></li>
-        <li><a href="./case-studies.html">Case Studies</a></li>
-        <li><a href="./inventions.html">Inventions</a></li>
-        <li><a href="./work.html">Commission research</a></li>
-        <li><a href="./sponsorship.html">Sponsorship</a></li>
-        <li><a href="./support.html">Support</a></li>
-        <li><a href="./about.html">About</a></li>
-        <li><a href="./now.html">Now</a></li>
-        <li><a href="./security.html">Site security</a></li>
-        <li><a href="./.well-known/security.txt">security.txt</a></li>
-        <li><a href="./feed.xml">RSS/Atom</a></li>
-        <li><a href="https://github.com/codethor0/thor-sec">Source</a></li>
-      </ul>
-      <p>&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
+      <div>
+        <p class="footer-title">Research</p>
+        <ul>
+          <li><a href="./research.html">Research archive</a></li>
+          <li><a href="./case-studies.html">Case studies</a></li>
+          <li><a href="./inventions.html">Inventions</a></li>
+          <li><a href="./feed.xml">RSS/Atom feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">Work together</p>
+        <ul>
+          <li><a href="./work.html">Commission research</a></li>
+          <li><a href="./sponsorship.html">Sponsor a project</a></li>
+          <li><a href="./support.html">Support THOR-SEC</a></li>
+          <li><a href="./now.html">Current focus</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">About</p>
+        <ul>
+          <li><a href="./about.html">Thor Thor</a></li>
+          <li><a href="./security.html">Site security</a></li>
+          <li><a href="./.well-known/security.txt">security.txt</a></li>
+          <li><a href="https://github.com/codethor0/thor-sec">Site source</a></li>
+        </ul>
+      </div>
+      <p class="footer-legal">&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
     </div>
   </footer>
 </body>

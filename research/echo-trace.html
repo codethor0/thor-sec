@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'none'; connect-src 'none'; font-src 'self'; media-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light">
   <meta name="author" content="Thor Thor">
   <meta name="robots" content="index,follow">
   <title>ECHO TRACE: AirPods 4 ANC Firmware-Update Observability | THOR-SEC</title>
@@ -40,55 +40,63 @@
   <link rel="stylesheet" href="../styles.css">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container">
       <a class="site-brand" href="../">THOR-SEC</a>
-      <div class="header-right">
-        <nav class="site-nav" aria-label="Primary">
-          <ul>
-            <li><a href="../research.html">Research</a></li>
-            <li><a href="../case-studies.html">Case Studies</a></li>
-            <li><a href="../#projects">Projects</a></li>
-            <li><a href="../#writing">Writing</a></li>
-            <li><a href="../about.html">About</a></li>
-            <li><a href="../support.html">Support</a></li>
-            <li><a class="nav-cta" href="../work.html">Commission</a></li>
-          </ul>
-        </nav>
-      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../research.html">Research</a></li>
+          <li><a href="../case-studies.html">Case studies</a></li>
+          <li><a href="../#projects">Projects</a></li>
+          <li><a href="../#writing">Writing</a></li>
+          <li><a href="../about.html">About</a></li>
+          <li><a href="../support.html">Support</a></li>
+          <li><a class="nav-cta" href="../work.html">Commission research</a></li>
+        </ul>
+      </nav>
     </div>
   </header>
 
   <main id="main">
     <div class="page-head">
-      <div class="container">
-        <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
-        <h1>ECHO TRACE: AirPods 4 ANC Firmware-Update Observability</h1>
-        <p class="lead">A macOS UARP case study in a single-earbud configuration.</p>
-        <p class="entry-meta"><time datetime="2026-11-08">2026-11-08</time> &middot; <span class="tag">independent research preprint</span> &middot; version 1.0 &middot; CC BY 4.0 &middot; DOI 10.5281/zenodo.24056722</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/codethor0/echo-trace-a3056-firmware-study/raw/3d19a3b9541f652de8f6e59483f174c6f4c189db/paper/ECHO_TRACE_A3056_Research_Paper.pdf">Read the paper (PDF)</a>
-          <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.24056722">DOI record</a>
+      <div class="container record-head">
+        <div>
+          <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
+          <h1>ECHO TRACE: AirPods 4 ANC Firmware-Update Observability</h1>
+          <p class="lead">A macOS UARP case study in a single-earbud configuration.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/codethor0/echo-trace-a3056-firmware-study/raw/3d19a3b9541f652de8f6e59483f174c6f4c189db/paper/ECHO_TRACE_A3056_Research_Paper.pdf">Read the paper (PDF)</a>
+            <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.24056722">DOI record</a>
+          </div>
         </div>
+        <dl class="fact-list">
+          <dt>Published</dt>
+          <dd><time datetime="2026-11-08">8 Nov 2026</time></dd>
+          <dt>Type</dt>
+          <dd>Independent research preprint</dd>
+          <dt>Version</dt>
+          <dd>1.0</dd>
+          <dt>License</dt>
+          <dd>CC BY 4.0</dd>
+          <dt>DOI</dt>
+          <dd><a href="https://doi.org/10.5281/zenodo.24056722">10.5281/zenodo.24056722</a></dd>
+        </dl>
       </div>
     </div>
 
     <section aria-labelledby="status-heading">
-      <div class="container">
-        <div class="panel">
-          <h2 id="status-heading">Research status</h2>
-          <p class="prose">Single-device empirical case study, published on Zenodo. Asset discovery, update initiation, device-state verification, and bounded transport diagnostics were observed separately. The study establishes neither a successful firmware update nor a firmware defect; the missing companion earbud remains a hypothesis.</p>
-        </div>
+      <div class="container split">
+        <h2 id="status-heading">Research status</h2>
+        <p class="prose">Single-device empirical case study, published on Zenodo. Asset discovery, update initiation, device-state verification, and bounded transport diagnostics were observed separately. The study establishes neither a successful firmware update nor a firmware defect; the missing companion earbud remains a hypothesis.</p>
       </div>
     </section>
 
     <section aria-labelledby="preview-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="preview-heading">Paper preview</h2>
         <figure class="paper-preview">
           <a href="../assets/echo-trace-first-page.png"><img src="../assets/echo-trace-first-page.png" width="1224" height="1584" alt="Complete first page of the ECHO TRACE paper, with title, author and ORCID, research dates, conceptual earbud illustration and disclaimer, opening abstract, and page number 1." loading="lazy" decoding="async"></a>
@@ -98,7 +106,7 @@
     </section>
 
     <section aria-labelledby="abstract-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="abstract-heading">Abstract</h2>
         <div class="prose">
           <p>The surviving left AirPods 4 ANC earbud (A3056) continued reporting firmware 8B21 while a newer family release, 9A348, and a matching macOS UARP asset were available. This independent investigation follows the observable update stages rather than treating catalog availability or an initiated scan as proof of installation.</p>
@@ -108,7 +116,7 @@
     </section>
 
     <section aria-labelledby="methods-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="methods-heading">Methods</h2>
         <ul class="bullet-list prose">
           <li>Compared published family release information and cached macOS UARP asset metadata with connected-device firmware readbacks, keeping a separate non-ANC AirPods device distinct from the A3056 target.</li>
@@ -119,7 +127,7 @@
     </section>
 
     <section aria-labelledby="observations-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="observations-heading">Key observations</h2>
         <ul class="bullet-list prose">
           <li>The remaining left A3056 reported 8B21; family release 9A348 had been published and macOS contained the corresponding cached UARP asset.</li>
@@ -130,7 +138,7 @@
     </section>
 
     <section aria-labelledby="limits-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="limits-heading">Known limitations</h2>
         <ul class="bullet-list prose">
           <li>One device and one host do not establish behavior for all AirPods 4 ANC configurations; no matched complete pair was available as a control.</li>
@@ -144,7 +152,7 @@
     </section>
 
     <section aria-labelledby="artifacts-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="artifacts-heading">Artifacts</h2>
         <ul class="contact-grid">
           <li><span>DOI</span><a href="https://doi.org/10.5281/zenodo.24056722">10.5281/zenodo.24056722</a></li>
@@ -157,15 +165,15 @@
     </section>
 
     <section aria-labelledby="cite-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="cite-heading">Cite this work</h2>
         <p class="code-label">Plain text</p>
-        <pre class="code-snippet" tabindex="0"><code>Thor, T. (2026). Firmware-Update Observability in a Single-Earbud AirPods 4
+        <pre class="code-snippet citation"><code>Thor, T. (2026). Firmware-Update Observability in a Single-Earbud AirPods 4
 ANC Configuration: A macOS UARP Case Study of Asset Discovery, Update
 Initiation, Device-State Verification, and Bounded Direct-Transport
 Diagnostics (1.0). Zenodo. https://doi.org/10.5281/zenodo.24056722</code></pre>
         <p class="code-label">BibTeX</p>
-        <pre class="code-snippet" tabindex="0"><code>@misc{thor2026echo-trace,
+        <pre class="code-snippet citation"><code>@misc{thor2026echo-trace,
   author    = {Thor, Thor},
   title     = {Firmware-Update Observability in a Single-Earbud AirPods 4 ANC Configuration: A macOS UARP Case Study of Asset Discovery, Update Initiation, Device-State Verification, and Bounded Direct-Transport Diagnostics},
   year      = {2026},
@@ -180,10 +188,10 @@ Diagnostics (1.0). Zenodo. https://doi.org/10.5281/zenodo.24056722</code></pre>
 
 
     <section aria-labelledby="versions-heading">
-      <div class="container">
+      <div class="container split">
         <h2 id="versions-heading">Version history</h2>
         <ul class="plain-list">
-          <li>Version 1.0<span class="sub"><time datetime="2026-11-08">2026-11-08</time> &middot; Initial public preprint, archived on Zenodo.</span></li>
+          <li>Version 1.0<span class="sub"><time datetime="2026-11-08">8 Nov 2026</time> &middot; Initial public preprint, archived on Zenodo.</span></li>
         </ul>
       </div>
     </section>
@@ -191,21 +199,34 @@ Diagnostics (1.0). Zenodo. https://doi.org/10.5281/zenodo.24056722</code></pre>
 
   <footer class="site-footer">
     <div class="container">
-      <ul>
-        <li><a href="../research.html">Research</a></li>
-        <li><a href="../case-studies.html">Case Studies</a></li>
-        <li><a href="../inventions.html">Inventions</a></li>
-        <li><a href="../work.html">Commission research</a></li>
-        <li><a href="../sponsorship.html">Sponsorship</a></li>
-        <li><a href="../support.html">Support</a></li>
-        <li><a href="../about.html">About</a></li>
-        <li><a href="../now.html">Now</a></li>
-        <li><a href="../security.html">Site security</a></li>
-        <li><a href="../.well-known/security.txt">security.txt</a></li>
-        <li><a href="../feed.xml">RSS/Atom</a></li>
-        <li><a href="https://github.com/codethor0/thor-sec">Source</a></li>
-      </ul>
-      <p>&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
+      <div>
+        <p class="footer-title">Research</p>
+        <ul>
+          <li><a href="../research.html">Research archive</a></li>
+          <li><a href="../case-studies.html">Case studies</a></li>
+          <li><a href="../inventions.html">Inventions</a></li>
+          <li><a href="../feed.xml">RSS/Atom feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">Work together</p>
+        <ul>
+          <li><a href="../work.html">Commission research</a></li>
+          <li><a href="../sponsorship.html">Sponsor a project</a></li>
+          <li><a href="../support.html">Support THOR-SEC</a></li>
+          <li><a href="../now.html">Current focus</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">About</p>
+        <ul>
+          <li><a href="../about.html">Thor Thor</a></li>
+          <li><a href="../security.html">Site security</a></li>
+          <li><a href="../.well-known/security.txt">security.txt</a></li>
+          <li><a href="https://github.com/codethor0/thor-sec">Site source</a></li>
+        </ul>
+      </div>
+      <p class="footer-legal">&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
     </div>
   </footer>
 </body>

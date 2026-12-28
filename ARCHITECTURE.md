@@ -33,7 +33,8 @@ The deploy script does nothing without a flag, and `scripts/intake-selftest.sh` 
 - Build tools may write static files; nothing they write runs in the visitor's browser. `scripts/build_research.py` and `scripts/build_case_studies.py` run on the author's machine, their output is committed, and CI (`--check`) fails if committed pages drift from `scripts/research.json` or `scripts/case_studies.json`. The research builder remains the sole writer of `sitemap.xml`.
 - Case-study claims are evidence-labeled as `formal-design`, `implemented-and-tested`, `prototype`, or `empirical`. Every generated case study must include explicit limitations and current status.
 - Public invention disclosures are fail-closed: `inventions.html` is generated from `scripts/invention_publications.json`, which accepts only `publish-intentionally` records. `file-first`, `keep-private`, and `ownership-unresolved` decisions must never be stored in this public repository. See `INVENTION-GATE.md`.
-- Light and dark themes follow the device setting through `prefers-color-scheme`. No control, script, or storage is involved.
+- One light presentation for every visitor. `styles.css` holds the shared colors, type sizes, and layouts, and does not react to the device color setting. The audit fails if the page background is not white, if a text or form-field color is too faint on it, or if a page declares another color scheme. Forced-colors modes keep the visitor's own colors.
+- The homepage cover is the only dark surface. Its photograph and line drawing are decorative, and all of its text is HTML. SVG files in `assets/` must be static: no scripts, events, styles, or references to other files.
 - No client-side JavaScript: `script-src 'none'`, `connect-src 'none'`, and no `<script>` tags.
 - No cookies, browser analytics, advertising trackers, or visitor counters.
 - No third-party runtime assets. The Inter typeface is self-hosted in `assets/fonts/` under the SIL Open Font License 1.1.
