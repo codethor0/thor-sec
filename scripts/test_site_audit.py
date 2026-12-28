@@ -190,6 +190,77 @@ class LocalReferences(unittest.TestCase):
         self.assertEqual(audit.resolve_local(OTHER, "https://example.org/work.html"), (None, None))
 
 
+class ExternalSites(unittest.TestCase):
+    def check(self, markup: str, rel: Path = OTHER) -> list[str]:
+        return audit.check_external_sites(parse({rel: markup}), {rel: markup})
+
+    def test_research_references_pass(self):
+        for url in ("https://doi.org/10.5281/zenodo.1", "https://github.com/codethor0/rift", "https://orcid.org/0009-0001-6573-385X", "https://www.linkedin.com/in/x"):
+            with self.subTest(url=url):
+                self.assertEqual(self.check(f'<a href="{url}">x</a> See {url}.'), [])
+
+    def test_local_and_email_links_pass(self):
+        self.assertEqual(self.check('<a href="./work.html#request">x</a><a href="#top">x</a><a href="mailto:a@example.org">x</a>'), [])
+
+    def test_unknown_payment_service_fails(self):
+        for url in ("https://pay.example.org/x", "HTTPS://PAY.EXAMPLE.ORG/x", "https://github.com.example.org/x", "https://github.com@example.org/x",
+                    "https://doi.org:8443/x", "https&#58;//pay.example.org/x", "https:\\\\pay.example.org\\x", " https://pay.example.org"):
+            with self.subTest(url=url):
+                self.assertTrue(any("not in EXTERNAL_SITES" in e for e in self.check(f'<a href="{url}">Give</a>')))
+
+    def test_payment_scheme_fails(self):
+        for value in ("bitcoin:bc1qexample", "ethereum:0x0", "tel:+15550100", "upi://pay?pa=x"):
+            with self.subTest(value=value):
+                self.assertTrue(any("scheme is not approved" in e for e in self.check(f'<a href="{value}">Give</a>')))
+
+    def test_unlinked_address_and_redirect_fail(self):
+        self.assertTrue(self.check("<p>Give at https://pay.example.org/x</p>"))
+        self.assertTrue(self.check('<meta http-equiv="refresh" content="0;url=https://pay.example.org">'))
+
+    def test_local_preview_address_is_for_the_readme_only(self):
+        text = "Open http://127.0.0.1:8080 in your browser."
+        self.assertEqual(audit.check_external_sites({}, {Path("README.md"): text}), [])
+        self.assertTrue(audit.check_external_sites({}, {Path("ARCHITECTURE.md"): text}))
+
+
+class BillingText(unittest.TestCase):
+    @staticmethod
+    def page(rel: Path) -> str:
+        return "".join(f"<p>{text}</p>" for text in audit.BILLING_TEXT[rel])
+
+    def check(self, rel: Path, markup: str) -> list[str]:
+        return audit.check_billing_text(parse({rel: markup}))
+
+    def test_approved_text_passes(self):
+        for rel in audit.BILLING_TEXT:
+            with self.subTest(page=str(rel)):
+                self.assertEqual(self.check(rel, self.page(rel) + "<p>These are intended uses.</p>"), [])
+
+    def test_inline_tags_do_not_hide_a_sentence(self):
+        self.assertEqual(self.check(Path("sponsorship.html"), "<p>Give <strong>once</strong> or <a href='x'>monthly</a>.</p>"), [])
+
+    def test_misleading_statement_fails_on_a_funding_page(self):
+        for text in ("The monthly option is charged weekly.", "Billed yearly.", "Renews every two weeks.", "Your card is charged again after 30 days.", "Fully refundable.", "Cancels automatically after a year."):
+            with self.subTest(text=text):
+                self.assertTrue(any("billing text" in e for e in self.check(SUPPORT, self.page(SUPPORT) + f"<p>{text}</p>")))
+
+    def test_misleading_statement_fails_on_any_page_and_in_attributes(self):
+        self.assertTrue(self.check(OTHER, "<p>Supporters pay weekly.</p>"))
+        self.assertTrue(self.check(OTHER, '<meta name="description" content="Sponsors are billed yearly.">'))
+        self.assertTrue(self.check(OTHER, '<img src="./x.png" alt="Donate every week">'))
+
+    def test_moved_repeated_or_missing_text_fails(self):
+        texts = audit.BILLING_TEXT[SUPPORT]
+        for wrong in (texts[::-1], (*texts, "Nothing recurs."), texts[:-1]):
+            with self.subTest(count=len(wrong)):
+                self.assertTrue(self.check(SUPPORT, "".join(f"<p>{text}</p>" for text in wrong)))
+
+    def test_research_text_passes(self):
+        for text in ("Every recurring state is retained.", "Median daily impressions rose.", "The lab ran each week for 12 weeks.", "An annual review of the evidence."):
+            with self.subTest(text=text):
+                self.assertEqual(self.check(OTHER, f"<p>{text}</p>"), [])
+
+
 class PageInventory(unittest.TestCase):
     INDEXED = '<meta name="robots" content="index,follow">'
     HIDDEN = '<meta name="robots" content="noindex,follow">'

@@ -39,7 +39,7 @@ THOR-SEC uses a static-first publication model:
 - Same-origin CSS and images
 - Restrictive meta Content Security Policy
 - `no-referrer` browser policy, except on the commission page, which sends its bare origin so the endpoint can check where a form came from
-- Payment links limited to approved Stripe and GitHub Sponsors addresses, enforced by the audit
+- Payment links limited to approved Stripe and GitHub Sponsors addresses, and all other links to a short list of approved sites, enforced by the audit
 - Public `security.txt` and vulnerability disclosure policy
 - CI security audit on every push to main and every pull request targeting main
 - Light and dark themes follow the visitor's device setting; no stored preference
@@ -124,6 +124,10 @@ These commands work offline and never contact production. Each one exits with st
 | --- | --- |
 | `BUILD OUT OF DATE` | A generated page and its JSON record differ. Run the named builder without `--check` and review the result. |
 | `unapproved payment link` | A page links to a payment address that is not in `SUPPORT_LINKS` in `scripts/site_audit.py`. Do not edit the list to make it pass. Confirm the address in the payment account first. |
+| `outside site is not in EXTERNAL_SITES` | A page or document names a site that is not on the approved list in `scripts/site_audit.py`. Open the address and confirm what it is before adding it. |
+| `link scheme is not approved` | A link uses something other than a local path, `https`, or `mailto`. |
+| `billing text is not in BILLING_TEXT` | A sentence about a payment schedule or billing is new, changed, or moved. Compare it with checkout, then update `BILLING_TEXT` in `scripts/site_audit.py`. |
+| `[STOPPED]` from a script | The script contacts production. See "Commands that contact production" in [ARCHITECTURE.md](ARCHITECTURE.md). |
 | `link text ... does not match` | A monthly link is labeled one-time, or the reverse. |
 | `must read` or `amount outside` | An amount or schedule differs from `SUPPORT_CARDS` in `scripts/site_audit.py`, or appears somewhere other than the support page. Compare it with checkout before editing either one. |
 | `nav differs` or `footer differs` | A page has its own version of the navigation or footer. Copy the block from `index.html`. Case-study pages take theirs from `scripts/build_case_studies.py`, and paper pages copy `research.html`. |

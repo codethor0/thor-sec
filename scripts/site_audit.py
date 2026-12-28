@@ -98,11 +98,40 @@ SUPPORT_CARDS = {
     "monthly": ("Monthly", "$9 every month", "A recurring payment through Stripe that continues until it is canceled."),
     "sponsors": ("GitHub Sponsors", "An amount you choose", "Sponsor once or on a recurring basis with a GitHub account."),
 }
+# Every sentence that mentions a payment schedule or billing, page by page and in page order.
+# Read a new sentence against checkout before adding it here.
+BILLING_TEXT = {
+    Path("index.html"): ("Support monthly One-time support Sponsor on GitHub",),
+    Path("work.html"): ("Payment Once the proposal is agreed, payment is made through a Stripe invoice or payment link.",),
+    Path("sponsorship.html"): ("Give once or monthly.",),
+    Path("support.html"): (
+        *["Support open security research with a one-time or monthly payment through Stripe, or an amount you choose on GitHub Sponsors."] * 3,
+        "One-time", "$50, paid once", "Nothing recurs.", "Give one-time support",
+        "Monthly", "$9 every month", "A recurring payment through Stripe that continues until it is canceled.",
+        "To cancel, email codethor@gmail.com.", "Support monthly",
+        "Sponsor once or on a recurring basis with a GitHub account.", "Manage or cancel it on GitHub.",
+    ),
+}
+SCHEDULE_WORDS = re.compile(
+    r"\b(?:once|one[- ]time|daily|(?:bi)?weekly|fortnight\w*|(?:bi)?monthly|quarterly|yearly|annual(?:ly)?|recur(?:s|ring|red)?|repeats?|"
+    r"(?:per|every|each|a) (?:day|week|month|quarter|year)|every \w+ (?:days|weeks|months|years)|\d+ (?:days?|weeks?|months?|years?))\b", re.I)
+BILLING_WORDS = re.compile(r"\b(?:charged?|charges|billed|billing|renew(?:s|ed|al)?|auto-?renew\w*|subscri\w+|instal?lments?|refund\w*|cancel\w*|free trial)\b", re.I)
+MONEY_WORDS = re.compile(r"\b(?:pay\w*|paid|donat\w+|contribut(?:e|es|ion|ions)|gifts?|give|support(?:er|ers)?|sponsor\w*|stripe|checkout)\b", re.I)
 FUNDING_FILE = "github: codethor0\ncustom: https://codethor0.github.io/thor-sec/support.html\n"
 PAYMENT_HOSTS = (
     "stripe.com", "stripe.me", "paypal.com", "paypal.me", "ko-fi.com", "patreon.com", "buymeacoffee.com",
     "opencollective.com", "liberapay.com", "gofundme.com", "venmo.com", "cash.app", "square.link", "gumroad.com",
 )
+# Every outside site the pages, feed, and documents may name. A service that is not listed fails,
+# so an unknown payment service cannot be added unnoticed. Add a site only after opening the link.
+EXTERNAL_SITES = {
+    "codethor0.github.io", "thor-sec.codethor0.workers.dev", "github.com",
+    "doi.org", "zenodo.org", "orcid.org", "uniqueviolation.substack.com", "substack.com",
+    "www.linkedin.com", "bsky.app", "www.credly.com", "www.coursera.org", "www.amazon.com",
+    "buy.stripe.com",  # only the exact addresses in SUPPORT_LINKS
+    "www.w3.org", "www.sitemaps.org",  # XML namespaces, not links
+}
+LOCAL_PREVIEW = "127.0.0.1:8080"  # README only
 FORM_PAGE = Path("work.html")
 FORM_ACTION = "https://thor-sec.codethor0.workers.dev/api/request"
 FORM_ACTION_CSP = "form-action https://thor-sec.codethor0.workers.dev https://codethor0.github.io"
@@ -132,6 +161,8 @@ REQUIRED_CSP_TOKENS = [
 ]
 FORBIDDEN_CSP_TOKENS = ["'unsafe-inline'", "'unsafe-eval'", "data:", "http:"]
 FORBIDDEN_TAGS = {"script", "iframe", "object", "embed"}
+INLINE_TAGS = {"a", "b", "br", "code", "em", "i", "small", "span", "strong", "wbr"}
+TEXT_ATTRIBUTES = ("content", "title", "alt", "aria-label", "placeholder")
 BAD_SCHEMES = {"javascript", "data", "vbscript", "file"}
 SECRET_PATTERNS = {
     "GitHub token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
@@ -165,12 +196,24 @@ class PageParser(HTMLParser):
         self.anchors: list[tuple[str, str]] = []
         self._anchor: str | None = None
         self._anchor_text: list[str] = []
+        self.blocks: list[list[str]] = [[]]
+
+    def sentences(self) -> list[str]:
+        """What a visitor or a search result can read, in page order."""
+        out: list[str] = []
+        for block in self.blocks:
+            text = re.sub(r" (?=[.,;:?!](?: |$))", "", " ".join(" ".join(block).split()))
+            out.extend(part for part in re.split(r"(?<=[.?!]) ", text) if part)
+        return out
 
     def handle_data(self, data: str):
+        self.blocks[-1].append(data)
         if self._anchor is not None:
             self._anchor_text.append(data)
 
     def handle_endtag(self, tag: str):
+        if tag.lower() not in INLINE_TAGS:
+            self.blocks.append([])
         if tag.lower() == "select":
             self._select = None
         if tag.lower() == "a" and self._anchor is not None:
@@ -180,6 +223,9 @@ class PageParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs_list):
         tag = tag.lower()
         attrs = {k.lower(): v for k, v in attrs_list if k}
+        if tag not in INLINE_TAGS:
+            self.blocks.append([])
+        self.blocks[-1:-1] = [[attrs[key]] for key in TEXT_ATTRIBUTES if attrs.get(key)]
 
         if tag in FORBIDDEN_TAGS:
             self.errors.append(f"{self.path}: forbidden <{tag}> tag")
@@ -319,6 +365,40 @@ def check_support_links(pages: dict[Path, PageParser], texts: dict[Path, str]) -
     return errors
 
 
+def check_external_sites(pages: dict[Path, PageParser], texts: dict[Path, str]) -> list[str]:
+    """Links may only be local, email, or https to an approved site."""
+    errors: list[str] = []
+    named = {rel: re.findall(r"https?:[^\s\"'<>)\]`]+", unescape(text), re.I) for rel, text in texts.items()}
+    for rel, parser in pages.items():
+        for _, value in parser.links:
+            scheme = urlparse(value.strip()).scheme.lower()
+            if scheme in ("http", "https"):
+                named.setdefault(rel, []).append(value.strip())
+            elif scheme not in ("", "mailto"):
+                errors.append(f"{rel}: link scheme is not approved: {value}")
+    for rel, urls in named.items():
+        for url in sorted(set(urls)):
+            site = urlparse(url).netloc.lower().rstrip(".,;:")
+            if site not in EXTERNAL_SITES and not (rel == Path("README.md") and site == LOCAL_PREVIEW):
+                errors.append(f"{rel}: outside site is not in EXTERNAL_SITES: {url}")
+    return errors
+
+
+def check_billing_text(pages: dict[Path, PageParser]) -> list[str]:
+    """Statements about payment schedules must be exactly the approved ones, in the approved order."""
+    errors: list[str] = []
+    for rel, parser in pages.items():
+        approved = list(BILLING_TEXT.get(rel, ()))
+        found = [
+            s for s in parser.sentences()
+            if (SCHEDULE_WORDS.search(s) or BILLING_WORDS.search(s)) and (rel in BILLING_TEXT or MONEY_WORDS.search(s))
+        ]
+        if found != approved:
+            extra = [s for s in found if s not in approved] or ["the approved sentences are missing, repeated, or moved"]
+            errors.append(f"{rel}: billing text is not in BILLING_TEXT: {extra[0]!r}")
+    return errors
+
+
 def plain(markup: str) -> str:
     return " ".join(unescape(re.sub(r"<[^>]+>", " ", markup)).split())
 
@@ -440,7 +520,10 @@ def main() -> None:
 
     texts = {rel: (ROOT / rel).read_text(encoding="utf-8") for rel in pages}
     records = ("README.md", "ARCHITECTURE.md", "SECURITY.md", "feed.xml", "scripts/research.json", "scripts/case_studies.json")
-    errors.extend(check_support_links(pages, {**texts, **{Path(r): (ROOT / r).read_text(encoding="utf-8") for r in records}}))
+    everything = {**texts, **{Path(r): (ROOT / r).read_text(encoding="utf-8") for r in records}}
+    errors.extend(check_support_links(pages, everything))
+    errors.extend(check_external_sites(pages, everything))
+    errors.extend(check_billing_text(pages))
     errors.extend(check_support_cards(texts))
     errors.extend(check_shared_chrome(texts))
     errors.extend(check_path_style(pages))
@@ -719,7 +802,7 @@ def main() -> None:
     print(f"Case-study pages with evidence labels: {len([r for r in HTML_FILES if r.parts[0] == 'case-studies'])}")
     print("Invention publication gate: OK")
     print("Navigation and mission: OK")
-    print("Support links, shared navigation, and page inventory: OK")
+    print("Support links, billing text, outside sites, shared navigation, and page inventory: OK")
 
 
 if __name__ == "__main__":

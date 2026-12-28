@@ -69,7 +69,18 @@ The only server-side logic is `worker/intake.mjs`, which runs on the Cloudflare 
 
 THOR-SEC never collects or processes payment data. Commissioned and sponsored research is paid through an external Stripe invoice or payment link, or GitHub Sponsors, only after written terms are agreed. The support links are separate from both.
 
-The approved payment destinations are listed once, as `SUPPORT_LINKS` in `scripts/site_audit.py`. The audit fails if any page or document links to another payment address, if a link's text does not match its billing frequency, if the amount or schedule shown beside a link on `support.html` differs from the approved text in `SUPPORT_CARDS`, if a dollar amount appears anywhere else on the site, if a support page is missing an option, or if `.github/FUNDING.yml` changes. The audit reads only this repository. It cannot see a change made inside the Stripe or GitHub account, such as a new price or account name, and it cannot recognize a payment service that is missing from `PAYMENT_HOSTS`. Check the amounts on `support.html` against checkout by hand.
+The approved payment destinations are listed once, as `SUPPORT_LINKS` in `scripts/site_audit.py`. The audit fails if any page or document links to another payment address, if a link's text does not match its billing frequency, if the amount or schedule shown beside a link on `support.html` differs from the approved text in `SUPPORT_CARDS`, if a dollar amount appears anywhere else on the site, if a support page is missing an option, or if `.github/FUNDING.yml` changes.
+
+Two more lists cover what those rules cannot know in advance. `EXTERNAL_SITES` holds every outside site that a page, the feed, or a main document may name, so an unknown payment service fails even if nobody has heard of it. `BILLING_TEXT` holds every sentence on the site about payment schedules or billing, in page order, so a new, changed, or moved statement fails until someone has compared it with checkout.
+
+The audit does not establish that payments are safe. It reads only this repository and cannot see a change made inside the Stripe or GitHub account, such as a new price or account name. It also does not catch:
+
+- a payment page on an approved site, other than Stripe and GitHub Sponsors
+- a misleading sentence that uses none of the listed schedule or billing words
+- a misleading sentence in a document such as the README, or inside an image
+- a different contact email address
+
+Check the amounts on `support.html` against checkout by hand, and read any change to payment text.
 
 ## Third parties
 
