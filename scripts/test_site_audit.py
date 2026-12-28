@@ -439,6 +439,19 @@ class LiveGuard(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(self.run_guard("--live", self.TARGET, **{name: "true"}), (3, False))
 
+    def test_mirror_check_includes_each_public_asset(self):
+        script = (audit.ROOT / "scripts/cloudflare-staging-deploy.sh").read_text(encoding="utf-8")
+        pages = re.search(r'^PAGES="([^"]+)"$', script, re.M)
+        self.assertIsNotNone(pages)
+        checked = set(pages[1].split())
+        assets = {
+            "/" + path.relative_to(audit.ROOT).as_posix()
+            for path in (audit.ROOT / "assets").rglob("*")
+            if path.is_file() and path.suffix in {".jpg", ".png", ".svg", ".webp", ".woff2", ".txt"}
+        }
+        self.assertIn("/assets/research-surface.svg", assets)
+        self.assertEqual(assets - checked, set())
+
     def test_every_script_reaches_the_guard_before_any_network_tool(self):
         self.assertEqual([p.name for p in self.SCRIPTS], ["cloudflare-staging-deploy.sh", "intake-selftest.sh"])
         for script in self.SCRIPTS:

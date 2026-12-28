@@ -14,7 +14,9 @@ set -euo pipefail
 API="https://thor-sec.codethor0.workers.dev/api/request"
 REPO="codethor0/thor-sec-intake"
 ORIGIN="https://codethor0.github.io"
-MARK="THOR-SEC SELF-TEST $(date -u +%Y%m%dT%H%M%SZ)"
+stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+MARK="THOR-SEC SELF-TEST $stamp"
+HIDDEN_MARK="THOR-SEC HIDDEN-CHECK $stamp"
 
 here="$(cd "$(dirname "$0")" && pwd)"
 if [ "$#" -eq 0 ]; then
@@ -27,40 +29,49 @@ require_live --live "$*" thor-sec.codethor0.workers.dev "sends two real requests
 die() { printf '[FAIL] %s\n' "$*" >&2; exit 1; }
 ok()  { printf '    [ok] %s\n' "$*"; }
 post() {
-  curl -q -sS --max-time 20 -o "$page" -w '%{http_code} %{redirect_url}' -X POST \
-    -H "Origin: $ORIGIN" -H 'Content-Type: application/x-www-form-urlencoded' "$@" "$API"
-}
-# Names the likely cause from the error page's own wording. It never prints the page.
-explain() {
-  case "$(cat)" in
-    *"could not be recorded right now"*) echo "GitHub refused the request: check the token's expiry, repository access, and Issues permission" ;;
-    *"could not be confirmed"*) echo "no clear answer from GitHub: check its status, and look in the private queue before sending again" ;;
-    *"temporarily unavailable"*) echo "the Worker's secret or rate limiter is missing or failing" ;;
-    *) echo "unrecognized error page" ;;
-  esac
+  # Keep only the status, redirect and a coarse diagnosis. Never print a response body.
+  local response meta first marker="$1"
+  shift
+  response="$(curl -q -sS --max-time 20 --max-filesize 8192 -w '\n%{http_code} %{redirect_url}' -X POST \
+    -H "Origin: $ORIGIN" -H 'Content-Type: application/x-www-form-urlencoded' "$@" "$API")" ||
+    die "No usable response. Check open and closed records for $marker before any retry."
+  meta="${response##*$'\n'}"
+  first="${response%%$'\n'*}"
+  if [ "${meta%% *}" = "503" ]; then
+    case "$first" in
+      "The request form is temporarily unavailable.")
+        die "503 before delivery. Check that the Worker still has its rate limiter and secret." ;;
+      "The request could not be recorded right now.")
+        die "503 after GitHub returned a 4xx response. Check the token's expiry, repository access, and Issues permission first." ;;
+      "The request could not be confirmed."*)
+        die "503 with uncertain delivery. Check open and closed records for $marker before any retry." ;;
+      *) die "Unrecognized 503. Check open and closed records for $marker before any retry." ;;
+    esac
+  fi
+  printf '%s' "$meta"
 }
 open_count() { gh issue list -R "$REPO" --state open --limit 100 --json number --jq 'length'; }
 
 for t in curl gh jq; do command -v "$t" >/dev/null 2>&1 || die "missing tool: $t"; done
 [ "$(gh api user --jq .login)" = "codethor0" ] || die "gh is not logged in as codethor0"
 
-page="$(mktemp)"; trap 'rm -f "$page"' EXIT
 before="$(open_count)"
-out="$(post --data-urlencode "website=bot" --data-urlencode "name=honeypot" \
-  --data-urlencode "email=selftest@example.org" --data-urlencode "question=honeypot" \
+printf 'Test markers: %s | %s\n' "$MARK" "$HIDDEN_MARK"
+out="$(post "$HIDDEN_MARK" --data-urlencode "website=bot" --data-urlencode "name=honeypot" \
+  --data-urlencode "email=selftest@example.org" --data-urlencode "question=$HIDDEN_MARK" \
   --data-urlencode "authorization=planning" --data-urlencode "confirm=yes")"
-[ "${out%% *}" = "400" ] || die "hidden field expected 400, got $out (303 means the mirror still runs an older Worker)"
+[ "${out%% *}" = "400" ] || die "hidden field expected 400, got ${out%% *}. Check the active deployment"
 sleep 3
-[ "$(open_count)" = "$before" ] || die "honeypot submission created an issue"
-ok "hidden field: refused with 400, no issue filed"
+[ "$(open_count)" = "$before" ] || die "open issue count changed during the hidden-field check. Reconcile before continuing."
+ok "hidden field: refused with 400, open issue count unchanged"
 
-out="$(post --data-urlencode "category=other" --data-urlencode "name=$MARK" --data-urlencode "email=selftest@example.org" \
+out="$(post "$MARK" --data-urlencode "category=other" --data-urlencode "name=$MARK" --data-urlencode "email=selftest@example.org" \
   --data-urlencode "organization=THOR-SEC" --data-urlencode "question=$MARK: end-to-end intake check" \
   --data-urlencode "authorization=planning" --data-urlencode "publication=private" \
   --data-urlencode "notes=Automated self-test. No action needed." --data-urlencode "confirm=yes")"
 code="${out%% *}"; loc="${out#* }"
-[ "$code" = "303" ] || die "self-test expected 303, got $code: $(explain <"$page")"
-[ "$loc" = "https://codethor0.github.io/thor-sec/request-received.html" ] || die "unexpected redirect: $loc"
+[ "$code" = "303" ] || die "self-test expected 303, got $code. Check open and closed records for $MARK before any retry."
+[ "$loc" = "https://codethor0.github.io/thor-sec/request-received.html" ] || die "unexpected redirect. Reconcile $MARK before any retry."
 ok "self-test accepted (303 to request-received.html)"
 
 sleep 3
