@@ -328,3 +328,17 @@ test("the Worker exports only a handler, functions, and plain objects", () => {
 });
 
 // ---- the published form and the Worker must agree
+
+test("work.html offers exactly the options and lengths the Worker accepts", async () => {
+  const html = await readFile(new URL("../work.html", import.meta.url), "utf8");
+  for (const [name, accepted] of Object.entries({ category: CATEGORY, authorization: AUTHORIZATION, publication: PUBLICATION })) {
+    const select = html.match(new RegExp(`<select [^>]*name="${name}"[^>]*>(.*?)</select>`, "s"))[1];
+    const values = [...select.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]).filter(Boolean);
+    assert.deepEqual(values.sort(), Object.keys(accepted).sort(), name);
+  }
+  for (const [name, [max, required]] of Object.entries(FIELDS)) {
+    const tag = html.match(new RegExp(`<(?:input|textarea) [^>]*name="${name}"[^>]*>`))[0];
+    assert.ok(tag.includes(`maxlength="${max}"`), `${name} maxlength`);
+    assert.equal(/\srequired\b/.test(tag), required, `${name} required`);
+  }
+});

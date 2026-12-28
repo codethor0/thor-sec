@@ -15,6 +15,18 @@ No custom domain is in use. GitHub Pages is never redirected to the mirror.
 - The Cloudflare mirror deploys only through `scripts/cloudflare-staging-deploy.sh`, run manually from a clean, fast-forwarded checkout. The script writes a local checkpoint bundle, runs `scripts/site_audit.py`, exports tracked files with `git archive`, removes non-public files, refuses to deploy if anything outside the public allowlist remains, deploys, and then verifies public pages, private-path 404s, security headers, the absence of script tags, and that the intake endpoint rejects bad methods, origins, content types, and incomplete submissions.
 - No Git-connected automatic build exists for the Cloudflare mirror.
 
+### Commands that contact production
+
+| Command | What it does |
+| --- | --- |
+| `scripts/cloudflare-staging-deploy.sh --deploy` | Replaces the live mirror and the live form endpoint |
+| `scripts/cloudflare-staging-deploy.sh --verify-only` | Reads the live mirror and sends requests that the form endpoint must refuse |
+| `scripts/intake-selftest.sh --live` | Sends two real requests, files one labeled private issue, and closes it |
+
+Each one needs two separate acts: the flag, and the name of the target typed at a terminal. They stop before using the network if the flag is missing, if there is no terminal, or if `CI` or `GITHUB_ACTIONS` is set. The check is in `scripts/live-guard.sh`. It prevents accidents. It does not stop someone who means to go around it.
+
+The deploy script does nothing without a flag, and `scripts/intake-selftest.sh` without one runs the local Worker tests. Every other command in this repository works offline.
+
 ## Security invariants
 
 - Static-first. Pages are plain HTML and CSS.
@@ -26,7 +38,9 @@ No custom domain is in use. GitHub Pages is never redirected to the mirror.
 - No cookies, browser analytics, advertising trackers, or visitor counters.
 - No third-party runtime assets. The Inter typeface is self-hosted in `assets/fonts/` under the SIL Open Font License 1.1.
 - `form-action 'none'` on every page except `work.html`, whose policy allows only the intake endpoint host and the canonical host (for the post-submit redirect); `object-src 'none'`, `frame-src 'none'`, `worker-src 'none'`, `frame-ancestors 'none'` (mirror header).
-- `Referrer-Policy: no-referrer` everywhere.
+- `Referrer-Policy: no-referrer` on every page except `work.html`, which uses `strict-origin`. Browsers send `Origin: null` with a form posted from a `no-referrer` page, and the intake Worker rejects that.
+- Navigation and footer are repeated in every static page. The audit fails if any copy differs from `index.html`.
+- Every HTML page in the repository must be covered by the audit, and the sitemap must list exactly the indexable pages.
 - HSTS is not set by this repository.
 - CI (`.github/workflows/site-check.yml`) runs the fail-closed static audit on every push to main and every pull request targeting main.
 - `main` is protected by a repository ruleset: no deletion or force pushes, linear history only, and every commit must carry a GitHub-verified signature.
@@ -35,27 +49,84 @@ No custom domain is in use. GitHub Pages is never redirected to the mirror.
 
 The repository is public, and GitHub Pages publishes it as-is, so nothing in it is secret. The Cloudflare mirror serves only public site files: repository internals and tooling (`.git`, `.github`, `scripts`, `worker`, `README.md`, `SECURITY.md`, `ARCHITECTURE.md`, `LICENSE`, `wrangler.jsonc`, `.assetsignore`, `.gitignore`, `.nojekyll`) are excluded from the Cloudflare upload by `.assetsignore` and by the deploy script's allowlist, and the deploy script verifies they return 404.
 
-## Research-request intake
+## Request intake
 
 The only server-side logic is `worker/intake.mjs`, which runs on the Cloudflare mirror for exactly one path, `POST /api/request` (`run_worker_first`). Every other path is served from static assets.
 
 - Input: the plain HTML form on `work.html`, `application/x-www-form-urlencoded` only, 24 KiB maximum, no file uploads.
-- Checks, in order: method, `Origin` (the canonical host or the mirror host only), content type, size, native rate limit (5 requests per 60 seconds for the endpoint as a whole), hidden honeypot field, then strict server-side validation of every field against fixed lengths and allowed values.
+- Request types: commissioned work, sponsorship or other funding, collaboration, and general questions. The type sets the prefix of the private issue title so requests can be sorted. A submission without a type is treated as commissioned work, which keeps older cached copies of the form working.
+- Required fields: request type, name, email, message, and the confirmation box. Authorization status is required by the Worker only for commissioned work.
+- Checks, in order: method, `Origin` (the canonical host or the mirror host only), content type, declared size, native rate limit (5 requests per 60 seconds, shared by all visitors), actual size while reading, hidden honeypot field (a filled one is refused with an explanation, because a form filler can fill it for a real person), then strict server-side validation of every field against fixed lengths and allowed values.
 - Output: an accepted request becomes an issue in the private repository `codethor0/thor-sec-intake`, and the browser is sent a 303 redirect to `request-received.html` on the canonical host. Submitted text is fenced and has `@` mentions and `#` references neutralized.
 - Credential: a fine-grained GitHub token limited to issues on that one repository, stored only as the Cloudflare secret `INTAKE_GITHUB_TOKEN`. It is never committed. If it is missing, the endpoint fails closed with a generic 503.
 - Not recorded: visitor IP address, User-Agent, location, cookies, or raw request headers. Worker observability and logging are disabled.
+- Delivery: the Worker waits up to 10 seconds for GitHub. Only a `201 Created` response counts as delivered. Anything else, including a timeout, returns a generic 503 and never the confirmation page. After a timeout or a server error the request may still have been recorded. The message says so. There is no idempotency key, so a retry or a double click can create a duplicate, which is closed by hand.
 - Errors return generic plain-text messages that point to the email fallback. The email link on the commission page always remains available.
-- Trade-off: the rate limit is global to the endpoint, so a burst of abusive traffic can temporarily delay legitimate submissions; email remains the fallback.
-- Tests: `node --test worker/intake.test.mjs` runs in CI.
+- Trade-off: the rate limit has one shared key, so a burst of abusive traffic can temporarily delay legitimate submissions; email remains the fallback. Cloudflare counts each of its locations separately and the counts are approximate, so this is a brake on bursts and not a strict worldwide limit.
+- Tests: `node --test worker/intake.test.mjs` runs in CI and sends nothing. `scripts/intake-selftest.sh --live` is a manual check of the deployed form (see "Commands that contact production").
 
 ## Payment boundary
 
-THOR-SEC never collects or processes payment data. Commissioned research is paid through an external Stripe invoice or payment link only after a written scope and fee are agreed. The research-support links are separate from commissioned work.
+THOR-SEC never collects or processes payment data. Commissioned and sponsored research is paid through an external Stripe invoice or payment link, or GitHub Sponsors, only after written terms are agreed. The support links are separate from both.
+
+The approved payment destinations are listed once, as `SUPPORT_LINKS` in `scripts/site_audit.py`. The audit fails if any page or document links to another payment address, if a link's text does not match its billing frequency, if the amount or schedule shown beside a link on `support.html` differs from the approved text in `SUPPORT_CARDS`, if a dollar amount appears anywhere else on the site, if a support page is missing an option, or if `.github/FUNDING.yml` changes.
+
+Two more lists cover what those rules cannot know in advance. `EXTERNAL_SITES` holds every outside site that a page, the feed, or a main document may name, so an unknown payment service fails even if nobody has heard of it. `BILLING_TEXT` holds every sentence on the site about payment schedules or billing, in page order, so a new, changed, or moved statement fails until someone has compared it with checkout.
+
+The audit does not establish that payments are safe. It reads only this repository and cannot see a change made inside the Stripe or GitHub account, such as a new price or account name. It also does not catch:
+
+- a payment page on an approved site, other than Stripe and GitHub Sponsors
+- a misleading sentence that uses none of the listed schedule or billing words
+- a misleading sentence in a document such as the README, or inside an image
+- a different contact email address
+
+Check the amounts on `support.html` against checkout by hand, and read any change to payment text.
+
+## Third parties
+
+| Service | Used for | What it receives |
+| --- | --- | --- |
+| GitHub Pages | Canonical hosting | Ordinary web request data from every visitor |
+| Cloudflare Workers | Mirror hosting and the form endpoint | Ordinary web request data from mirror visitors, and form submissions in transit |
+| GitHub (private repository) | Storing accepted requests | The fields the sender filled in |
+| Stripe | One-time and monthly support, invoices | Payment details entered on Stripe's own pages |
+| GitHub Sponsors | Sponsorships | Payment details entered on GitHub |
+| Email provider | Direct contact and the form fallback | Messages the sender chooses to email |
+| Zenodo | Archived papers and DOIs | Requests from visitors who follow a paper link |
+
+THOR-SEC does not control the logging or retention of these services.
 
 ## Data minimization
 
 Initial contact must not include secrets, credentials, customer data, exploit code, or confidential logs. Sensitive material is exchanged only after a channel is agreed for an accepted engagement.
 
+## Configuration
+
+| Name | Kind | Where it is set |
+| --- | --- | --- |
+| `INTAKE_GITHUB_TOKEN` | Secret | Cloudflare Worker secret. Never committed. |
+| `INTAKE_LIMITER` | Rate limit binding | `wrangler.jsonc` |
+| `ASSETS` | Static assets binding | `wrangler.jsonc` |
+| `CI`, `GITHUB_ACTIONS` | Stop production commands when set | Set by automated checks |
+| `THOR_SEC_REPO` | Optional local path | Environment of the deploy script |
+
+## Changing the form
+
+`work.html` is published by GitHub Pages as soon as a change reaches `main`. The Worker changes only when the mirror is deployed by hand, so for a while the new form talks to the old Worker. Form changes must work with both:
+
+1. Every value a new form sends by default must already be valid for the deployed Worker.
+2. Every field the new Worker adds must have a safe default for the old form.
+3. If the form adds a value that the deployed Worker does not record, update the Worker first. Merge the Worker change alone, run `scripts/cloudflare-staging-deploy.sh --deploy`, then merge the form. In the other order requests are still delivered, but the new value is lost.
+
+| Form | Worker | Result |
+| --- | --- | --- |
+| Without request types | Without request types | Delivered as a research request |
+| Without request types | With request types | Delivered as a research request |
+| With request types | With request types | Delivered with the chosen type |
+| With request types | Without request types | Delivered, but every request is filed as a research request and the chosen type is lost |
+
 ## Rollback
 
 Each change is a single commit on `main` that can be reverted with a normal `git revert`. History is never rewritten. Local checkpoint bundles are kept outside the repository. GitHub Pages remains available as the canonical site if the mirror is taken down.
+
+Reverting on `main` restores GitHub Pages. It does not change the Worker, so run the deploy script again to roll the mirror back. Roll back the form before the Worker, for the reason given under "Changing the form". If only the form is failing, the email link on the commission page keeps working without either deployment.

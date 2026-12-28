@@ -33,12 +33,13 @@ Independent security research lab and public website for Thor Thor.
 THOR-SEC uses a static-first publication model:
 
 - No client-side JavaScript
-- One plain HTML research-request form on the commission page (no JavaScript, no uploads), posted to a single validating endpoint
+- One plain HTML request form on the commission page (no JavaScript, no uploads), posted to a single validating endpoint
 - No cookies or analytics
 - Self-hosted Inter typeface (SIL OFL 1.1); no third-party fonts or runtime assets
 - Same-origin CSS and images
 - Restrictive meta Content Security Policy
-- `no-referrer` browser policy
+- `no-referrer` browser policy, except on the commission page, which sends its bare origin so the endpoint can check where a form came from
+- Payment links limited to approved Stripe and GitHub Sponsors addresses, and all other links to a short list of approved sites, enforced by the audit
 - Public `security.txt` and vulnerability disclosure policy
 - CI security audit on every push to main and every pull request targeting main
 - Light and dark themes follow the visitor's device setting; no stored preference
@@ -50,11 +51,21 @@ Hosting:
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design and security invariants.
 
+## Request intake
+
+The form on the commission page posts to one endpoint, which files each accepted request as an issue in a private repository. The sender sees the confirmation page only after the request is stored.
+
+The form has no idempotency key, so the endpoint cannot tell a repeated submission from a new one. Pressing the button twice, reloading and resending, or trying again after a timeout can each create another private record. Duplicates are closed by hand. After a timeout or a server error the request may already be stored, and the message to the sender says so.
+
+The email link on the same page works without the form.
+
 Public indexes:
 
 - **Research archive:** https://codethor0.github.io/thor-sec/research.html
 - **Case studies:** https://codethor0.github.io/thor-sec/case-studies.html
 - **Commission research:** https://codethor0.github.io/thor-sec/work.html
+- **Sponsorship:** https://codethor0.github.io/thor-sec/sponsorship.html
+- **Support:** https://codethor0.github.io/thor-sec/support.html
 - **About:** https://codethor0.github.io/thor-sec/about.html
 - **Patents & inventions:** https://codethor0.github.io/thor-sec/inventions.html
 - **Site security & privacy:** https://codethor0.github.io/thor-sec/security.html
@@ -90,12 +101,47 @@ Only `publish-intentionally` entries are permitted in that public registry. File
 
 ## Local Preview
 
+You need Git, Python 3.9 or later, and Node.js 24 or later. There is nothing to install and nothing is fetched while previewing.
+
 ```bash
+git clone https://github.com/codethor0/thor-sec.git
 cd thor-sec
-python3 -m http.server 8080
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open http://localhost:8080 in your browser.
+Open http://127.0.0.1:8080 in your browser. GitHub Pages serves the site under `/thor-sec/` and the mirror serves it from `/`, so every page uses relative links. The exception is `404.html`, which is served at any depth and uses full addresses instead. To preview the GitHub Pages layout, run the same server from the folder above the clone and open http://127.0.0.1:8080/thor-sec/.
+
+Do not submit the request form from a local preview. It still points at the live endpoint, which refuses it because the page origin is not approved. Use the Worker tests below to exercise the form.
+
+### Checks
+
+```bash
+python3 scripts/site_audit.py
+python3 scripts/test_site_audit.py
+python3 scripts/build_research.py --check
+python3 scripts/build_case_studies.py --check
+python3 scripts/build_inventions.py --check
+node --test worker/intake.test.mjs
+```
+
+These commands work offline and never contact production. Each one exits with status 0 on success. The audit ends with `STATIC SITE AUDIT PASSED` and the list of checks, the builders report `UP TO DATE`, and both test suites report no failures.
+
+### Troubleshooting
+
+| Message | Cause and fix |
+| --- | --- |
+| `BUILD OUT OF DATE` | A generated page and its JSON record differ. Run the named builder without `--check` and review the result. |
+| `unapproved payment link` | A page links to a payment address that is not in `SUPPORT_LINKS` in `scripts/site_audit.py`. Do not edit the list to make it pass. Confirm the address in the payment account first. |
+| `outside site is not in EXTERNAL_SITES` | A page or document names a site that is not on the approved list in `scripts/site_audit.py`. Open the address and confirm what it is before adding it. |
+| `link scheme is not approved` | A link uses something other than a local path, `https`, or `mailto`. |
+| `billing text is not in BILLING_TEXT` | A sentence about a payment schedule or billing is new, changed, or moved. Compare it with checkout, then update `BILLING_TEXT` in `scripts/site_audit.py`. |
+| `[STOPPED]` from a script | The script contacts production. See "Commands that contact production" in [ARCHITECTURE.md](ARCHITECTURE.md). |
+| `link text ... does not match` | A monthly link is labeled one-time, or the reverse. |
+| `must read` or `amount outside` | An amount or schedule differs from `SUPPORT_CARDS` in `scripts/site_audit.py`, or appears somewhere other than the support page. Compare it with checkout before editing either one. |
+| `nav differs` or `footer differs` | A page has its own version of the navigation or footer. Copy the block from `index.html`. Case-study pages take theirs from `scripts/build_case_studies.py`, and paper pages copy `research.html`. |
+| `page is not covered by this audit` | A new HTML page is missing from `HTML_FILES` in `scripts/site_audit.py`. |
+| `is indexable but not listed` | Add the page to `sitemap` in `scripts/research.json` and run `python3 scripts/build_research.py`. |
+| `security.txt: Expires value is not in the future` | Review the disclosure contact, then set a new date in `.well-known/security.txt`. |
 
 ## GitHub Pages Deployment
 
@@ -118,4 +164,4 @@ MIT License. See [LICENSE](LICENSE).
 
 ## Support
 
-If this research is useful to you, you can support continued independent work through [GitHub Sponsors](https://github.com/sponsors/codethor0).
+If this research is useful to you, see the [support page](https://codethor0.github.io/thor-sec/support.html) for one-time, monthly, and [GitHub Sponsors](https://github.com/sponsors/codethor0) options. Companies, foundations, and universities can read about [sponsoring a project](https://codethor0.github.io/thor-sec/sponsorship.html).
