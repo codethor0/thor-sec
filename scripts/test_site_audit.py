@@ -13,6 +13,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 import site_audit as audit
 
@@ -469,6 +470,44 @@ class LiveGuard(unittest.TestCase):
             done = subprocess.run(["bash", str(audit.ROOT / "scripts/intake-selftest.sh")], env={"PATH": f"{folder}:/usr/bin:/bin"}, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)
         self.assertEqual(done.returncode, 0)
         self.assertRegex(done.stdout, r"LOCAL --test \S*worker/intake\.test\.mjs")
+
+
+class PublicPreviewTests(unittest.TestCase):
+    def home(self, before="", after=""):
+        page = audit.PageParser(INDEX)
+        source = (audit.ROOT / INDEX).read_text(encoding="utf-8")
+        self.assertIn(before, source)
+        page.feed(source.replace(before, after, 1) if before else source)
+        return {INDEX: page}
+
+    def test_published_references(self):
+        self.assertEqual(audit.check_public_previews(self.home()), [])
+        self.assertEqual(audit.check_public_contact(self.home()), [])
+
+    def test_card_changes(self):
+        for old, new in (("thor-sec-social-", "old-"), ('name="twitter:image"', 'name="old"'),
+                         ('content="630"', 'content="640"'), ('content="1200"', 'content="600"'),
+                         ('</head>', '<meta property="og:image" content="old"></head>')):
+            self.assertTrue(audit.check_public_previews(self.home(old, new)), old)
+
+    def test_card_stays_small_enough_for_messaging_apps(self):
+        size = (audit.ROOT / "assets/thor-sec-social-card.png").stat().st_size
+        with mock.patch.object(audit, "MAX_CARD_BYTES", size):
+            self.assertEqual(audit.check_public_previews(self.home()), [])
+        with mock.patch.object(audit, "MAX_CARD_BYTES", size - 1):
+            self.assertTrue(any("WhatsApp" in e for e in audit.check_public_previews(self.home())))
+
+    def test_cache_versions(self):
+        for name in ("styles.css", "favicon.png", "apple-touch-icon.png"):
+            self.assertTrue(audit.check_public_previews(self.home(name + "?v=", name + "?old=")), name)
+
+    def test_contact_shortcut(self):
+        self.assertTrue(audit.check_public_contact(self.home("./#connect", "./#projects")))
+
+    def test_contact_fallback(self):
+        for old, new in (('mailto:codethor@gmail.com', 'mailto:other@example.org'),
+                         ('?subject=', '?cc='), ('>codethor@gmail.com</a>', '>Email</a>')):
+            self.assertTrue(audit.check_public_contact(self.home(old, new)), old)
 
 
 if __name__ == "__main__":
