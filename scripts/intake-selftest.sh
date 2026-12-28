@@ -1,14 +1,28 @@
 #!/usr/bin/env bash
-# One-shot end-to-end check of the /api/request intake on the Cloudflare mirror.
-# Files exactly one clearly labeled self-test request, confirms the private issue
-# holds no visitor telemetry, closes it, and confirms the honeypot files nothing.
-# Requires: curl, gh (logged in as codethor0), jq.
+# Checks the /api/request intake.
+#
+#   intake-selftest.sh         runs the local Worker tests; nothing is sent
+#   intake-selftest.sh --live  PRODUCTION: sends real requests to the Cloudflare mirror
+#
+# The live check files exactly one clearly labeled self-test request, confirms the private
+# issue keeps the request type and holds no visitor telemetry, closes it, and confirms that
+# a filled hidden field is refused. Run it by hand after a mirror deploy. It also asks for
+# the target's name at a terminal (see live-guard.sh).
+# The live check requires: curl, gh (logged in as codethor0), jq.
 set -euo pipefail
 
 API="https://thor-sec.codethor0.workers.dev/api/request"
 REPO="codethor0/thor-sec-intake"
 ORIGIN="https://codethor0.github.io"
 MARK="THOR-SEC SELF-TEST $(date -u +%Y%m%dT%H%M%SZ)"
+
+here="$(cd "$(dirname "$0")" && pwd)"
+if [ "$#" -eq 0 ]; then
+  echo "Running the local Worker tests. Nothing is sent. Use --live to check production."
+  exec node --test "$here/../worker/intake.test.mjs"
+fi
+. "$here/live-guard.sh"
+require_live --live "$*" thor-sec.codethor0.workers.dev "sends two real requests and files one private issue, which it then closes."
 
 die() { printf '[FAIL] %s\n' "$*" >&2; exit 1; }
 ok()  { printf '    [ok] %s\n' "$*"; }
@@ -25,12 +39,12 @@ before="$(open_count)"
 out="$(post --data-urlencode "website=bot" --data-urlencode "name=honeypot" \
   --data-urlencode "email=selftest@example.org" --data-urlencode "question=honeypot" \
   --data-urlencode "authorization=planning" --data-urlencode "confirm=yes")"
-[ "${out%% *}" = "303" ] || die "honeypot expected 303, got $out"
+[ "${out%% *}" = "400" ] || die "hidden field expected 400, got $out (303 means the mirror still runs an older Worker)"
 sleep 3
 [ "$(open_count)" = "$before" ] || die "honeypot submission created an issue"
-ok "honeypot: generic 303, no issue filed"
+ok "hidden field: refused with 400, no issue filed"
 
-out="$(post --data-urlencode "name=$MARK" --data-urlencode "email=selftest@example.org" \
+out="$(post --data-urlencode "category=other" --data-urlencode "name=$MARK" --data-urlencode "email=selftest@example.org" \
   --data-urlencode "organization=THOR-SEC" --data-urlencode "question=$MARK: end-to-end intake check" \
   --data-urlencode "authorization=planning" --data-urlencode "publication=private" \
   --data-urlencode "notes=Automated self-test. No action needed." --data-urlencode "confirm=yes")"
@@ -49,6 +63,9 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
 done
 [ -n "$num" ] || die "self-test issue not found in $REPO"
 [ "$(open_count)" = "$((before + 1))" ] || die "expected exactly one new issue"
+title="$(gh issue view "$num" -R "$REPO" --json title --jq .title)"
+[ "${title%%:*}" = "General inquiry" ] || die "issue #$num lost its request type; left open for review"
+ok "issue #$num keeps the request type"
 body="$(gh issue view "$num" -R "$REPO" --json body --jq .body)"
 if printf '%s' "$body" | grep -Eqi 'user-agent|cf-connecting-ip|x-forwarded|cookie|authorization: bearer|token'; then
   die "issue #$num contains telemetry or credential-like text; left open for review"
