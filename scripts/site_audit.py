@@ -83,8 +83,8 @@ REQUIRED_META = (
 )
 PRINT_ADDRESS_PAGES = (Path("sponsorship.html"), Path("humanitarian.html"))
 CITATION_COLLECTION = "thor-sec"  # must match COLLECTION in build_research.py
-MISSION = "THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence that they work."
-MISSION_PAGES = (Path("index.html"), Path("about.html"))
+MISSION = "THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence and its limits."
+MISSION_PAGES = (Path("index.html"), Path("about.html"), Path("README.md"))
 NAV_TARGETS = ("research.html", "case-studies.html", "humanitarian.html", "about.html", "support.html", "work.html")
 FOOTER_TARGETS = ("research.html", "case-studies.html", "humanitarian.html", "work.html", "support.html", "sponsorship.html")
 HOME_REQUEST_LINK = 'href="./work.html#request"'
@@ -286,6 +286,8 @@ class PageParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs_list):
         tag = tag.lower()
         attrs = {k.lower(): v for k, v in attrs_list if k}
+        if tag in ("form", "input", "button", "textarea", "select") and len(attrs) != len(attrs_list):
+            self.errors.append(f"{self.path}: duplicate attribute on <{tag}>")
         if tag == "title" and not self.title:  # Diagrams have titles too. The page title comes first.
             self._in_title = True
         if tag not in INLINE_TAGS:
@@ -382,13 +384,26 @@ def check_forms(pages: dict[Path, PageParser]) -> list[str]:
             errors.append(f"{rel}: form must POST to {FORM_ACTION}")
         if form.get("enctype") not in (None, "application/x-www-form-urlencoded"):
             errors.append(f"{rel}: form must use the default urlencoded encoding")
+        if "novalidate" in form or "target" in form:
+            errors.append(f"{rel}: form must keep validation and default navigation")
         named: dict[str, dict[str, str | None]] = {}
+        submitters = 0
         for tag, attrs in parser.controls:
+            if {"form", "formaction", "formmethod", "formenctype", "formnovalidate", "formtarget"} & attrs.keys():
+                errors.append(f"{rel}: controls must use the form's submission settings")
             kind = (attrs.get("type") or "").lower()
             if kind in ("file", "password", "hidden"):
                 errors.append(f"{rel}: <input type={kind}> is forbidden")
+            if tag == "button" or (tag == "input" and kind in ("submit", "image")):
+                submitters += 1
+                if tag != "button" or kind != "submit" or "disabled" in attrs:
+                    errors.append(f"{rel}: expected an enabled submit button")
             if attrs.get("name"):
+                if attrs["name"] in named:
+                    errors.append(f"{rel}: duplicate form field name")
                 named[attrs["name"]] = attrs
+        if submitters != 1:
+            errors.append(f"{rel}: expected exactly one submit button")
         if set(named) != set(FORM_FIELDS):
             errors.append(f"{rel}: form fields must be exactly {sorted(FORM_FIELDS)}, found {sorted(named)}")
         for name, maxlength in FORM_FIELDS.items():
@@ -810,6 +825,40 @@ def check_svg_assets(files: dict[Path, str]) -> list[str]:
     return errors
 
 
+def check_disclosure(text: str, now: datetime) -> list[str]:
+    """Keep the site's single approved disclosure route and an unambiguous expiry."""
+    fields: dict[str, list[str]] = {}
+    errors = []
+    for line in text.splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        name, sep, value = line.partition(":")
+        if not sep or not re.fullmatch(r"[A-Za-z0-9-]+", name) or not value.startswith((" ", "\t")):
+            errors.append("security.txt: malformed field")
+            continue
+        fields.setdefault(name.lower(), []).append(value.strip())
+    for key, value in {
+        "contact": "mailto:codethor@gmail.com",
+        "canonical": CANONICAL_BASE + ".well-known/security.txt",
+        "policy": CANONICAL_BASE + "SECURITY.md",
+    }.items():
+        if fields.get(key) != [value]:
+            errors.append(f"security.txt: expected one approved {key} field")
+    stamps = fields.get("expires", [])
+    if len(stamps) != 1:
+        errors.append("security.txt: expected one Expires field")
+    else:
+        try:
+            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", stamps[0]):
+                raise ValueError
+            expires = datetime.fromisoformat(stamps[0][:-1] + "+00:00")
+            if expires <= now:
+                errors.append("security.txt: Expires value is not in the future")
+        except ValueError:
+            errors.append("security.txt: use a valid UTC timestamp in YYYY-MM-DDTHH:MM:SSZ format")
+    return errors
+
+
 def main() -> None:
     errors: list[str] = []
 
@@ -930,18 +979,7 @@ def main() -> None:
             errors.append(f"{rel}: invalid XML: {exc}")
 
     security_txt = (ROOT / ".well-known/security.txt").read_text(encoding="utf-8")
-    if "Canonical: https://codethor0.github.io/thor-sec/.well-known/security.txt" not in security_txt:
-        errors.append("security.txt: missing canonical URL")
-    match = re.search(r"^Expires:\s*(\S+)", security_txt, re.M)
-    if not match:
-        errors.append("security.txt: missing Expires field")
-    else:
-        try:
-            expires = datetime.fromisoformat(match.group(1).replace("Z", "+00:00"))
-            if expires <= datetime.now(timezone.utc):
-                errors.append("security.txt: Expires value is not in the future")
-        except ValueError:
-            errors.append("security.txt: invalid Expires timestamp")
+    errors.extend(check_disclosure(security_txt, datetime.now(timezone.utc)))
 
     headers_path = ROOT / "_headers"
     if headers_path.exists():

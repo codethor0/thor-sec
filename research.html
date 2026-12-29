@@ -29,7 +29,8 @@
   <meta name="twitter:description" content="Papers, open-source security tools, and field notes by Thor Thor: Ghost Portal Cartographer, RIFT, MECI, MIAM, LLM agent authorization, model identity verification, and more.">
   <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
   <meta name="twitter:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
-  <link rel="stylesheet" href="styles.css?v=8cb972d425db">
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=0ec83e19b980">
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -275,7 +276,13 @@
               <p>Keeps authorization, policy, approvals, provenance checks, filtering, and audit logging outside the model. Agents propose; the control plane decides.</p>
               <figure class="diagram">
                 <figcaption>Authorization flow</figcaption>
-                <svg viewBox="0 0 640 300" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
+                <ol class="flow-steps">
+                  <li>The agent proposes an action.</li>
+                  <li>The control plane checks identity and policy.</li>
+                  <li>If allowed, a tool runs the action. If denied, the action is blocked.</li>
+                  <li>Both outcomes go to the audit log.</li>
+                </ol>
+                <svg class="flow-chart" viewBox="0 0 640 300" role="img" aria-labelledby="flow-title flow-desc" xmlns="http://www.w3.org/2000/svg">
                   <title id="flow-title">Authorization flow for tool-connected LLM actions</title>
                   <desc id="flow-desc">The agent proposes an action. A separate control plane evaluates policy and identity. Allowed actions run through tools; denied actions are blocked. Both outcomes are written to an audit log.</desc>
                   <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><polygon points="0 0, 8 4, 0 8" class="svg-arrowhead"></polygon></marker></defs>
@@ -325,14 +332,13 @@
           <li class="entry" id="oauth-anomaly-baseline">
             <p class="entry-meta"><time datetime="2026-06-01">Jun 2026</time> <span class="tag">Detection engineering</span></p>
             <div class="entry-body">
-              <h3>OAuth anomaly baseline</h3>
-              <p>Flags unusual OAuth grant behavior by comparing per-user token activity against a rolling baseline, surfacing uncommon client and scope combinations for review.</p>
+              <h3>OAuth token activity by user</h3>
+              <p>Count token events, distinct client IDs and distinct scope values for each user in the selected time range. Adjust the index and field names to match your logs.</p>
               <p class="code-label">Splunk SPL</p>
               <pre class="code-snippet" tabindex="0"><code>index=authentication sourcetype=oauth:token
-| stats dc(client_id) AS clients dc(scope) AS scopes count BY user
-| eventstats avg(count) AS avg_grant stdev(count) AS stdev_grant BY user
-| eval threshold=avg_grant+(3*stdev_grant)
-| where count &gt; threshold AND clients &gt; 1</code></pre>
+| stats count AS events dc(client_id) AS clients dc(scope) AS scope_values BY user</code></pre>
+              <p>For one user with three events from clients A, A and B, each with scope <code>read</code>, the result is 3 events, 2 clients and 1 distinct scope value. A single summary cannot tell you whether that activity is unusual. Compare equivalent time windows before drawing conclusions.</p>
+              <p class="note">Correction, <time datetime="2026-12-29">29 Dec 2026</time>. The earlier example compared each user’s total with itself, so it had no rolling baseline and could never flag anyone. If you used it, replace it.</p>
             </div>
           </li>
           <li class="entry" id="llm-agent-authorization-boundary">

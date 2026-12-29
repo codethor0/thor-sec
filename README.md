@@ -4,7 +4,7 @@
 
 Independent security research lab and public website for Thor Thor.
 
-**Mission:** THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence that they work.
+**Mission:** THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence and its limits.
 
 **Live site:** https://codethor0.github.io/thor-sec/
 
@@ -127,7 +127,10 @@ python3 scripts/build_research.py --check
 python3 scripts/build_case_studies.py --check
 python3 scripts/build_inventions.py --check
 node --test worker/intake.test.mjs
+python3 -B scripts/check_static_http.py
 ```
+
+The HTTP check copies the expected public files and three repository documents into a temporary directory. It serves only that directory on an ephemeral loopback port, compares the responses byte for byte and shuts down. The three documents remain excluded from the mirror. The check also compares the local file list with the deployment inventory. Run it from a clean checkout.
 
 These commands work offline and never contact production. Each one exits with status 0 on success. The audit ends with `STATIC SITE AUDIT PASSED` and the list of checks, the builders report `UP TO DATE`, and both test suites report no failures.
 
@@ -151,7 +154,7 @@ These commands work offline and never contact production. Each one exits with st
 | `must match the page` | The title, description or address used in link previews differs from the page itself. |
 | `page is not covered by this audit` | A new HTML page is missing from `HTML_FILES` in `scripts/site_audit.py`. |
 | `is indexable but not listed` | Add the page to `sitemap` in `scripts/research.json` and run `python3 scripts/build_research.py`. |
-| `security.txt: Expires value is not in the future` | Review the disclosure contact, then set a new date in `.well-known/security.txt`. |
+| `security.txt: Expires value is not in the future` | Review the disclosure contact, then set a new UTC date in `.well-known/security.txt` using `YYYY-MM-DDTHH:MM:SSZ`. Keep the single approved contact, canonical URL and policy URL in sync with the audit. |
 
 ## GitHub Pages Deployment
 

@@ -150,7 +150,7 @@ def head(title: str, description: str, canonical: str, depth: int, evidence_stat
   <meta name="twitter:description" content="{h(description)}">
   <meta name="twitter:image" content="{SOCIAL_IMAGE}">
   <meta name="twitter:image:alt" content="{SOCIAL_ALT}">
-  <link rel="stylesheet" href="{p}styles.css?v=8cb972d425db">
+  <link rel="stylesheet" href="{p}styles.css?v=0ec83e19b980">
   <link rel="icon" type="image/png" sizes="96x96" href="{p}assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -173,7 +173,6 @@ def archive_page() -> str:
             f'            <p class="card-kind">{h(e["evidence_label"])}</p>',
             f'            <h3><a href="./{path_for(e)}">{h(e["title"])}</a></h3>',
             f'            <p>{h(e["description"])}</p>',
-            f'            <p class="card-foot"><a href="./{path_for(e)}">Read case study</a></p>',
             '          </li>',
         ]
     cards_text = "\n".join(cards)
