@@ -338,7 +338,7 @@
               <pre class="code-snippet" tabindex="0"><code>index=authentication sourcetype=oauth:token
 | stats count AS events dc(client_id) AS clients dc(scope) AS scope_values BY user</code></pre>
               <p>For one user with three events from clients A, A and B, each with scope <code>read</code>, the result is 3 events, 2 clients and 1 distinct scope value. A single summary cannot tell you whether that activity is unusual. Compare equivalent time windows before drawing conclusions.</p>
-              <p class="note">Correction, <time datetime="2026-12-29">29 Dec 2026</time>. The earlier example compared each user’s total with itself. It did not establish a rolling baseline.</p>
+              <p class="note">Correction, <time datetime="2026-12-29">29 Dec 2026</time>. The earlier example compared each user’s total with itself, so it had no rolling baseline and could never flag anyone. If you used it, replace it.</p>
             </div>
           </li>
           <li class="entry" id="llm-agent-authorization-boundary">

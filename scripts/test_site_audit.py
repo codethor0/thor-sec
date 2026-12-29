@@ -451,6 +451,24 @@ class ReadingExperience(unittest.TestCase):
             self.assertEqual(text.count('rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin'), 1)
             self.assertEqual(text.count('id="limits-heading"'), 1)
 
+    def test_archive_font_preload(self):
+        text = (audit.ROOT / "research.html").read_text(encoding="utf-8")
+        self.assertEqual(text.count('rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin'), 1)
+
+    def test_section_links_jump_at_once(self):
+        # A glide that starts before the font arrives stops past the heading.
+        css = (audit.ROOT / "styles.css").read_text(encoding="utf-8")
+        self.assertNotRegex(css, r"scroll-behavior\s*:\s*smooth")
+
+    def test_a_revised_note_shows_both_dates(self):
+        import json
+        text = (audit.ROOT / "research.html").read_text(encoding="utf-8")
+        entries = json.loads((audit.ROOT / "scripts/research.json").read_text(encoding="utf-8"))["entries"]
+        for note in (e for e in entries if e["kind"] == "note" and e["updated"] != e["date"]):
+            shown = text.split(f'id="{note["id"]}"', 1)[1].split('class="entry"', 1)[0]
+            self.assertIn(f'<time datetime="{note["date"]}">', shown)
+            self.assertIn(f'Correction, <time datetime="{note["updated"]}">', shown)
+
     def test_authorization_flow_has_a_text_alternative(self):
         text = (audit.ROOT / "research.html").read_text(encoding="utf-8")
         self.assertIn('<ol class="flow-steps">', text)
