@@ -410,7 +410,7 @@ def paper_page(e: dict) -> str:
   <meta name="twitter:description" content="{h(desc)}">
   <meta name="twitter:image" content="{SOCIAL_IMAGE}">
   <meta name="twitter:image:alt" content="{SOCIAL_ALT}">
-  <link rel="stylesheet" href="../styles.css?v=459277bea2d9">
+  <link rel="stylesheet" href="../styles.css?v=8cb972d425db">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
