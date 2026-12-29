@@ -4,7 +4,7 @@
 # Outputs (plain static files, committed to the repository):
 #   research/<id>.html            one page per paper, with citation metadata
 #   index.html                    the "Latest research" list (between build markers)
-#   research.html                 the "Papers" list (between build markers)
+#   research.html                 question index and papers list (between build markers)
 #   feed.xml, sitemap.xml         rewritten in full
 #   citations/                    one BibTeX and one RIS file per paper, plus one of each for all papers
 #
@@ -167,6 +167,28 @@ def latest_block() -> str:
 
 # ------------------------------------------------------------------ research archive
 
+def questions_block() -> str:
+    out = []
+    seen = set()
+    for paper in PAPERS:
+        for field in ("reader_question", "reader_evidence"):
+            value = paper.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{paper['id']}: missing {field}")
+        question = paper["reader_question"].strip()
+        key = " ".join(question.casefold().split())
+        if key in seen:
+            raise ValueError(f"{paper['id']}: duplicate reader_question")
+        seen.add(key)
+        out += [
+            '          <li>',
+            f'            <a href="./{h(paper_path(paper))}">{h(question)}</a>',
+            f'            <span class="sub">{h(paper["reader_evidence"].strip())}</span>',
+            '          </li>',
+        ]
+    return "\n".join(out) + "\n"
+
+
 def papers_block() -> str:
     out = []
     for e in sorted(PAPERS, key=lambda e: e["date"], reverse=True):
@@ -262,6 +284,20 @@ def evidence_sections(e: dict) -> str:
             '    </section>'
         )
     return "".join(out)
+
+
+def paper_links(e: dict) -> str:
+    links = [("abstract", "Abstract")]
+    if e.get("methods"):
+        links.append(("methods", "Methods"))
+    if e.get("observations"):
+        links.append(("observations", "Observations"))
+    links.extend([("limits", "Limitations"), ("artifacts", "Artifacts"), ("cite", "Cite")])
+    if e.get("versions"):
+        links.append(("versions", "Versions"))
+    return "\n".join(
+        f'              <li><a href="#{key}-heading">{label}</a></li>' for key, label in links
+    )
 
 
 def paper_page(e: dict) -> str:
@@ -367,13 +403,18 @@ def paper_page(e: dict) -> str:
     <div class="page-head">
       <div class="container record-head">
         <div>
-          <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
+          <p class="eyebrow">Research paper &middot; <a href="../research.html#{h(e['id'])}">Research archive</a></p>
           <h1>{heading(e['title'])}</h1>
           <p class="lead">{h(e['subtitle'])}</p>
           <div class="actions">
             <a class="btn btn-primary" href="{h(e['pdf'])}">Read the paper (PDF)</a>
             <a class="btn btn-secondary" href="{doi_url(e)}">DOI record</a>
           </div>
+          <nav class="actions" aria-label="On this page">
+            <ul class="inline-links">
+{paper_links(e)}
+            </ul>
+          </nav>
         </div>
         <dl class="fact-list">
           <dt>Published</dt>
@@ -503,6 +544,7 @@ def outputs() -> dict[Path, str]:
     home = (ROOT / "index.html").read_text(encoding="utf-8")
     result[Path("index.html")] = replace_block(home, "latest", latest_block(), "index.html")
     archive = (ROOT / "research.html").read_text(encoding="utf-8")
+    archive = replace_block(archive, "questions", questions_block(), "research.html")
     result[Path("research.html")] = replace_block(archive, "papers", papers_block(), "research.html")
     for e in PAPERS:
         result[Path(paper_path(e))] = paper_page(e)

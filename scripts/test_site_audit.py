@@ -593,6 +593,57 @@ class MirrorPageListTests(unittest.TestCase):
             self.assertTrue(audit.check_mirror_page_list(changed))
 
 
+class ReaderNavigation(unittest.TestCase):
+    def test_every_question_has_one_paper_and_context(self):
+        import build_research as build
+        block = build.questions_block()
+        self.assertEqual(block.count("<li>"), len(build.PAPERS))
+        for paper in build.PAPERS:
+            link = f'<a href="./research/{paper["id"]}.html">{build.h(paper["reader_question"].strip())}</a>'
+            self.assertEqual(block.count(link), 1)
+            self.assertIn(build.h(paper["reader_evidence"].strip()), block)
+
+    def test_question_fields_are_required_and_escaped(self):
+        import build_research as build
+        paper = dict(id="sample", reader_question="What is <A>?", reader_evidence="A & B")
+        with mock.patch.object(build, "PAPERS", [paper]):
+            text = build.questions_block()
+            self.assertIn("What is &lt;A&gt;?", text)
+            self.assertIn("A &amp; B", text)
+            for key in ("reader_question", "reader_evidence"):
+                for invalid in ("  ", None, []):
+                    with mock.patch.dict(paper, {key: invalid}), self.assertRaisesRegex(ValueError, key):
+                        build.questions_block()
+
+    def test_two_papers_cannot_share_a_question(self):
+        import build_research as build
+        paper = dict(id="a", reader_question="What happened?", reader_evidence="One observation.")
+        other = dict(paper, id="b", reader_question="  What  HAPPENED? ")
+        with mock.patch.object(build, "PAPERS", [paper, other]), self.assertRaisesRegex(ValueError, "duplicate"):
+            build.questions_block()
+
+    def test_section_links_are_exact_and_resolve(self):
+        import build_research as build
+        for paper in build.PAPERS:
+            text = (audit.ROOT / build.paper_path(paper)).read_text(encoding="utf-8")
+            self.assertIn(f'href="../research.html#{paper["id"]}"', text)
+            block = text.split('<nav class="actions" aria-label="On this page">', 1)[1].split("</nav>", 1)[0]
+            expected = ["abstract", "limits", "artifacts", "cite"]
+            expected += [key for key in ("methods", "observations", "versions") if paper.get(key)]
+            self.assertCountEqual(re.findall(r'href="#([a-z]+)-heading"', block), expected)
+            for key in expected:
+                self.assertEqual(text.count(f'id="{key}-heading"'), 1)
+
+    def test_optional_paper_links_are_independent(self):
+        import build_research as build
+        keys = ("methods", "observations", "versions")
+        for mask in range(8):
+            entry = {k: ["item"] for i, k in enumerate(keys) if mask & (1 << i)}
+            links = build.paper_links(entry)
+            for k in keys:
+                self.assertEqual(f'href="#{k}-heading"' in links, k in entry)
+
+
 class CitationFiles(unittest.TestCase):
     def setUp(self):
         self.script = (audit.ROOT / "scripts/cloudflare-staging-deploy.sh").read_text(encoding="utf-8")
