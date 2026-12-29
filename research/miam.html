@@ -37,7 +37,7 @@
   <meta name="twitter:description" content="MIAM reshapes an application's internal service graph across security epochs so an attacker's post-access map goes stale. Paper, DOI, limitations, and citation.">
   <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
   <meta name="twitter:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
-  <link rel="stylesheet" href="../styles.css?v=459277bea2d9">
+  <link rel="stylesheet" href="../styles.css?v=8cb972d425db">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -66,15 +66,26 @@
     <div class="page-head">
       <div class="container record-head">
         <div>
-          <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
+          <p class="eyebrow">Research paper &middot; <a href="../research.html#miam">Research archive</a></p>
           <h1>Mission-Invariant Architecture Morphing (MIAM)</h1>
           <p class="lead">Service-Graph Reconfiguration Against Post-Access Reconnaissance, with Cryptographic Epoch Isolation and Mission-Domain State Continuity.</p>
           <div class="actions">
             <a class="btn btn-primary" href="https://github.com/codethor0/miam/raw/v1.0.0/paper/MIAM.pdf">Read the paper (PDF)</a>
             <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.23001045">DOI record</a>
           </div>
+          <nav class="actions" aria-label="On this page">
+            <ul class="inline-links">
+              <li><a href="#abstract-heading">Abstract</a></li>
+              <li><a href="#limits-heading">Limitations</a></li>
+              <li><a href="#artifacts-heading">Artifacts</a></li>
+              <li><a href="#cite-heading">Cite</a></li>
+              <li><a href="#versions-heading">Versions</a></li>
+            </ul>
+          </nav>
         </div>
         <dl class="fact-list">
+          <dt>Author</dt>
+          <dd>Thor Thor</dd>
           <dt>Published</dt>
           <dd><time datetime="2026-09-27">27 Sep 2026</time></dd>
           <dt>Type</dt>
@@ -117,8 +128,13 @@
           <li>Much of the benefit of an epoch transition may come from rejuvenation and credential rotation rather than graph change.</li>
           <li>Control-plane compromise is catastrophic, and telemetry poisoning can turn adaptation into an attack primitive.</li>
         </ul>
-        <p class="note">Summarized from the paper. The full list is in its section on limitations, failure modes, and open research problems.</p>
-        <p class="prose"><a href="../case-studies/miam.html">Read the case study</a> or <a href="../sponsorship.html#miam-heading">review the proposed experiment</a>.</p>
+        <p class="note">Summarized from the paper. Read the paper for the full discussion of its limits.</p>
+        <div class="prose">
+          <h3>Question for reviewers</h3>
+          <p>What comparison would separate the effect of changing the service layout from the effect of restarting services and rotating credentials?</p>
+          <p><a href="../research.html#corrections">Send an answer or a correction</a>.</p>
+          <p><a href="../case-studies/miam.html">Read the case study</a> or <a href="../sponsorship.html#miam-heading">review the proposed experiment</a>.</p>
+        </div>
       </div>
     </section>
 

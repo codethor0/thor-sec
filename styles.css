@@ -71,14 +71,14 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* Glide when a pointer follows a link inside the page. An address opened from elsewhere jumps, so a late font cannot move its target. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(a[href^="#"]:hover) {
+    scroll-behavior: smooth;
   }
 }
 
@@ -1603,13 +1603,31 @@ main a[href^="https://"]:not(.btn)::after,
 
   h1,
   h2,
-  h3 {
+  h3,
+  .code-label {
     break-after: avoid;
+  }
+
+  .site-footer {
+    padding-bottom: 0;
+  }
+
+  .site-footer .container {
+    padding-top: 0.5rem;
+  }
+
+  /* Leave room for the caption on the same sheet. */
+  .paper-preview img {
+    width: auto;
+    max-width: 100%;
+    max-height: 7in;
   }
 
   .entry,
   .card,
   .brief,
+  .split:has(> .contact-grid),
+  .contact-grid,
   figure,
   pre {
     break-inside: avoid;

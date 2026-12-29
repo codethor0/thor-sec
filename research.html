@@ -29,7 +29,7 @@
   <meta name="twitter:description" content="Papers, open-source security tools, and field notes by Thor Thor: Ghost Portal Cartographer, RIFT, MECI, MIAM, LLM agent authorization, model identity verification, and more.">
   <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
   <meta name="twitter:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
-  <link rel="stylesheet" href="styles.css?v=459277bea2d9">
+  <link rel="stylesheet" href="styles.css?v=8cb972d425db">
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -59,9 +59,56 @@
       <div class="container">
         <p class="eyebrow">Research archive</p>
         <h1>Research</h1>
-        <p class="lead">Formal publications, open-source research tools, and field notes, newest first. Design proposals are labeled as such; nothing here claims results it has not measured.</p>
+        <p class="lead">Start with a question, or go straight to the papers by date. Design proposals are labeled as such; nothing here claims results it has not measured.</p>
+        <nav class="actions" aria-label="On this page">
+          <ul class="inline-links">
+            <li><a href="#questions">By question</a></li>
+            <li><a href="#papers-heading">Papers</a></li>
+            <li><a href="#tools-heading">Tools</a></li>
+            <li><a href="#notes-heading">Field notes</a></li>
+            <li><a href="#follow">Follow</a></li>
+            <li><a href="#corrections">Corrections</a></li>
+          </ul>
+        </nav>
       </div>
     </div>
+
+    <section aria-labelledby="questions">
+      <div class="container split">
+        <div class="split-side">
+          <h2 id="questions">Find a paper by question</h2>
+          <a class="section-link" href="#papers-heading">Skip to papers by date</a>
+        </div>
+        <ul class="plain-list">
+          <!-- build:questions:start -->
+          <li>
+            <a href="./research/gpc.html">Where could sensitive data travel through logs and backups?</a>
+            <span class="sub">Ghost Portal Cartographer searches a declared graph for possible routes. It was tested only on synthetic graphs, and a route alone does not show a leak.</span>
+          </li>
+          <li>
+            <a href="./research/rift.html">Could a proposed change open a forbidden data path?</a>
+            <span class="sub">RIFT answers allow, deny or unknown for a change in a static model. It does not enforce policy on a running system.</span>
+          </li>
+          <li>
+            <a href="./research/echo-trace.html">How can I tell whether an earbud firmware update finished?</a>
+            <span class="sub">ECHO TRACE follows the update steps visible on one device. It did not confirm a completed update.</span>
+          </li>
+          <li>
+            <a href="./research/ascp.html">Who should authorize an AI agent's actions?</a>
+            <span class="sub">The Agent Security Control Plane proposes a design that keeps the decision outside the model. It has not been validated end to end.</span>
+          </li>
+          <li>
+            <a href="./research/meci.html">Under what conditions may data leave protected memory?</a>
+            <span class="sub">MECI gives formal rules and checks a bounded model. It has no hardware prototype or performance measurement.</span>
+          </li>
+          <li>
+            <a href="./research/miam.html">Does changing a service layout make an attacker's old map less useful?</a>
+            <span class="sub">MIAM proposes an experiment to find out. It reports no measured security benefit.</span>
+          </li>
+          <!-- build:questions:end -->
+        </ul>
+      </div>
+    </section>
 
     <section aria-labelledby="papers-heading">
       <div class="container">
@@ -304,6 +351,32 @@ else:
             </div>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <section aria-labelledby="follow">
+      <div class="container split">
+        <h2 id="follow">Follow the research</h2>
+        <div class="prose">
+          <p>The research feed lists every paper and field note, and selected tools. Copy this address into any feed reader. It is free, with no account or sign-up.</p>
+          <pre class="code-snippet citation"><code>https://codethor0.github.io/thor-sec/feed.xml</code></pre>
+          <p><a href="./feed.xml" type="application/atom+xml">Open the research feed</a>. Changes to the website itself are listed separately in the <a href="./now.html#changes">site change log</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="corrections">
+      <div class="container split">
+        <h2 id="corrections">Suggest a correction</h2>
+        <div class="prose">
+          <p>To correct a paper, or to answer the question on its page, choose <strong>Media or general question</strong> on the <a href="./work.html#request">request form</a>. Include:</p>
+          <ul class="bullet-list">
+            <li>The title or DOI, and the version if there is one</li>
+            <li>The page or section, and the wording you question</li>
+            <li>A public source that others can check</li>
+          </ul>
+          <p>Leave out personal records, credentials, private logs and unpublished inventions. To report a security issue with this website, use the <a href="./security.html#disclosure">security contact</a> instead.</p>
+        </div>
       </div>
     </section>
   </main>

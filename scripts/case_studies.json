@@ -90,14 +90,14 @@
       "limitations": [
         "The work is a design proposal and formal model. It reports no empirical security advantage.",
         "Common-mode vulnerabilities survive if every graph shares the same vulnerable library, secret, API logic, or trust decision.",
-        "The measured benefit of graph morphing must be separated experimentally from rejuvenation and credential rotation.",
+        "Any benefit of graph morphing must be separated experimentally from rejuvenation and credential rotation.",
         "A compromised control plane or poisoned telemetry could undermine the design and may become an attack primitive."
       ],
       "status": "Formal design proposal and defensive publication. The paper defines how to test the idea; empirical efficacy and operational overhead remain unmeasured.",
       "artifacts": [
         [
           "Paper page",
-          "https://codethor0.github.io/thor-sec/research/miam.html",
+          "../research/miam.html",
           "THOR-SEC research record"
         ],
         [

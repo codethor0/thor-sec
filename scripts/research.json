@@ -9,11 +9,11 @@
   "sitemap": [
     {
       "path": "",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     {
       "path": "research.html",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     {
       "path": "work.html",
@@ -45,7 +45,7 @@
     },
     {
       "path": "now.html",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     {
       "path": "feed.xml",
@@ -60,6 +60,10 @@
     {
       "id": "gpc",
       "kind": "paper",
+      "reader_question": "Where could sensitive data travel through logs and backups?",
+      "reader_evidence": "Ghost Portal Cartographer searches a declared graph for possible routes. It was tested only on synthetic graphs, and a route alone does not show a leak.",
+      "review_question": "What evidence would distinguish a route in the graph from a transfer that actually happened?",
+      "related": { "id": "rift", "need": "To check a proposed change to an information-flow graph before it is accepted", "note": "The two papers use separate models." },
       "source_label": "Source code",
       "title": "Ghost Portal Cartographer",
       "full_title": "Ghost Portal Cartographer: Evidence-Tiered Mapping of Indirect Sensitive-Data Egress",
@@ -122,6 +126,10 @@
     {
       "id": "rift",
       "kind": "paper",
+      "reader_question": "Could a proposed change open a forbidden data path?",
+      "reader_evidence": "RIFT answers allow, deny or unknown for a change in a static model. It does not enforce policy on a running system.",
+      "review_question": "When the model returns UNKNOWN, what can a reviewer still conclude about the proposed change?",
+      "related": { "id": "gpc", "need": "To look for indirect routes through logs, caches and backups", "note": "The two papers use separate models." },
       "source_label": "Source code",
       "title": "RIFT: Reach-Invariant Firewall for Trust",
       "full_title": "RIFT: Reach-Invariant Firewall for Trust - An Executable Static Kernel for Pre-Commit Information-Flow Certification",
@@ -184,6 +192,9 @@
     {
       "id": "echo-trace",
       "kind": "paper",
+      "reader_question": "How can I tell whether an earbud firmware update finished?",
+      "reader_evidence": "ECHO TRACE follows the update steps visible on one device. It did not confirm a completed update.",
+      "review_question": "Which observation would distinguish an update request from a completed installation?",
       "source_label": "Source and data",
       "title": "ECHO TRACE: AirPods 4 ANC Firmware-Update Observability",
       "full_title": "Firmware-Update Observability in a Single-Earbud AirPods 4 ANC Configuration: A macOS UARP Case Study of Asset Discovery, Update Initiation, Device-State Verification, and Bounded Direct-Transport Diagnostics",
@@ -244,6 +255,9 @@
     {
       "id": "ascp",
       "kind": "paper",
+      "reader_question": "Who should authorize an AI agent's actions?",
+      "reader_evidence": "The Agent Security Control Plane proposes a design that keeps the decision outside the model. It has not been validated end to end.",
+      "review_question": "Which actions could still cause harm even if the agent had permission to take them?",
       "title": "The Agent Security Control Plane",
       "full_title": "The Agent Security Control Plane: Toward a Zero-Trust Architecture for Autonomous Machine Cognition",
       "subtitle": "Toward a Zero-Trust Architecture for Autonomous Machine Cognition.",
@@ -279,6 +293,9 @@
     {
       "id": "meci",
       "kind": "paper",
+      "reader_question": "Under what conditions may data leave protected memory?",
+      "reader_evidence": "MECI gives formal rules and checks a bounded model. It has no hardware prototype or performance measurement.",
+      "review_question": "Which assumptions in the cost model could a hardware prototype test?",
       "title": "Memory-Egress Cryptographic Interlock (MECI)",
       "full_title": "Memory-Egress Cryptographic Interlock: A Hardware-Enforced Capability-Separation Model for AI Memory Security",
       "subtitle": "A Hardware-Enforced Capability-Separation Model for AI Memory Security.",
@@ -331,6 +348,9 @@
     {
       "id": "miam",
       "kind": "paper",
+      "reader_question": "Does changing a service layout make an attacker's old map less useful?",
+      "reader_evidence": "MIAM proposes an experiment to find out. It reports no measured security benefit.",
+      "review_question": "What comparison would separate the effect of changing the service layout from the effect of restarting services and rotating credentials?",
       "title": "Mission-Invariant Architecture Morphing (MIAM)",
       "full_title": "Mission-Invariant Architecture Morphing: Service-Graph Reconfiguration Against Post-Access Reconnaissance, with Cryptographic Epoch Isolation and Mission-Domain State Continuity",
       "subtitle": "Service-Graph Reconfiguration Against Post-Access Reconnaissance, with Cryptographic Epoch Isolation and Mission-Domain State Continuity.",

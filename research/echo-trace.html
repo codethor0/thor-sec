@@ -37,7 +37,7 @@
   <meta name="twitter:description" content="Single-earbud AirPods 4 ANC firmware case study separating asset discovery, update initiation, transfer, and activation, with evidence and limitations.">
   <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
   <meta name="twitter:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
-  <link rel="stylesheet" href="../styles.css?v=459277bea2d9">
+  <link rel="stylesheet" href="../styles.css?v=8cb972d425db">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -66,15 +66,28 @@
     <div class="page-head">
       <div class="container record-head">
         <div>
-          <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
+          <p class="eyebrow">Research paper &middot; <a href="../research.html#echo-trace">Research archive</a></p>
           <h1>ECHO TRACE: AirPods&nbsp;4 ANC Firmware-Update Observability</h1>
           <p class="lead">A macOS UARP case study in a single-earbud configuration.</p>
           <div class="actions">
             <a class="btn btn-primary" href="https://github.com/codethor0/echo-trace-a3056-firmware-study/raw/3d19a3b9541f652de8f6e59483f174c6f4c189db/paper/ECHO_TRACE_A3056_Research_Paper.pdf">Read the paper (PDF)</a>
             <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.24056722">DOI record</a>
           </div>
+          <nav class="actions" aria-label="On this page">
+            <ul class="inline-links">
+              <li><a href="#abstract-heading">Abstract</a></li>
+              <li><a href="#methods-heading">Methods</a></li>
+              <li><a href="#observations-heading">Observations</a></li>
+              <li><a href="#limits-heading">Limitations</a></li>
+              <li><a href="#artifacts-heading">Artifacts</a></li>
+              <li><a href="#cite-heading">Cite</a></li>
+              <li><a href="#versions-heading">Versions</a></li>
+            </ul>
+          </nav>
         </div>
         <dl class="fact-list">
+          <dt>Author</dt>
+          <dd>Thor Thor</dd>
           <dt>Published</dt>
           <dd><time datetime="2026-11-08">8 Nov 2026</time></dd>
           <dt>Type</dt>
@@ -148,7 +161,12 @@
           <li>The cached firmware signature was not independently cryptographically verified, and the case-closed dwell time cannot be reconstructed from the preserved transcript.</li>
           <li>ANC host-state telemetry is not an acoustic or RF exposure measurement. The study proves neither a firmware defect nor a successful update.</li>
         </ul>
-        <p class="note">Summarized from the paper. The full list is in its section on limitations, failure modes, and open research problems.</p>
+        <p class="note">Summarized from the paper. Read the paper for the full discussion of its limits.</p>
+        <div class="prose">
+          <h3>Question for reviewers</h3>
+          <p>Which observation would distinguish an update request from a completed installation?</p>
+          <p><a href="../research.html#corrections">Send an answer or a correction</a>.</p>
+        </div>
       </div>
     </section>
 

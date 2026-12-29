@@ -37,7 +37,7 @@
   <meta name="twitter:description" content="Open-source Python kernel that checks proposed changes to a trusted static information-flow graph before commit and returns ALLOW, DENY, or UNKNOWN.">
   <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
   <meta name="twitter:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
-  <link rel="stylesheet" href="../styles.css?v=459277bea2d9">
+  <link rel="stylesheet" href="../styles.css?v=8cb972d425db">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -66,15 +66,28 @@
     <div class="page-head">
       <div class="container record-head">
         <div>
-          <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
+          <p class="eyebrow">Research paper &middot; <a href="../research.html#rift">Research archive</a></p>
           <h1>RIFT: Reach-Invariant Firewall for Trust</h1>
           <p class="lead">An executable static kernel for pre-commit information-flow certification.</p>
           <div class="actions">
             <a class="btn btn-primary" href="https://github.com/codethor0/rift/releases/download/v0.1.1/RIFT_Research_Paper.pdf">Read the paper (PDF)</a>
             <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.24239735">DOI record</a>
           </div>
+          <nav class="actions" aria-label="On this page">
+            <ul class="inline-links">
+              <li><a href="#abstract-heading">Abstract</a></li>
+              <li><a href="#methods-heading">Methods</a></li>
+              <li><a href="#observations-heading">Observations</a></li>
+              <li><a href="#limits-heading">Limitations</a></li>
+              <li><a href="#artifacts-heading">Artifacts</a></li>
+              <li><a href="#cite-heading">Cite</a></li>
+              <li><a href="#versions-heading">Versions</a></li>
+            </ul>
+          </nav>
         </div>
         <dl class="fact-list">
+          <dt>Author</dt>
+          <dd>Thor Thor</dd>
           <dt>Published</dt>
           <dd><time datetime="2026-11-14">14 Nov 2026</time></dd>
           <dt>Type</dt>
@@ -149,7 +162,13 @@
           <li>Every edge removal returns UNKNOWN. Secure revocation, verified purge, durable historical information-flow state, and time-respecting guarantees are not implemented.</li>
           <li>Decisions depend on the completeness and correctness of the trusted graph, fact holdings, sensitivity labels, and writer authentication.</li>
         </ul>
-        <p class="note">Summarized from the paper. The full list is in its section on limitations, failure modes, and open research problems.</p>
+        <p class="note">Summarized from the paper. Read the paper for the full discussion of its limits.</p>
+        <div class="prose">
+          <h3>Question for reviewers</h3>
+          <p>When the model returns UNKNOWN, what can a reviewer still conclude about the proposed change?</p>
+          <p><a href="../research.html#corrections">Send an answer or a correction</a>.</p>
+          <p>To look for indirect routes through logs, caches and backups, see <a href="./gpc.html">Ghost Portal Cartographer</a> and <a href="./gpc.html#limits-heading">its limitations</a>. The two papers use separate models.</p>
+        </div>
       </div>
     </section>
 

@@ -37,7 +37,7 @@
   <meta name="twitter:description" content="Zero-trust reference architecture for autonomous agents that keeps consequential authority outside the model at deterministic effect boundaries.">
   <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
   <meta name="twitter:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
-  <link rel="stylesheet" href="../styles.css?v=459277bea2d9">
+  <link rel="stylesheet" href="../styles.css?v=8cb972d425db">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -66,15 +66,25 @@
     <div class="page-head">
       <div class="container record-head">
         <div>
-          <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
+          <p class="eyebrow">Research paper &middot; <a href="../research.html#ascp">Research archive</a></p>
           <h1>The Agent Security Control Plane</h1>
           <p class="lead">Toward a Zero-Trust Architecture for Autonomous Machine Cognition.</p>
           <div class="actions">
             <a class="btn btn-primary" href="https://zenodo.org/records/23146801/files/The-Agent-Security-Control-Plane.pdf?download=1">Read the paper (PDF)</a>
             <a class="btn btn-secondary" href="https://doi.org/10.5281/zenodo.23146801">DOI record</a>
           </div>
+          <nav class="actions" aria-label="On this page">
+            <ul class="inline-links">
+              <li><a href="#abstract-heading">Abstract</a></li>
+              <li><a href="#limits-heading">Limitations</a></li>
+              <li><a href="#artifacts-heading">Artifacts</a></li>
+              <li><a href="#cite-heading">Cite</a></li>
+            </ul>
+          </nav>
         </div>
         <dl class="fact-list">
+          <dt>Author</dt>
+          <dd>Thor Thor</dd>
           <dt>Published</dt>
           <dd><time datetime="2026-10-04">4 Oct 2026</time></dd>
           <dt>Type</dt>
@@ -115,8 +125,13 @@
           <li>The normalized policy-risk score is a heuristic for policy thresholds, not a calibrated probability of compromise without deployment validation.</li>
           <li>Correlated multi-agent risk depends on shared models, frameworks, prompts, credentials, policy code, and other common-cause dependencies that require empirical measurement in real deployments.</li>
         </ul>
-        <p class="note">Summarized from the paper. The full list is in its section on limitations, failure modes, and open research problems.</p>
-        <p class="prose"><a href="../case-studies/llm-agent-control-plane.html">Read a case study of a related reference implementation</a>.</p>
+        <p class="note">Summarized from the paper. Read the paper for the full discussion of its limits.</p>
+        <div class="prose">
+          <h3>Question for reviewers</h3>
+          <p>Which actions could still cause harm even if the agent had permission to take them?</p>
+          <p><a href="../research.html#corrections">Send an answer or a correction</a>.</p>
+          <p><a href="../case-studies/llm-agent-control-plane.html">Read a case study of a related reference implementation</a>.</p>
+        </div>
       </div>
     </section>
 

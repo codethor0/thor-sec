@@ -4,7 +4,7 @@
 # Outputs (plain static files, committed to the repository):
 #   research/<id>.html            one page per paper, with citation metadata
 #   index.html                    the "Latest research" list (between build markers)
-#   research.html                 the "Papers" list (between build markers)
+#   research.html                 question index and papers list (between build markers)
 #   feed.xml, sitemap.xml         rewritten in full
 #   citations/                    one BibTeX and one RIS file per paper, plus one of each for all papers
 #
@@ -167,6 +167,28 @@ def latest_block() -> str:
 
 # ------------------------------------------------------------------ research archive
 
+def questions_block() -> str:
+    out = []
+    seen = set()
+    for paper in PAPERS:
+        for field in ("reader_question", "reader_evidence"):
+            value = paper.get(field)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{paper['id']}: missing {field}")
+        question = paper["reader_question"].strip()
+        key = " ".join(question.casefold().split())
+        if key in seen:
+            raise ValueError(f"{paper['id']}: duplicate reader_question")
+        seen.add(key)
+        out += [
+            '          <li>',
+            f'            <a href="./{h(paper_path(paper))}">{h(question)}</a>',
+            f'            <span class="sub">{h(paper["reader_evidence"].strip())}</span>',
+            '          </li>',
+        ]
+    return "\n".join(out) + "\n"
+
+
 def papers_block() -> str:
     out = []
     for e in sorted(PAPERS, key=lambda e: e["date"], reverse=True):
@@ -264,14 +286,47 @@ def evidence_sections(e: dict) -> str:
     return "".join(out)
 
 
+def paper_links(e: dict) -> str:
+    links = [("abstract", "Abstract")]
+    if e.get("methods"):
+        links.append(("methods", "Methods"))
+    if e.get("observations"):
+        links.append(("observations", "Observations"))
+    links.extend([("limits", "Limitations"), ("artifacts", "Artifacts"), ("cite", "Cite")])
+    if e.get("versions"):
+        links.append(("versions", "Versions"))
+    return "\n".join(
+        f'              <li><a href="#{key}-heading">{label}</a></li>' for key, label in links
+    )
+
+
+def related_paper(e: dict) -> str:
+    """One sentence for a reader who picked a neighboring paper, with a direct link to the other paper's limits."""
+    related = e.get("related")
+    if related is None:
+        return ""
+    other = next((p for p in PAPERS if p["id"] == related["id"] and p["id"] != e["id"]), None)
+    if other is None or not related["need"].strip():
+        raise ValueError(f"{e['id']}: related must name another paper and the need it serves")
+    page = f"./{h(other['id'])}.html"
+    note = f' {h(related["note"].strip())}' if related.get("note") else ""
+    return (
+        f'\n          <p>{h(related["need"].strip())}, see <a href="{page}">{h(other["title"])}</a> '
+        f'and <a href="{page}#limits-heading">its limitations</a>.{note}</p>'
+    )
+
+
 def paper_page(e: dict) -> str:
+    review = e.get("review_question")
+    if not isinstance(review, str) or not review.strip():
+        raise ValueError(f"{e['id']}: missing review_question")
     csp, header, footer = shared_chrome()
     follow_up = {
         "gpc": '<a href="../sponsorship.html#gpc-heading">See the proposed lab study and how to help</a>',
         "ascp": '<a href="../case-studies/llm-agent-control-plane.html">Read a case study of a related reference implementation</a>',
         "miam": '<a href="../case-studies/miam.html">Read the case study</a> or <a href="../sponsorship.html#miam-heading">review the proposed experiment</a>',
     }.get(e["id"])
-    next_step = f'\n        <p class="prose">{follow_up}.</p>' if follow_up else ""
+    next_step = f'\n          <p>{follow_up}.</p>' if follow_up else ""
     url = BASE + paper_path(e)
     title = f"{e['title']} | THOR-SEC"
     desc = e["description"]
@@ -355,7 +410,7 @@ def paper_page(e: dict) -> str:
   <meta name="twitter:description" content="{h(desc)}">
   <meta name="twitter:image" content="{SOCIAL_IMAGE}">
   <meta name="twitter:image:alt" content="{SOCIAL_ALT}">
-  <link rel="stylesheet" href="../styles.css?v=459277bea2d9">
+  <link rel="stylesheet" href="../styles.css?v=8cb972d425db">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -367,15 +422,22 @@ def paper_page(e: dict) -> str:
     <div class="page-head">
       <div class="container record-head">
         <div>
-          <p class="eyebrow">Research paper &middot; <a href="../research.html">Research archive</a></p>
+          <p class="eyebrow">Research paper &middot; <a href="../research.html#{h(e['id'])}">Research archive</a></p>
           <h1>{heading(e['title'])}</h1>
           <p class="lead">{h(e['subtitle'])}</p>
           <div class="actions">
             <a class="btn btn-primary" href="{h(e['pdf'])}">Read the paper (PDF)</a>
             <a class="btn btn-secondary" href="{doi_url(e)}">DOI record</a>
           </div>
+          <nav class="actions" aria-label="On this page">
+            <ul class="inline-links">
+{paper_links(e)}
+            </ul>
+          </nav>
         </div>
         <dl class="fact-list">
+          <dt>Author</dt>
+          <dd>{h(SITE['author'])}</dd>
           <dt>Published</dt>
           <dd>{day(e['date'])}</dd>
           <dt>Type</dt>
@@ -410,7 +472,12 @@ def paper_page(e: dict) -> str:
         <ul class="bullet-list prose">
 {limits}
         </ul>
-        <p class="note">Summarized from the paper. The full list is in its section on limitations, failure modes, and open research problems.</p>{next_step}
+        <p class="note">Summarized from the paper. Read the paper for the full discussion of its limits.</p>
+        <div class="prose">
+          <h3>Question for reviewers</h3>
+          <p>{h(review.strip())}</p>
+          <p><a href="../research.html#corrections">Send an answer or a correction</a>.</p>{next_step}{related_paper(e)}
+        </div>
       </div>
     </section>
 
@@ -503,6 +570,7 @@ def outputs() -> dict[Path, str]:
     home = (ROOT / "index.html").read_text(encoding="utf-8")
     result[Path("index.html")] = replace_block(home, "latest", latest_block(), "index.html")
     archive = (ROOT / "research.html").read_text(encoding="utf-8")
+    archive = replace_block(archive, "questions", questions_block(), "research.html")
     result[Path("research.html")] = replace_block(archive, "papers", papers_block(), "research.html")
     for e in PAPERS:
         result[Path(paper_path(e))] = paper_page(e)

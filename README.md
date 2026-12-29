@@ -85,11 +85,13 @@ python3 scripts/build_research.py          # rewrite the built files
 python3 scripts/build_research.py --check  # CI: fail if any built file is out of date
 ```
 
+Each paper needs a unique `reader_question` in everyday language and a `reader_evidence` sentence naming the work, the evidence and its main limit. The archive lists these in record order. A `review_question` asks readers about a limit the paper states, and appears beside its limitations. An optional `related` entry names one neighboring paper, the reader it suits, and a note on how the two differ. Make sure the text agrees with the linked paper. In-page links to methods, observations and versions appear only when those sections have content.
+
 Paper records may include a `cover` with a same-origin `assets/` image path, descriptive `alt`, caption, and positive pixel dimensions, plus optional `methods` and `observations` lists. The builder checks the cover path and file before rendering.
 
 Edit only the JSON and rerun the script; do not hand-edit text between `<!-- build:... -->` markers.
 
-A new paper also adds two citation files. List them in `scripts/cloudflare-staging-deploy.sh`, in the export check and in `PAGES`. The audit fails until both lists match, so no other file can reach the mirror from that folder.
+A new paper also adds two citation files. List them in `scripts/cloudflare-staging-deploy.sh`, in the export check and in `PAGES`. The audit fails until both lists match, so no other file can reach the mirror from that folder. Add its publication date and a few words of its question to `PUBLISHED` in `scripts/test_site_audit.py`, and set the `feed.xml` date under `sitemap` in `scripts/research.json` to match.
 
 ## Publishing inventions
 
