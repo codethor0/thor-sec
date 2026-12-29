@@ -74,6 +74,10 @@ Each page uses the canonical host for the Open Graph and Twitter image. Use a ne
 
 Every footer links to the public contact section. The audit checks email destinations and the visible address in the main contact and fallback paths. It cannot establish delivery.
 
+## Humanitarian page
+
+`humanitarian.html` separates published work from proposals. Published work links to a public essay. A proposal is labeled "Proposal, not started" until there is a written agreement and public evidence of progress. The page carries no payment link, no link that asks for a donation, and one link to the support page beside the funding limits. `HUMANITARIAN_TEXT` in `scripts/site_audit.py` lists the statements about charity status, unrestricted support, and project status that this page and the home, sponsorship, and support pages must keep. The audit cannot judge other wording, so read new claims against the public record. Before linking an essay, check its facts and correct it first if needed. Do not add partners, results, images of people, or locations without permission and a public source.
+
 ## Payment boundary
 
 THOR-SEC has no payment form. Providers collect payment details on their own sites. Commissioned and sponsored research is paid through an external Stripe invoice or payment link, or GitHub Sponsors, only after written terms are agreed. The support links are separate from both.

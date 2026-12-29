@@ -66,6 +66,7 @@ Public indexes:
 - **Commission research:** https://codethor0.github.io/thor-sec/work.html
 - **Sponsorship:** https://codethor0.github.io/thor-sec/sponsorship.html
 - **Support:** https://codethor0.github.io/thor-sec/support.html
+- **Humanitarian research:** https://codethor0.github.io/thor-sec/humanitarian.html
 - **About:** https://codethor0.github.io/thor-sec/about.html
 - **Patents & inventions:** https://codethor0.github.io/thor-sec/inventions.html
 - **Site security & privacy:** https://codethor0.github.io/thor-sec/security.html
@@ -142,6 +143,7 @@ These commands work offline and never contact production. Each one exits with st
 | `needs a contrast of at least`, `may use only colors defined in :root` or `not approved` | A color in `styles.css` is too faint, is written outside the first `:root` block, or is used on the wrong surface. Use one of the existing colors, or define a readable one there. |
 | `stale or unexpected ... reference` | `styles.css` or an icon changed, so its address needs the new version shown in the message. Update it on every page and in `scripts/build_research.py` and `scripts/build_case_studies.py`, then run both builders. |
 | `social card`, `preview image` or `PUBLISHED_CARDS` | The link preview picture changed or is missing. See "Public previews and contact" in [ARCHITECTURE.md](ARCHITECTURE.md). |
+| `must state` or `Proposal, not started` | A page lost a statement about charity status, funding, or humanitarian project status. Read "Humanitarian page" in [ARCHITECTURE.md](ARCHITECTURE.md) before changing either one. |
 | `must match the page` | The title, description or address used in link previews differs from the page itself. |
 | `page is not covered by this audit` | A new HTML page is missing from `HTML_FILES` in `scripts/site_audit.py`. |
 | `is indexable but not listed` | Add the page to `sitemap` in `scripts/research.json` and run `python3 scripts/build_research.py`. |
