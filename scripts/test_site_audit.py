@@ -528,7 +528,8 @@ class PublicPreviewTests(unittest.TestCase):
         old = ">codethor@gmail.com</a>"
         for new in (">Email codethor@gmail.com</a>", ">codethor@gmail.com.</a>"):
             self.assertEqual(audit.check_public_contact(self.home(old, new)), [], new)
-        for new in (">Email other@example.org</a>", ">xcodethor@gmail.com</a>", ">codethor@gmail.com.example.org</a>"):
+        for new in (">Email other@example.org</a>", ">xcodethor@gmail.com</a>", ">codethor@gmail.com.example.org</a>",
+                    ">codethor@gmailcom</a>", ">codethor @gmail.com</a>"):
             self.assertTrue(audit.check_public_contact(self.home(old, new)), new)
 
 

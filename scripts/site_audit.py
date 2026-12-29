@@ -530,7 +530,7 @@ def check_public_contact(pages: dict[Path, PageParser]) -> list[str]:
                     or any(key not in {"subject", "body"} for key, value in headers)):
                 errors.append(f"{rel}: unexpected email destination or header")
             shown = re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", label)
-            if any(found != address for found in shown):
+            if any(found != address for found in shown) or ("@" in label and not shown):
                 errors.append(f"{rel}: visible email and destination must agree")
             readable |= address in shown
         if rel in {Path("index.html"), Path("about.html"), FORM_PAGE} and not readable:
