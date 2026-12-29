@@ -9,6 +9,17 @@
   font-display: swap;
 }
 
+/* Arial scaled to the width and line height of Inter, so text keeps its place while Inter loads. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 106%;
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-201D, U+2026;
+}
+
 /* THOR-SEC research site styles. Same-origin only; no external fonts or assets.
    One light presentation for every visitor. The homepage cover is the only dark surface. */
 
@@ -40,7 +51,7 @@
   --bright: #20f589;
   --bright-hover: #7dffb6;
   --on-bright: #04140a;
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --font-sans: "Inter", "Inter Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --radius: 0.44rem;
   --gutter: clamp(1rem, 6.8vw, 8rem);
@@ -1231,6 +1242,13 @@ main a[href^="https://"]:not(.btn)::after,
   background: var(--bg);
   border: 1px solid var(--field-border);
   border-radius: var(--radius);
+}
+
+/* Keeps the label in view when the browser jumps to a field that needs attention. */
+.field input,
+.field select,
+.field textarea {
+  scroll-margin-top: 3.5rem;
 }
 
 .field textarea {

@@ -150,7 +150,7 @@ def head(title: str, description: str, canonical: str, depth: int, evidence_stat
   <meta name="twitter:description" content="{h(description)}">
   <meta name="twitter:image" content="{SOCIAL_IMAGE}">
   <meta name="twitter:image:alt" content="{SOCIAL_ALT}">
-  <link rel="stylesheet" href="{p}styles.css?v=e8bb1bed7a38">
+  <link rel="stylesheet" href="{p}styles.css?v=48c770d33d18">
   <link rel="icon" type="image/png" sizes="96x96" href="{p}assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -228,7 +228,7 @@ def case_page(e: dict) -> str:
     title = f"{e['title']} Case Study | THOR-SEC"
     canonical = BASE + path_for(e)
     proposal = {
-        "llm-agent-control-plane": ("lacp-heading", "Review the proposed independent evaluation"),
+        "llm-agent-control-plane": ("lacp-heading", "Review the proposed evaluation"),
         "miam": ("miam-heading", "Review the proposed experiment"),
     }.get(e["id"])
     next_step = ""

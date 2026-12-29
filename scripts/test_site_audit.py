@@ -612,7 +612,9 @@ class CitationFiles(unittest.TestCase):
 
     def test_mirror_lists_must_match(self):
         for changed in (self.script.replace("|./citations/gpc.ris", ""), self.script.replace(" /citations/gpc.ris", ""),
-                        self.script.replace("|./citations/gpc.ris", "|./citations/*")):
+                        self.script.replace("|./citations/gpc.ris", "|./citations/*"),
+                        self.script.replace("./assets/*.svg)", "./assets/*.svg|./citations/*)"),
+                        self.script.replace("./assets/*.svg)", "./assets/*.svg|./citations*)")):
             self.assertNotEqual(changed, self.script)
             self.assertTrue(self.check(script=changed))
 
@@ -623,6 +625,9 @@ class CitationFiles(unittest.TestCase):
             self.assertNotEqual(changed, self.texts[page])
             self.assertTrue(self.check(texts={**self.texts, page: changed}))
         self.assertTrue(self.check(texts={**self.texts, INDEX: '<a href="./citations/gpc.bib" download>BibTeX</a>'}))
+        archive = Path("research.html")
+        swapped = self.texts[archive].replace("thor-sec.bib", "x").replace("thor-sec.ris", "thor-sec.bib").replace("x\"", "thor-sec.ris\"", 1)
+        self.assertTrue(any("does not match" in e for e in self.check(texts={**self.texts, archive: swapped})))
 
     def test_records_agree_with_the_page_and_each_other(self):
         for name in self.papers:
@@ -631,6 +636,8 @@ class CitationFiles(unittest.TestCase):
                 self.assertIn(bib.strip(), (audit.ROOT / f"research/{name}.html").read_text(encoding="utf-8"))
                 fields = dict(re.findall(r"^  (\w+) += \{(.*)\},?$", bib, re.M))
                 ris = dict(line.split("  - ", 1) for line in (audit.ROOT / f"citations/{name}.ris").read_text(encoding="utf-8").splitlines() if "  - " in line)
+                self.assertRegex(fields["title"], r"^\{.+\}$")  # the inner braces keep capitals
+                fields["title"] = fields["title"][1:-1]
                 self.assertEqual([fields[k] for k in ("author", "title", "year", "publisher", "doi", "url")], [ris[k] for k in ("AU", "TI", "PY", "PB", "DO", "UR")])
                 self.assertEqual(ris["TY"], "GEN")
         for kind, mark in (("bib", "@misc{"), ("ris", "TY  - ")):
@@ -660,6 +667,18 @@ class ReaderJourneys(unittest.TestCase):
                 source = (audit.ROOT / path).read_text(encoding="utf-8")
                 self.assertIn(f'href="../sponsorship.html#{target}"', source)
 
+    def test_links_from_folders_are_checked_with_their_anchor(self):
+        for base in (Path("research/gpc.html"), Path("case-studies/miam.html")):
+            self.assertEqual(audit.resolve_local(base, "../sponsorship.html#gpc-heading"), (Path("sponsorship.html"), "gpc-heading"))
+
+    def test_printed_pages_name_their_address_and_contact(self):
+        page = Path("sponsorship.html")
+        text = (audit.ROOT / page).read_text(encoding="utf-8")
+        self.assertEqual(audit.check_print_address({page: text}), [])
+        for changed in (text.replace("Contact: codethor@", "Contact: other@"), text.replace("sponsorship.html. Contact", "support.html. Contact"), text.replace("print-only", "gone")):
+            self.assertNotEqual(changed, text)
+            self.assertTrue(audit.check_print_address({page: changed}))
+
     def test_funding_scope_precedes_checkout_links(self):
         source = (audit.ROOT / SUPPORT).read_text(encoding="utf-8")
         disclosure = audit.HUMANITARIAN_TEXT[SUPPORT][0]
@@ -687,7 +706,7 @@ class ReaderJourneys(unittest.TestCase):
         self.assertIn("authorization", [attrs.get("name") for _, attrs in controls])
         self.assertFalse(any("required" in attrs or "disabled" in attrs for _, attrs in controls))
         self.assertIn('<summary>', group)
-        self.assertIn("Closing it keeps your answers", group)
+        self.assertIn("Answers in that section are sent even when it is closed.", source.split("</details>", 1)[1])
 
 
 if __name__ == "__main__":

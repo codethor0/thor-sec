@@ -81,7 +81,8 @@ def bibtex(e: dict) -> str:
     lines = [
         f"@misc{{{key},",
         f"  author    = {{{SITE['author_citation']}}},",
-        f"  title     = {{{e['full_title']}}},",
+        # Double braces keep the capitals in names such as RIFT and AirPods under every BibTeX style.
+        f"  title     = {{{{{e['full_title']}}}}},",
         f"  year      = {{{e['date'][:4]}}},",
     ]
     if version_value(e):
@@ -267,7 +268,7 @@ def paper_page(e: dict) -> str:
     csp, header, footer = shared_chrome()
     follow_up = {
         "gpc": '<a href="../sponsorship.html#gpc-heading">See the proposed lab study and how to help</a>',
-        "ascp": '<a href="../case-studies/llm-agent-control-plane.html">Read the implementation case study</a>',
+        "ascp": '<a href="../case-studies/llm-agent-control-plane.html">Read a case study of a related reference implementation</a>',
         "miam": '<a href="../case-studies/miam.html">Read the case study</a> or <a href="../sponsorship.html#miam-heading">review the proposed experiment</a>',
     }.get(e["id"])
     next_step = f'\n        <p class="prose">{follow_up}.</p>' if follow_up else ""
@@ -354,7 +355,7 @@ def paper_page(e: dict) -> str:
   <meta name="twitter:description" content="{h(desc)}">
   <meta name="twitter:image" content="{SOCIAL_IMAGE}">
   <meta name="twitter:image:alt" content="{SOCIAL_ALT}">
-  <link rel="stylesheet" href="../styles.css?v=e8bb1bed7a38">
+  <link rel="stylesheet" href="../styles.css?v=48c770d33d18">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
