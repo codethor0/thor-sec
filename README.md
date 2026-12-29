@@ -85,7 +85,7 @@ python3 scripts/build_research.py          # rewrite the built files
 python3 scripts/build_research.py --check  # CI: fail if any built file is out of date
 ```
 
-Each paper needs a unique `reader_question` in everyday language and a `reader_evidence` sentence naming the work, the evidence and its main limit. The archive lists these in record order. A `review_question` asks readers about a limit the paper states, and appears beside its limitations. Make sure the text agrees with the linked paper. In-page links to methods, observations and versions appear only when those sections have content.
+Each paper needs a unique `reader_question` in everyday language and a `reader_evidence` sentence naming the work, the evidence and its main limit. The archive lists these in record order. A `review_question` asks readers about a limit the paper states, and appears beside its limitations. An optional `related` entry names one neighboring paper, the reader it suits, and a note on how the two differ. Make sure the text agrees with the linked paper. In-page links to methods, observations and versions appear only when those sections have content.
 
 Paper records may include a `cover` with a same-origin `assets/` image path, descriptive `alt`, caption, and positive pixel dimensions, plus optional `methods` and `observations` lists. The builder checks the cover path and file before rendering.
 

@@ -300,6 +300,22 @@ def paper_links(e: dict) -> str:
     )
 
 
+def related_paper(e: dict) -> str:
+    """One sentence for a reader who picked a neighboring paper, with a direct link to the other paper's limits."""
+    related = e.get("related")
+    if related is None:
+        return ""
+    other = next((p for p in PAPERS if p["id"] == related["id"] and p["id"] != e["id"]), None)
+    if other is None or not related["need"].strip():
+        raise ValueError(f"{e['id']}: related must name another paper and the need it serves")
+    page = f"./{h(other['id'])}.html"
+    note = f' {h(related["note"].strip())}' if related.get("note") else ""
+    return (
+        f'\n          <p>{h(related["need"].strip())}, see <a href="{page}">{h(other["title"])}</a> '
+        f'and <a href="{page}#limits-heading">its limitations</a>.{note}</p>'
+    )
+
+
 def paper_page(e: dict) -> str:
     review = e.get("review_question")
     if not isinstance(review, str) or not review.strip():
@@ -458,7 +474,7 @@ def paper_page(e: dict) -> str:
         <div class="prose">
           <h3>Question for reviewers</h3>
           <p>{h(review.strip())}</p>
-          <p><a href="../research.html#corrections">Send an answer or a correction</a>.</p>{next_step}
+          <p><a href="../research.html#corrections">Send an answer or a correction</a>.</p>{next_step}{related_paper(e)}
         </div>
       </div>
     </section>

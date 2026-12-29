@@ -660,6 +660,15 @@ class ReaderNavigation(unittest.TestCase):
                 build.paper_page(dict(paper, review_question=invalid))
         self.assertIn("Why &lt;X&gt; &amp; Y?", build.paper_page(dict(paper, review_question="Why <X> & Y?")))
 
+    def test_related_paper_must_exist_and_differ(self):
+        import build_research as build
+        paper = next(p for p in build.PAPERS if p["id"] == "gpc")
+        self.assertIn('href="./rift.html#limits-heading"', build.related_paper(paper))
+        self.assertEqual(build.related_paper({"id": "sample"}), "")
+        for wrong in ({"id": "gpc", "need": "To compare"}, {"id": "missing", "need": "To compare"}, {"id": "rift", "need": " "}):
+            with self.assertRaisesRegex(ValueError, "related"):
+                build.related_paper(dict(paper, related=wrong))
+
     def test_optional_paper_links_are_independent(self):
         import build_research as build
         keys = ("methods", "observations", "versions")
