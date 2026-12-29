@@ -634,6 +634,32 @@ class ReaderNavigation(unittest.TestCase):
             for key in expected:
                 self.assertEqual(text.count(f'id="{key}-heading"'), 1)
 
+    def test_review_questions_and_corrections_path(self):
+        import build_research as build
+        archive = (audit.ROOT / "research.html").read_text(encoding="utf-8")
+        section = archive.split('id="corrections"', 1)[1].split("</section>", 1)[0]
+        for target in ("./work.html#request", "./security.html#disclosure"):
+            self.assertIn(f'href="{target}"', section)
+        leave_out = section.split("Leave out", 1)[1].split(".", 1)[0]
+        for private in ("personal records", "credentials", "private logs", "unpublished inventions"):
+            self.assertIn(private, leave_out)
+        form = (audit.ROOT / "work.html").read_text(encoding="utf-8")
+        label = re.search(r'<option value="other">([^<]+)</option>', form).group(1)
+        self.assertIn(f"<strong>{label}</strong>", section)
+        for paper in build.PAPERS:
+            text = (audit.ROOT / build.paper_path(paper)).read_text(encoding="utf-8")
+            limits = text.split('id="limits-heading"', 1)[1].split("</section>", 1)[0]
+            self.assertIn(build.h(paper["review_question"].strip()), limits)
+            self.assertEqual(limits.count('href="../research.html#corrections"'), 1)
+
+    def test_review_question_is_required_and_escaped(self):
+        import build_research as build
+        paper = build.PAPERS[0]
+        for invalid in (" ", None, []):
+            with self.assertRaisesRegex(ValueError, "review_question"):
+                build.paper_page(dict(paper, review_question=invalid))
+        self.assertIn("Why &lt;X&gt; &amp; Y?", build.paper_page(dict(paper, review_question="Why <X> & Y?")))
+
     def test_optional_paper_links_are_independent(self):
         import build_research as build
         keys = ("methods", "observations", "versions")

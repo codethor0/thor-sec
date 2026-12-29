@@ -301,13 +301,16 @@ def paper_links(e: dict) -> str:
 
 
 def paper_page(e: dict) -> str:
+    review = e.get("review_question")
+    if not isinstance(review, str) or not review.strip():
+        raise ValueError(f"{e['id']}: missing review_question")
     csp, header, footer = shared_chrome()
     follow_up = {
         "gpc": '<a href="../sponsorship.html#gpc-heading">See the proposed lab study and how to help</a>',
         "ascp": '<a href="../case-studies/llm-agent-control-plane.html">Read a case study of a related reference implementation</a>',
         "miam": '<a href="../case-studies/miam.html">Read the case study</a> or <a href="../sponsorship.html#miam-heading">review the proposed experiment</a>',
     }.get(e["id"])
-    next_step = f'\n        <p class="prose">{follow_up}.</p>' if follow_up else ""
+    next_step = f'\n          <p>{follow_up}.</p>' if follow_up else ""
     url = BASE + paper_path(e)
     title = f"{e['title']} | THOR-SEC"
     desc = e["description"]
@@ -451,7 +454,12 @@ def paper_page(e: dict) -> str:
         <ul class="bullet-list prose">
 {limits}
         </ul>
-        <p class="note">Summarized from the paper. The full list is in its section on limitations, failure modes, and open research problems.</p>{next_step}
+        <p class="note">Summarized from the paper. Read the paper for the full discussion of its limits.</p>
+        <div class="prose">
+          <h3>Question for reviewers</h3>
+          <p>{h(review.strip())}</p>
+          <p><a href="../research.html#corrections">Send an answer or a correction</a>.</p>{next_step}
+        </div>
       </div>
     </section>
 
