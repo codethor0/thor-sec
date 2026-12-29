@@ -436,6 +436,8 @@ def paper_page(e: dict) -> str:
           </nav>
         </div>
         <dl class="fact-list">
+          <dt>Author</dt>
+          <dd>{h(SITE['author'])}</dd>
           <dt>Published</dt>
           <dd>{day(e['date'])}</dd>
           <dt>Type</dt>
