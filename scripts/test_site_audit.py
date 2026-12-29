@@ -378,6 +378,113 @@ class LightPresentation(unittest.TestCase):
         self.assertAlmostEqual(audit.contrast("#777777", "#ffffff"), 4.48, places=2)
 
 
+class SubmissionSettings(unittest.TestCase):
+    source = (audit.ROOT / audit.FORM_PAGE).read_text(encoding="utf-8")
+
+    def errors(self, page):
+        parsed = parse({audit.FORM_PAGE: page})
+        return parsed[audit.FORM_PAGE].errors + audit.check_forms(parsed)
+
+    def test_original_settings(self):
+        self.assertEqual(self.errors(self.source), [])
+
+    def test_form_and_control_submission_settings(self):
+        for attribute in ("form", "formaction", "formmethod", "formenctype", "formnovalidate", "formtarget"):
+            with self.subTest(attribute=attribute):
+                changed = self.source.replace("<button ", f"<button {attribute} ", 1)
+                self.assertIn("submission settings", " ".join(self.errors(changed)))
+        for attribute in ("target", "novalidate"):
+            changed = self.source.replace("<form ", f"<form {attribute} ", 1)
+            self.assertIn("default navigation", " ".join(self.errors(changed)))
+
+    def test_ambiguous_attributes_and_names(self):
+        for original, changed, reason in (
+            ("<form ", '<form METHOD="post" ', "duplicate attribute"),
+            ("<button ", '<button TYPE="submit" ', "duplicate attribute"),
+            ("</form>", '<input name="name"></form>', "duplicate form field"),
+        ):
+            self.assertIn(reason, " ".join(self.errors(self.source.replace(original, changed, 1))))
+
+    def test_single_enabled_submit(self):
+        button = re.search(r"<button .*?</button>", self.source, re.S).group(0)
+        for replacement in ("", button + button, button.replace("<button ", "<button disabled "),
+                            '<input type="submit">'):
+            self.assertIn("submit button", " ".join(self.errors(self.source.replace(button, replacement, 1))))
+
+
+class DisclosureRecord(unittest.TestCase):
+    NOW = audit.datetime(2026, 6, 1, tzinfo=audit.timezone.utc)
+    GOOD = ("Contact: mailto:codethor@gmail.com\n"
+            "Canonical: https://codethor0.github.io/thor-sec/.well-known/security.txt\n"
+            "Policy: https://codethor0.github.io/thor-sec/SECURITY.md\n"
+            "Expires: 2026-12-29T00:00:00Z\n")
+
+    def test_valid_record_allows_comments(self):
+        self.assertEqual(audit.check_disclosure("# Reviewed\n" + self.GOOD, self.NOW), [])
+
+    def test_contact_canonical_and_policy_are_pinned(self):
+        for key in ("Contact", "Canonical", "Policy"):
+            for pattern in ("# " + key, "other", key + ": wrong\n" + key.lower()):
+                with self.subTest(key=key, pattern=pattern):
+                    errors = audit.check_disclosure(self.GOOD.replace(key + ":", pattern + ":", 1), self.NOW)
+                    self.assertTrue(any(key.lower() in message for message in errors))
+
+    def test_duplicate_fields_are_rejected_even_if_case_differs(self):
+        for line in self.GOOD.splitlines():
+            self.assertTrue(audit.check_disclosure(self.GOOD + line.lower(), self.NOW), line)
+
+    def test_expiry_must_be_present_valid_and_in_the_future(self):
+        stamp = "2026-12-29T00:00:00Z"
+        for invalid in ("", "2026-02-29T00:00:00Z", stamp[:-1], "2026-06-01T00:00:00Z",
+                        "2026-05-31T23:59:59Z", stamp + " extra"):
+            self.assertTrue(audit.check_disclosure(self.GOOD.replace(stamp, invalid), self.NOW), invalid)
+        self.assertTrue(audit.check_disclosure(self.GOOD.split("Expires:")[0], self.NOW))
+
+    def test_bad_line_is_a_controlled_failure(self):
+        self.assertTrue(audit.check_disclosure(self.GOOD + "broken line", self.NOW))
+
+
+class ReadingExperience(unittest.TestCase):
+    def test_paper_font_preload_and_section_targets(self):
+        for paper in (audit.ROOT / "research").glob("*.html"):
+            text = paper.read_text(encoding="utf-8")
+            self.assertEqual(text.count('rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin'), 1)
+            self.assertEqual(text.count('id="limits-heading"'), 1)
+
+    def test_authorization_flow_has_a_text_alternative(self):
+        text = (audit.ROOT / "research.html").read_text(encoding="utf-8")
+        self.assertIn('<ol class="flow-steps">', text)
+        steps = text.split('<ol class="flow-steps">', 1)[1].split('</ol>', 1)[0]
+        for word in ("proposes", "identity", "policy", "allowed", "denied", "audit log"):
+            self.assertIn(word, steps)
+
+    def test_case_study_cards_each_have_one_destination(self):
+        import build_case_studies as cases
+        text = (audit.ROOT / "case-studies.html").read_text(encoding="utf-8")
+        for study in cases.ENTRIES:
+            target = f'href="./{cases.path_for(study)}"'
+            self.assertEqual(text.count(target), 1)
+
+    def test_book_format_labels_identify_the_book(self):
+        from html.parser import HTMLParser
+
+        labels = []
+
+        class BookLinks(HTMLParser):
+            def handle_starttag(self, tag, attrs):
+                fields = dict(attrs)
+                if tag == "a" and (fields.get("href") or "").startswith("https://www.amazon.com/dp/"):
+                    labels.append(fields.get("aria-label") or "")
+
+        parser = BookLinks()
+        parser.feed((audit.ROOT / INDEX).read_text(encoding="utf-8"))
+        parser.close()
+        self.assertGreaterEqual(len(labels), 4)
+        self.assertEqual(len(labels), len(set(labels)))
+        for name in labels:
+            self.assertRegex(name, r"^(Kindle|Paperback) edition of .+")
+
+
 class StaticDrawings(unittest.TestCase):
     SVG = '<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g"/></defs><path fill="url(#g)" d="M0 0"/>%s</svg>'
 

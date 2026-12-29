@@ -151,7 +151,7 @@ These commands work offline and never contact production. Each one exits with st
 | `must match the page` | The title, description or address used in link previews differs from the page itself. |
 | `page is not covered by this audit` | A new HTML page is missing from `HTML_FILES` in `scripts/site_audit.py`. |
 | `is indexable but not listed` | Add the page to `sitemap` in `scripts/research.json` and run `python3 scripts/build_research.py`. |
-| `security.txt: Expires value is not in the future` | Review the disclosure contact, then set a new date in `.well-known/security.txt`. |
+| `security.txt: Expires value is not in the future` | Review the disclosure contact, then set a new UTC date in `.well-known/security.txt` using `YYYY-MM-DDTHH:MM:SSZ`. Keep the single approved contact, canonical URL and policy URL in sync with the audit. |
 
 ## GitHub Pages Deployment
 
