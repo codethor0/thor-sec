@@ -4,11 +4,20 @@
   <link href="https://codethor0.github.io/thor-sec/" rel="alternate"/>
   <link href="https://codethor0.github.io/thor-sec/feed.xml" rel="self"/>
   <id>https://codethor0.github.io/thor-sec/feed.xml</id>
-  <updated>2026-11-15T00:00:00Z</updated>
+  <updated>2026-12-29T00:00:00Z</updated>
   <author>
     <name>Thor Thor</name>
     <uri>https://orcid.org/0009-0001-6573-385X</uri>
   </author>
+
+  <entry>
+    <title>OAuth token activity by user</title>
+    <link href="https://codethor0.github.io/thor-sec/research.html#oauth-anomaly-baseline" rel="alternate"/>
+    <id>https://codethor0.github.io/thor-sec/research.html#oauth-anomaly-baseline</id>
+    <updated>2026-12-29T00:00:00Z</updated>
+    <published>2026-06-01T00:00:00Z</published>
+    <summary>Corrected example for summarizing OAuth token events, client IDs and scope values per user. A single total cannot establish a rolling baseline.</summary>
+  </entry>
 
   <entry>
     <title>Ghost Portal Cartographer</title>
@@ -89,14 +98,5 @@
     <updated>2026-06-01T00:00:00Z</updated>
     <published>2026-06-01T00:00:00Z</published>
     <summary>A defensive design note for tool-connected LLM systems with separate policy-layer authorization, identity context, and audit logging.</summary>
-  </entry>
-
-  <entry>
-    <title>OAuth Anomaly Baseline</title>
-    <link href="https://codethor0.github.io/thor-sec/research.html#oauth-anomaly-baseline" rel="alternate"/>
-    <id>https://codethor0.github.io/thor-sec/research.html#oauth-anomaly-baseline</id>
-    <updated>2026-06-01T00:00:00Z</updated>
-    <published>2026-06-01T00:00:00Z</published>
-    <summary>A compact detection pattern for identifying unusual OAuth grant behavior by comparing per-user token activity against a rolling baseline.</summary>
   </entry>
 </feed>

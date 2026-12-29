@@ -4,7 +4,7 @@
 
 Independent security research lab and public website for Thor Thor.
 
-**Mission:** THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence that they work.
+**Mission:** THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence and its limits.
 
 **Live site:** https://codethor0.github.io/thor-sec/
 

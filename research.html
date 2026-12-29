@@ -325,14 +325,13 @@
           <li class="entry" id="oauth-anomaly-baseline">
             <p class="entry-meta"><time datetime="2026-06-01">Jun 2026</time> <span class="tag">Detection engineering</span></p>
             <div class="entry-body">
-              <h3>OAuth anomaly baseline</h3>
-              <p>Flags unusual OAuth grant behavior by comparing per-user token activity against a rolling baseline, surfacing uncommon client and scope combinations for review.</p>
+              <h3>OAuth token activity by user</h3>
+              <p>Count token events, distinct client IDs and distinct scope values for each user in the selected time range. Adjust the index and field names to match your logs.</p>
               <p class="code-label">Splunk SPL</p>
               <pre class="code-snippet" tabindex="0"><code>index=authentication sourcetype=oauth:token
-| stats dc(client_id) AS clients dc(scope) AS scopes count BY user
-| eventstats avg(count) AS avg_grant stdev(count) AS stdev_grant BY user
-| eval threshold=avg_grant+(3*stdev_grant)
-| where count &gt; threshold AND clients &gt; 1</code></pre>
+| stats count AS events dc(client_id) AS clients dc(scope) AS scope_values BY user</code></pre>
+              <p>For one user with three events from clients A, A and B, each with scope <code>read</code>, the result is 3 events, 2 clients and 1 distinct scope value. A single summary cannot tell you whether that activity is unusual. Compare equivalent time windows before drawing conclusions.</p>
+              <p class="note">Correction, <time datetime="2026-12-29">29 Dec 2026</time>. The earlier example compared each user’s total with itself. It did not establish a rolling baseline.</p>
             </div>
           </li>
           <li class="entry" id="llm-agent-authorization-boundary">

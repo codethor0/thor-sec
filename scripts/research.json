@@ -33,7 +33,7 @@
     },
     {
       "path": "about.html",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     {
       "path": "inventions.html",
@@ -49,7 +49,7 @@
     },
     {
       "path": "feed.xml",
-      "lastmod": "2026-11-15"
+      "lastmod": "2026-12-29"
     },
     {
       "path": ".well-known/security.txt",
@@ -414,11 +414,11 @@
     {
       "id": "oauth-anomaly-baseline",
       "kind": "note",
-      "title": "OAuth Anomaly Baseline",
+      "title": "OAuth token activity by user",
       "url": "https://codethor0.github.io/thor-sec/research.html#oauth-anomaly-baseline",
       "date": "2026-06-01",
-      "updated": "2026-06-01",
-      "feed_summary": "A compact detection pattern for identifying unusual OAuth grant behavior by comparing per-user token activity against a rolling baseline."
+      "updated": "2026-12-29",
+      "feed_summary": "Corrected example for summarizing OAuth token events, client IDs and scope values per user. A single total cannot establish a rolling baseline."
     }
   ]
 }
