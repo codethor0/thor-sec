@@ -83,7 +83,7 @@ REQUIRED_META = (
 )
 PRINT_ADDRESS_PAGES = (Path("sponsorship.html"), Path("humanitarian.html"))
 CITATION_COLLECTION = "thor-sec"  # must match COLLECTION in build_research.py
-MISSION = "THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence that they work."
+MISSION = "THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence and its limits."
 MISSION_PAGES = (Path("index.html"), Path("about.html"))
 NAV_TARGETS = ("research.html", "case-studies.html", "humanitarian.html", "about.html", "support.html", "work.html")
 FOOTER_TARGETS = ("research.html", "case-studies.html", "humanitarian.html", "work.html", "support.html", "sponsorship.html")
