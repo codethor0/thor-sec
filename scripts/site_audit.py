@@ -20,6 +20,7 @@ HTML_FILES = [
     Path("work.html"),
     Path("support.html"),
     Path("sponsorship.html"),
+    Path("humanitarian.html"),
     Path("about.html"),
     Path("inventions.html"),
     Path("security.html"),
@@ -80,8 +81,8 @@ REQUIRED_META = (
 )
 MISSION = "THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence that they work."
 MISSION_PAGES = (Path("index.html"), Path("about.html"))
-NAV_TARGETS = ("research.html", "case-studies.html", "about.html", "support.html", "work.html")
-FOOTER_TARGETS = ("research.html", "case-studies.html", "work.html", "support.html", "sponsorship.html")
+NAV_TARGETS = ("research.html", "case-studies.html", "humanitarian.html", "about.html", "support.html", "work.html")
+FOOTER_TARGETS = ("research.html", "case-studies.html", "humanitarian.html", "work.html", "support.html", "sponsorship.html")
 HOME_REQUEST_LINK = 'href="./work.html#request"'
 HOME_ACTIONS = ("./research.html", "./work.html", "./support.html")
 # The only payment destinations this site may link to. A change here is a change of
@@ -134,6 +135,20 @@ EXTERNAL_SITES = {
 }
 LOCAL_PREVIEW = "127.0.0.1:8080"  # README only
 FORM_PAGE = Path("work.html")
+HUMANITARIAN_PAGE = Path("humanitarian.html")
+PROPOSAL_LABEL = "Proposal, not started"
+# What each page must keep saying about humanitarian work, so supporters and funders are never misled.
+HUMANITARIAN_TEXT = {
+    Path("index.html"): ("Three larger projects are proposals that need partners.",),
+    Path("sponsorship.html"): ("None has started, and each needs a qualified partner.",),
+    Path("support.html"): ("Payments on this page support THOR-SEC research in general and are not set aside for humanitarian work.",),
+    HUMANITARIAN_PAGE: (
+        "It is not aid delivery, field monitoring, or an evaluation of a relief program, and it makes no claim of humanitarian results.",
+        "None is funded and none has started.",
+        "THOR-SEC is not a registered charity and does not collect charitable donations or relief funds.",
+        "They are not set aside for humanitarian work, and you should not treat them as tax-deductible.",
+    ),
+}
 # WhatsApp documents a 600 KB limit for link preview images.
 MAX_CARD_BYTES = 600_000
 # Every link preview image ever published. Shared posts keep asking for the old names, so add to this list and never remove from it.
@@ -593,6 +608,42 @@ def check_public_previews(pages: dict[Path, PageParser]) -> list[str]:
     return errors
 
 
+def check_humanitarian_text(pages: dict[Path, PageParser]) -> list[str]:
+    return [
+        f"{rel}: must state: {line}" for rel, lines in HUMANITARIAN_TEXT.items() if rel in pages
+        for line in lines if line not in pages[rel].sentences()
+    ]
+
+
+def check_humanitarian_page(page: PageParser, text: str) -> list[str]:
+    """Every project keeps its proposal label, and the page never asks for a donation or a payment."""
+    rel, errors = HUMANITARIAN_PAGE, []
+    section = re.search(r'<section\b[^>]*\bid="proposals".*?</section>', text, re.S)
+    projects = re.findall(r"<h3\b", section.group(0)) if section else []
+    labels = re.findall(r'<p\b[^>]*\bclass="[^"]*\bcard-kind\b[^"]*"[^>]*>(.*?)</p>', section.group(0), re.S) if section else []
+    if not projects or labels != [PROPOSAL_LABEL] * len(projects):
+        errors.append(f"{rel}: every project must be labeled {PROPOSAL_LABEL!r}")
+    for href, label in page.anchors:
+        url = urlparse(href)
+        if (url.hostname or "").endswith(PAYMENT_HOSTS) or url.path.startswith("/sponsors/"):
+            errors.append(f"{rel}: payment links belong on support.html: {href}")
+        if not url.hostname and re.search(r"\bdonate\b", label, re.I):
+            errors.append(f"{rel}: a link must not ask for a donation: {label!r}")
+    support = [" ".join(label.split()) for href, label in page.anchors if urlparse(href).path.endswith("support.html")]
+    if support != ["Support", "support page", "Support THOR-SEC"]:
+        errors.append(f"{rel}: only the menu, the funding note, and the footer may link to support.html, found {support}")
+    return errors
+
+
+def check_mirror_page_list(script: str) -> list[str]:
+    """The mirror check visits every page except the 404 page, in both of its lists."""
+    wanted = {"/" if rel == Path("index.html") else f"/{rel.as_posix()}" for rel in HTML_FILES} - {"/404.html"}
+    lists = [{p for p in m.split() if p.endswith(("/", ".html"))} for m in re.findall(r'(?:^PAGES="|^for p in )(/ [^";]+)', script, re.M)]
+    if len(lists) != 2:
+        return ["cloudflare-staging-deploy.sh: expected two page lists"]
+    return [f"cloudflare-staging-deploy.sh: page list differs from HTML_FILES: {sorted(wanted ^ found)}" for found in lists if found != wanted]
+
+
 def check_inventory(texts: dict[Path, str], found: set[Path], locs: set[str]) -> list[str]:
     """Every published page is audited, and the sitemap lists exactly the indexable ones."""
     errors = [f"{rel}: page is not covered by this audit (add it to HTML_FILES)" for rel in sorted(found - set(texts))]
@@ -758,6 +809,10 @@ def main() -> None:
     errors.extend(check_forms(pages))
     errors.extend(check_public_contact(pages))
     errors.extend(check_public_previews(pages))
+    errors.extend(check_humanitarian_text(pages))
+    errors.extend(check_mirror_page_list((ROOT / "scripts/cloudflare-staging-deploy.sh").read_text(encoding="utf-8")))
+    if HUMANITARIAN_PAGE in pages:
+        errors.extend(check_humanitarian_page(pages[HUMANITARIAN_PAGE], (ROOT / HUMANITARIAN_PAGE).read_text(encoding="utf-8")))
     cover = {("src", "assets/thor-sec-cover.jpg"), ("src", "assets/research-surface.svg")}
     if Path("index.html") not in pages or not cover.issubset(pages[Path("index.html")].links):
         errors.append("index.html: cover photograph and research surface must be present")

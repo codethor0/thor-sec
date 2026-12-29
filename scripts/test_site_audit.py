@@ -533,5 +533,61 @@ class PublicPreviewTests(unittest.TestCase):
             self.assertTrue(audit.check_public_contact(self.home(old, new)), new)
 
 
+class HumanitarianPageTests(unittest.TestCase):
+    def check(self, before="", after="", rel=audit.HUMANITARIAN_PAGE):
+        source = (audit.ROOT / rel).read_text(encoding="utf-8")
+        self.assertIn(before, source)
+        source = source.replace(before, after, 1) if before else source
+        page = audit.PageParser(rel)
+        page.feed(source)
+        errors = audit.check_humanitarian_text({rel: page})
+        return errors + (audit.check_humanitarian_page(page, source) if rel == audit.HUMANITARIAN_PAGE else [])
+
+    def test_published_pages(self):
+        for rel in audit.HUMANITARIAN_TEXT:
+            self.assertEqual(self.check(rel=rel), [], rel)
+
+    def test_status_text_cannot_be_changed(self):
+        for rel, lines in audit.HUMANITARIAN_TEXT.items():
+            for line in lines:
+                self.assertIn(f"{rel}: must state: {line}", self.check(line[:20], "", rel))
+        for old, new in (("is not a registered charity", "is a registered charity"), ("None is funded", "One is funded"), ("They are not set aside", "They are set aside")):
+            self.assertTrue(any("must state" in e for e in self.check(old, new)), old)
+
+    def test_every_project_keeps_its_label(self):
+        label = '<p class="card-kind">Proposal, not started</p>'
+        card = '<ul class="card-grid"><li class="card">{}<h3>Fourth project</h3></li></ul>'
+        for before, after in (
+            (label, '<p class="card-kind">Active project</p>'), (label, ""), (label, '<p class="card-kind lead">Active project</p>'),
+            ('<article class="brief" aria-labelledby="briefs-heading">\n          <div>\n            ' + label,
+             '<article aria-labelledby="briefs-heading" class="brief wide"><div><p class="card-kind">Active project</p>'),
+            ('<article class="brief"', card.format("") + '<article class="brief"'),
+            ('<article class="brief"', card.format('<p class="card-kind">Active project</p>') + '<article class="brief"'),
+            ('id="proposals"', 'id="projects"'),
+        ):
+            self.assertTrue(any("labeled" in e for e in self.check(before, after)), after)
+
+    def test_no_payment_or_donation_links(self):
+        for href, label, error in (
+            ("https://buy.stripe.com/00w6oA7kM4wc4co5RB3Nm01", "Support", "payment links"),
+            ("https://github.com/sponsors/codethor0", "Sponsor", "payment links"),
+            ("./sponsorship.html", "Donate to South Sudan relief", "donation"),
+            ("./support.html", "Fund this project", "only the menu"),
+        ):
+            self.assertTrue(any(error in e for e in self.check("</main>", f'<a href="{href}">{label}</a></main>')), label)
+        essay = '<a href="https://uniqueviolation.substack.com/p/example">Relief After the Ceasefire</a></main>'
+        self.assertEqual(self.check("</main>", essay), [])
+
+
+class MirrorPageListTests(unittest.TestCase):
+    def test_every_page_is_checked_on_the_mirror(self):
+        script = (audit.ROOT / "scripts/cloudflare-staging-deploy.sh").read_text(encoding="utf-8")
+        self.assertEqual(audit.check_mirror_page_list(script), [])
+        first = script.replace(" /humanitarian.html", "", 1)
+        head, tail = script.rsplit(" /humanitarian.html", 1)
+        for changed in (first, head + tail, script.replace("/work.html", "/wrok.html"), ""):
+            self.assertTrue(audit.check_mirror_page_list(changed))
+
+
 if __name__ == "__main__":
     unittest.main()

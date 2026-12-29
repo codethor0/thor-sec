@@ -69,6 +69,7 @@ def nav(depth: int, current: str = "") -> str:
         item("Case studies", "case-studies.html"),
         f'          <li><a href="{p}#projects">Projects</a></li>',
         f'          <li><a href="{p}#writing">Writing</a></li>',
+        item("Humanitarian", "humanitarian.html"),
         item("About", "about.html"),
         item("Support", "support.html"),
         item("Commission research", "work.html", "nav-cta"),
@@ -88,6 +89,7 @@ def footer(depth: int) -> str:
         <ul>
           <li><a href="{p}research.html">Research archive</a></li>
           <li><a href="{p}case-studies.html">Case studies</a></li>
+          <li><a href="{p}humanitarian.html">Humanitarian research</a></li>
           <li><a href="{p}inventions.html">Inventions</a></li>
           <li><a href="{p}feed.xml">RSS/Atom feed</a></li>
         </ul>
