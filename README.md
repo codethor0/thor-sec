@@ -91,7 +91,7 @@ Paper records may include a `cover` with a same-origin `assets/` image path, des
 
 Edit only the JSON and rerun the script; do not hand-edit text between `<!-- build:... -->` markers.
 
-A new paper also adds two citation files. List them in `scripts/cloudflare-staging-deploy.sh`, in the export check and in `PAGES`. The audit fails until both lists match, so no other file can reach the mirror from that folder.
+A new paper also adds two citation files. List them in `scripts/cloudflare-staging-deploy.sh`, in the export check and in `PAGES`. The audit fails until both lists match, so no other file can reach the mirror from that folder. Add its publication date and a few words of its question to `PUBLISHED` in `scripts/test_site_audit.py`, and set the `feed.xml` date under `sitemap` in `scripts/research.json` to match.
 
 ## Publishing inventions
 

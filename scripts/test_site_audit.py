@@ -660,6 +660,44 @@ class ReaderNavigation(unittest.TestCase):
                 build.paper_page(dict(paper, review_question=invalid))
         self.assertIn("Why &lt;X&gt; &amp; Y?", build.paper_page(dict(paper, review_question="Why <X> & Y?")))
 
+    # Dates readers have already cited, and words that tie each question to its own paper.
+    # Add a line for a new paper; never edit a date to make a test pass.
+    PUBLISHED = {
+        "gpc": ("2026-11-15", "logs and backups"),
+        "rift": ("2026-11-14", "proposed change"),
+        "echo-trace": ("2026-11-08", "firmware update"),
+        "ascp": ("2026-10-04", "AI agent"),
+        "meci": ("2026-10-02", "protected memory"),
+        "miam": ("2026-09-27", "service layout"),
+    }
+
+    def test_published_papers_keep_their_dates_and_questions(self):
+        import build_research as build
+        self.assertEqual({p["id"]: p["date"] for p in build.PAPERS}, {k: v[0] for k, v in self.PUBLISHED.items()})
+        for paper in build.PAPERS:
+            self.assertIn(self.PUBLISHED[paper["id"]][1], paper["reader_question"])
+
+    def test_archive_keeps_the_anchors_readers_have_saved(self):
+        text = (audit.ROOT / "research.html").read_text(encoding="utf-8")
+        for anchor in ("papers-heading", "tools-heading", "notes-heading", *self.PUBLISHED):
+            self.assertEqual(text.count(f'id="{anchor}"'), 1, anchor)
+
+    def test_sitemap_feed_date_is_not_older_than_the_feed(self):
+        import build_research as build
+        newest = max(e["updated"] for e in build.ENTRIES if e.get("feed_summary"))
+        listed = {p["path"]: p["lastmod"] for p in build.DATA["sitemap"]}
+        self.assertGreaterEqual(listed["feed.xml"], newest)
+
+    def test_reader_entry_points(self):
+        import build_research as build
+        home = (audit.ROOT / "index.html").read_text(encoding="utf-8")
+        latest = home.split('id="latest-heading"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('href="./research.html#questions"', latest)
+        archive = (audit.ROOT / "research.html").read_text(encoding="utf-8")
+        follow = archive.split('id="follow"', 1)[1].split("</section>", 1)[0]
+        self.assertIn(f"<code>{build.BASE}feed.xml</code>", follow)
+        self.assertIn('href="./now.html#changes"', follow)
+
     def test_related_paper_must_exist_and_differ(self):
         import build_research as build
         paper = next(p for p in build.PAPERS if p["id"] == "gpc")
