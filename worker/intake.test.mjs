@@ -350,6 +350,18 @@ test("the Worker exports only a handler, functions, and plain objects", () => {
 
 // ---- the published form and the Worker must agree
 
+test("the email check in the browser matches what the Worker accepts", async () => {
+  const html = await readFile(new URL("../work.html", import.meta.url), "utf8");
+  const pattern = new RegExp(`^(?:${html.match(/<input [^>]*name="email"[^>]*\spattern="([^"]+)"/)[1]})$`, "v");
+  for (const [email, fits] of [
+    ["name@example.org", true], ["first.last+tag@mail.example.co.uk", true], ["a@b.co", true],
+    ["name@example", false], ["name@example.c", false], ["name@", false], ["a b@example.org", false], ["a@b@example.org", false],
+  ]) {
+    assert.equal(pattern.test(email), fits, `browser: ${email}`);
+    assert.equal(intake.validate(new URLSearchParams({ ...VALID, email })) !== null, fits, `Worker: ${email}`);
+  }
+});
+
 test("work.html offers exactly the options and lengths the Worker accepts", async () => {
   const html = await readFile(new URL("../work.html", import.meta.url), "utf8");
   for (const [name, accepted] of Object.entries({ category: CATEGORY, authorization: AUTHORIZATION, publication: PUBLICATION })) {

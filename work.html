@@ -29,7 +29,7 @@
   <meta name="twitter:description" content="Bring THOR-SEC a hard security or infrastructure problem: scoped research, evidence-labeled results, and publication and IP terms agreed in writing first.">
   <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
   <meta name="twitter:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
-  <link rel="stylesheet" href="styles.css?v=dfffd0d380a5">
+  <link rel="stylesheet" href="styles.css?v=459277bea2d9">
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -129,7 +129,7 @@
       <div class="container split">
         <h2 id="how-heading">How it works</h2>
         <ol class="steps">
-          <li><strong>Send a request</strong><span>Use the form below or email: the question, scope, timeline, and budget range.</span></li>
+          <li><strong>Send a request</strong><span>Use the form below or email. Start with the question, and add scope, timeline, and budget range if you have them.</span></li>
           <li><strong>Scope review</strong><span>THOR-SEC reviews the question and authorization, then arranges a short scoping discussion if it is a fit.</span></li>
           <li><strong>Written proposal</strong><span>Scope, deliverables, schedule, fee, and publication terms, agreed in writing before work starts.</span></li>
           <li><strong>Payment</strong><span>Once the proposal is agreed, payment is made through a Stripe invoice or payment link. THOR-SEC never handles card details.</span></li>
@@ -202,7 +202,8 @@
               </div>
               <div class="field">
                 <label for="f-email">Email (required)</label>
-                <input id="f-email" name="email" type="email" required maxlength="254" autocomplete="email">
+                <input id="f-email" name="email" type="email" required maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Use a full address, such as name@example.org" autocomplete="email" aria-describedby="hint-email">
+                <span class="hint" id="hint-email">Replies go to this address.</span>
               </div>
               <div class="field">
                 <label for="f-organization">Organization</label>
@@ -210,51 +211,60 @@
               </div>
               <div class="field">
                 <label for="f-question">Your question or message (required)</label>
-                <textarea id="f-question" name="question" required maxlength="2500" rows="5"></textarea>
+                <textarea id="f-question" name="question" required maxlength="2500" rows="7" aria-describedby="hint-question"></textarea>
+                <span class="hint" id="hint-question">Up to 2,500 characters. Longer text is cut off. Include a project name if you have one.</span>
               </div>
             </fieldset>
-            <fieldset aria-describedby="commission-hint">
-              <legend>For commissioned work</legend>
-              <p class="hint" id="commission-hint">Optional. Skip this part for sponsorship, collaboration, and general questions.</p>
-              <div class="field">
-                <label for="f-objective">Objective and intended use of results</label>
-                <textarea id="f-objective" name="objective" maxlength="1500" rows="3"></textarea>
-              </div>
-              <div class="field">
-                <label for="f-scope">Scope and systems involved</label>
-                <textarea id="f-scope" name="scope" maxlength="2000" rows="3"></textarea>
-              </div>
-              <div class="field">
-                <label for="f-authorization">Authorization to examine those systems</label>
-                <select id="f-authorization" name="authorization">
-                  <option value="other">Not applicable or not sure yet</option>
-                  <option value="owner">Owner or authorized representative of the systems</option>
-                  <option value="written">Written authorization exists</option>
-                  <option value="planning">Planning or scoping only</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="f-timeline">Timeline</label>
-                <input id="f-timeline" name="timeline" type="text" maxlength="200">
-              </div>
-              <div class="field">
-                <label for="f-budget">Budget range</label>
-                <input id="f-budget" name="budget" type="text" maxlength="200">
-              </div>
-              <div class="field">
-                <label for="f-publication">Publication preference</label>
-                <select id="f-publication" name="publication">
-                  <option value="unsure">Not sure</option>
-                  <option value="public">Public</option>
-                  <option value="delayed">Delayed publication</option>
-                  <option value="private">Private</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="f-notes">Notes</label>
-                <textarea id="f-notes" name="notes" maxlength="2500" rows="3"></textarea>
-              </div>
-            </fieldset>
+            <details id="commission-details">
+              <summary>Commissioned work details (optional)</summary>
+              <fieldset aria-describedby="commission-hint">
+                <legend>Scope and preferences</legend>
+                <p class="hint" id="commission-hint">Skip this section for sponsorship, collaboration, or general questions.</p>
+                <p class="hint">Several long answers can exceed the total form size even when each one fits. If you need more space, send a short summary first.</p>
+                <div class="field">
+                  <label for="f-objective">Objective and intended use of results</label>
+                  <textarea id="f-objective" name="objective" maxlength="1500" rows="4" aria-describedby="hint-objective"></textarea>
+                  <span class="hint" id="hint-objective">Up to 1,500 characters.</span>
+                </div>
+                <div class="field">
+                  <label for="f-scope">Scope and systems involved</label>
+                  <textarea id="f-scope" name="scope" maxlength="2000" rows="4" aria-describedby="hint-scope"></textarea>
+                  <span class="hint" id="hint-scope">Up to 2,000 characters.</span>
+                </div>
+                <div class="field">
+                  <label for="f-authorization">Authorization to examine those systems</label>
+                  <select id="f-authorization" name="authorization">
+                    <option value="other">Not applicable or not sure yet</option>
+                    <option value="owner">Owner or authorized representative of the systems</option>
+                    <option value="written">Written authorization exists</option>
+                    <option value="planning">Planning or scoping only</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-timeline">Timeline</label>
+                  <input id="f-timeline" name="timeline" type="text" maxlength="200">
+                </div>
+                <div class="field">
+                  <label for="f-budget">Budget range</label>
+                  <input id="f-budget" name="budget" type="text" maxlength="200">
+                </div>
+                <div class="field">
+                  <label for="f-publication">Publication preference</label>
+                  <select id="f-publication" name="publication">
+                    <option value="unsure">Not sure</option>
+                    <option value="public">Public</option>
+                    <option value="delayed">Delayed publication</option>
+                    <option value="private">Private</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f-notes">Notes</label>
+                  <textarea id="f-notes" name="notes" maxlength="2500" rows="4" aria-describedby="hint-notes"></textarea>
+                  <span class="hint" id="hint-notes">Up to 2,500 characters.</span>
+                </div>
+              </fieldset>
+            </details>
+            <p class="hint">Answers in that section are sent even when it is closed.</p>
             <div class="hp" aria-hidden="true">
               <label for="f-website">Leave this field empty</label>
               <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">

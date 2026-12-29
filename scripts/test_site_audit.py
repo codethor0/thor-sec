@@ -465,11 +465,15 @@ class LiveGuard(unittest.TestCase):
     def test_selftest_runs_the_local_tests_by_default(self):
         with tempfile.TemporaryDirectory() as folder:
             node = Path(folder) / "node"
-            node.write_text('#!/bin/sh\necho "LOCAL $*"\n', encoding="utf-8")
+            node.write_text("#!/bin/sh\nprintf 'LOCAL %s\\n' \"$@\"\n", encoding="utf-8")
             node.chmod(0o755)
             done = subprocess.run(["bash", str(audit.ROOT / "scripts/intake-selftest.sh")], env={"PATH": f"{folder}:/usr/bin:/bin"}, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=20)
         self.assertEqual(done.returncode, 0)
-        self.assertRegex(done.stdout, r"LOCAL --test \S*worker/intake\.test\.mjs")
+        # Inspect both arguments separately, including paths that contain spaces.
+        args = [line[6:] for line in done.stdout.splitlines() if line.startswith("LOCAL ")]
+        self.assertEqual(len(args), 2)
+        self.assertEqual(args[0], "--test")
+        self.assertEqual(Path(args[1]).resolve(), (audit.ROOT / "worker/intake.test.mjs").resolve())
 
 
 class PublicPreviewTests(unittest.TestCase):
@@ -587,6 +591,122 @@ class MirrorPageListTests(unittest.TestCase):
         head, tail = script.rsplit(" /humanitarian.html", 1)
         for changed in (first, head + tail, script.replace("/work.html", "/wrok.html"), ""):
             self.assertTrue(audit.check_mirror_page_list(changed))
+
+
+class CitationFiles(unittest.TestCase):
+    def setUp(self):
+        self.script = (audit.ROOT / "scripts/cloudflare-staging-deploy.sh").read_text(encoding="utf-8")
+        self.papers = sorted(p.stem for p in (audit.ROOT / "research").glob("*.html"))
+        self.found = {p.relative_to(audit.ROOT).as_posix() for p in (audit.ROOT / "citations").iterdir()}
+        self.texts = {rel: (audit.ROOT / rel).read_text(encoding="utf-8") for rel in (Path("research.html"), Path("research/gpc.html"), INDEX)}
+
+    def check(self, texts=None, script=None, found=None):
+        return audit.check_citation_files(parse(texts or self.texts), script or self.script, self.papers, self.found if found is None else found)
+
+    def test_published_files_pass(self):
+        self.assertEqual(self.check(), [])
+
+    def test_missing_and_unexpected_files_fail(self):
+        for found in (self.found - {"citations/gpc.ris"}, self.found | {"citations/notes.txt"}, set()):
+            self.assertTrue(self.check(found=found))
+
+    def test_mirror_lists_must_match(self):
+        for changed in (self.script.replace("|./citations/gpc.ris", ""), self.script.replace(" /citations/gpc.ris", ""),
+                        self.script.replace("|./citations/gpc.ris", "|./citations/*"),
+                        self.script.replace("./assets/*.svg)", "./assets/*.svg|./citations/*)"),
+                        self.script.replace("./assets/*.svg)", "./assets/*.svg|./citations*)")):
+            self.assertNotEqual(changed, self.script)
+            self.assertTrue(self.check(script=changed))
+
+    def test_links_must_exist_and_download(self):
+        page = Path("research/gpc.html")
+        for old, new in (("../citations/gpc.bib", "../citations/rift.bib"), ('gpc.ris" download', 'gpc.ris"')):
+            changed = self.texts[page].replace(old, new)
+            self.assertNotEqual(changed, self.texts[page])
+            self.assertTrue(self.check(texts={**self.texts, page: changed}))
+        self.assertTrue(self.check(texts={**self.texts, INDEX: '<a href="./citations/gpc.bib" download>BibTeX</a>'}))
+        archive = Path("research.html")
+        swapped = self.texts[archive].replace("thor-sec.bib", "x").replace("thor-sec.ris", "thor-sec.bib").replace("x\"", "thor-sec.ris\"", 1)
+        self.assertTrue(any("does not match" in e for e in self.check(texts={**self.texts, archive: swapped})))
+
+    def test_records_agree_with_the_page_and_each_other(self):
+        for name in self.papers:
+            with self.subTest(paper=name):
+                bib = (audit.ROOT / f"citations/{name}.bib").read_text(encoding="utf-8")
+                self.assertIn(bib.strip(), (audit.ROOT / f"research/{name}.html").read_text(encoding="utf-8"))
+                fields = dict(re.findall(r"^  (\w+) += \{(.*)\},?$", bib, re.M))
+                ris = dict(line.split("  - ", 1) for line in (audit.ROOT / f"citations/{name}.ris").read_text(encoding="utf-8").splitlines() if "  - " in line)
+                self.assertRegex(fields["title"], r"^\{.+\}$")  # the inner braces keep capitals
+                fields["title"] = fields["title"][1:-1]
+                self.assertEqual([fields[k] for k in ("author", "title", "year", "publisher", "doi", "url")], [ris[k] for k in ("AU", "TI", "PY", "PB", "DO", "UR")])
+                self.assertEqual(ris["TY"], "GEN")
+        for kind, mark in (("bib", "@misc{"), ("ris", "TY  - ")):
+            every = (audit.ROOT / f"citations/{audit.CITATION_COLLECTION}.{kind}").read_text(encoding="utf-8")
+            self.assertEqual(every.count(mark), len(self.papers))
+            for name in self.papers:
+                self.assertIn((audit.ROOT / f"citations/{name}.{kind}").read_text(encoding="utf-8"), every)
+
+
+class ReaderJourneys(unittest.TestCase):
+    def test_home_topics_have_destinations(self):
+        source = (audit.ROOT / INDEX).read_text(encoding="utf-8")
+        areas = source.split('id="areas"', 1)[1].split("</section>", 1)[0]
+        links = parse({INDEX: areas})[INDEX].anchors
+        self.assertEqual(len(links), areas.count("<li>"))
+        self.assertGreaterEqual(len({href for href, _ in links}), 6)
+        for href, label in links:
+            self.assertTrue(label.strip())
+            self.assertTrue(href.startswith(("./", "#")), href)
+
+    def test_evidence_links_to_the_right_proposal(self):
+        for path, target in (("research/gpc.html", "gpc-heading"),
+                             ("research/miam.html", "miam-heading"),
+                             ("case-studies/miam.html", "miam-heading"),
+                             ("case-studies/llm-agent-control-plane.html", "lacp-heading")):
+            with self.subTest(path=path):
+                source = (audit.ROOT / path).read_text(encoding="utf-8")
+                self.assertIn(f'href="../sponsorship.html#{target}"', source)
+
+    def test_links_from_folders_are_checked_with_their_anchor(self):
+        for base in (Path("research/gpc.html"), Path("case-studies/miam.html")):
+            self.assertEqual(audit.resolve_local(base, "../sponsorship.html#gpc-heading"), (Path("sponsorship.html"), "gpc-heading"))
+
+    def test_printed_pages_name_their_address_and_contact(self):
+        page = Path("sponsorship.html")
+        text = (audit.ROOT / page).read_text(encoding="utf-8")
+        self.assertEqual(audit.check_print_address({page: text}), [])
+        for changed in (text.replace("Contact: codethor@", "Contact: other@"), text.replace("sponsorship.html. Contact", "support.html. Contact"), text.replace("print-only", "gone")):
+            self.assertNotEqual(changed, text)
+            self.assertTrue(audit.check_print_address({page: changed}))
+
+    def test_funding_scope_precedes_checkout_links(self):
+        source = (audit.ROOT / SUPPORT).read_text(encoding="utf-8")
+        disclosure = audit.HUMANITARIAN_TEXT[SUPPORT][0]
+        for url in audit.SUPPORT_LINKS.values():
+            self.assertLess(source.index(disclosure), source.index(f'href="{url}"'))
+
+    def test_message_size_and_visible_limits(self):
+        source = (audit.ROOT / audit.FORM_PAGE).read_text(encoding="utf-8")
+        page = parse({audit.FORM_PAGE: source})[audit.FORM_PAGE]
+        areas = [attrs for tag, attrs in page.controls if tag == "textarea"]
+        self.assertEqual({a["name"] for a in areas}, {"question", "objective", "scope", "notes"})
+        for area in areas:
+            description = area["aria-describedby"]
+            with self.subTest(field=area["name"]):
+                self.assertEqual(page.ids.count(description), 1)
+                self.assertIn(f'id="{description}">Up to {int(area["maxlength"]):,} characters.', source)
+                self.assertGreaterEqual(int(area["rows"]), 4)
+        self.assertRegex((audit.ROOT / "styles.css").read_text(encoding="utf-8"),
+                         r"\.field textarea\s*\{[^}]*resize:\s*vertical")
+
+    def test_collapsed_section_never_hides_a_required_control(self):
+        source = (audit.ROOT / audit.FORM_PAGE).read_text(encoding="utf-8")
+        group = source.split('<details id="commission-details">', 1)[1].split("</details>", 1)[0]
+        controls = parse({audit.FORM_PAGE: group})[audit.FORM_PAGE].controls
+        self.assertIn("authorization", [attrs.get("name") for _, attrs in controls])
+        self.assertFalse(any("required" in attrs or "disabled" in attrs for _, attrs in controls))
+        self.assertIn('<summary>', group)
+        self.assertIn("Answers in that section are sent even when it is closed.", source.split("</details>", 1)[1])
 
 
 if __name__ == "__main__":

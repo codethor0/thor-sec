@@ -29,7 +29,7 @@
   <meta name="twitter:description" content="Papers, open-source security tools, and field notes by Thor Thor: Ghost Portal Cartographer, RIFT, MECI, MIAM, LLM agent authorization, model identity verification, and more.">
   <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
   <meta name="twitter:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
-  <link rel="stylesheet" href="styles.css?v=dfffd0d380a5">
+  <link rel="stylesheet" href="styles.css?v=459277bea2d9">
   <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -66,6 +66,7 @@
     <section aria-labelledby="papers-heading">
       <div class="container">
         <h2 id="papers-heading">Papers</h2>
+        <p class="prose">New here? Start with the <a href="./case-studies/llm-agent-control-plane.html">LLM Agent Control Plane case study</a>. Each paper page lists its source, known limitations, and citation. To cite every paper at once, download <a href="./citations/thor-sec.bib" download aria-label="BibTeX for all papers">BibTeX</a> or <a href="./citations/thor-sec.ris" download aria-label="RIS for all papers">RIS</a>.</p>
         <ol class="entry-list">
           <!-- build:papers:start -->
           <li class="entry" id="gpc">
@@ -75,15 +76,19 @@
               <p class="entry-subtitle">Evidence-tiered mapping of indirect sensitive-data egress.</p>
               <p>Ghost Portal Cartographer analyzes a finite, declared artifact-version graph without reading payload contents. Three independently budgeted searches distinguish reported scalar-ordered lineage, reported lineage with unresolved order, and possible data or unknown-content reachability. A route found by one search is never erased by another search's limit, trace parentage is diagnostic only, and an authenticated transformation claim never removes a route. Version 1.0.0 includes a standard-library Python kernel, 171 tests, two separately coded oracles, exhaustive small-graph enumeration, eleven detected deliberate mutations, a research paper, and checksum-verified artifacts.</p>
               <ul class="inline-links">
-                <li><a href="./research/gpc.html">Paper page</a></li>
-                <li><a href="https://github.com/codethor0/ghost-portal-cartographer/releases/download/v1.0.0/GPC_Research_Paper.pdf">PDF</a></li>
-                <li><a href="https://github.com/codethor0/ghost-portal-cartographer">Source</a></li>
-                <li><a href="https://github.com/codethor0/ghost-portal-cartographer/releases/tag/v1.0.0">Release</a></li>
+                <li><a href="./research/gpc.html" aria-label="Paper page for Ghost Portal Cartographer">Paper page</a></li>
+                <li><a href="https://github.com/codethor0/ghost-portal-cartographer/releases/download/v1.0.0/GPC_Research_Paper.pdf" aria-label="PDF for Ghost Portal Cartographer">PDF</a></li>
+                <li><a href="https://github.com/codethor0/ghost-portal-cartographer" aria-label="Source for Ghost Portal Cartographer">Source</a></li>
+                <li><a href="https://github.com/codethor0/ghost-portal-cartographer/releases/tag/v1.0.0" aria-label="Release for Ghost Portal Cartographer">Release</a></li>
                 <li><a href="https://doi.org/10.5281/zenodo.24267416">DOI 10.5281/zenodo.24267416</a></li>
               </ul>
               <details>
-                <summary>Cite this paper</summary>
+                <summary aria-label="Cite this paper, Ghost Portal Cartographer">Cite this paper</summary>
                 <pre class="code-snippet citation"><code>Thor, T. (2026). Ghost Portal Cartographer: Evidence-Tiered Mapping of Indirect Sensitive-Data Egress (1.0.0). Zenodo. https://doi.org/10.5281/zenodo.24267416</code></pre>
+                <ul class="inline-links">
+                  <li><a href="./citations/gpc.bib" download aria-label="BibTeX for Ghost Portal Cartographer">BibTeX</a></li>
+                  <li><a href="./citations/gpc.ris" download aria-label="RIS for Ghost Portal Cartographer">RIS</a></li>
+                </ul>
               </details>
             </div>
           </li>
@@ -94,15 +99,19 @@
               <p class="entry-subtitle">An executable static kernel for pre-commit information-flow certification.</p>
               <p>RIFT evaluates whether proposed changes to a finite, trusted information-flow graph introduce prohibited reachability between protected facts and forbidden sinks. Version 0.1.1 includes an executable Python reference implementation, 37 regression tests, an independent bounded DFS oracle over 512 states and 3,072 single-edge proposals, an illustrated paper, and checksum-verified research artifacts. Every edge removal returns UNKNOWN; secure revocation is not supported.</p>
               <ul class="inline-links">
-                <li><a href="./research/rift.html">Paper page</a></li>
-                <li><a href="https://github.com/codethor0/rift/releases/download/v0.1.1/RIFT_Research_Paper.pdf">PDF</a></li>
-                <li><a href="https://github.com/codethor0/rift">Source</a></li>
-                <li><a href="https://github.com/codethor0/rift/releases/tag/v0.1.1">Release</a></li>
+                <li><a href="./research/rift.html" aria-label="Paper page for RIFT: Reach-Invariant Firewall for Trust">Paper page</a></li>
+                <li><a href="https://github.com/codethor0/rift/releases/download/v0.1.1/RIFT_Research_Paper.pdf" aria-label="PDF for RIFT: Reach-Invariant Firewall for Trust">PDF</a></li>
+                <li><a href="https://github.com/codethor0/rift" aria-label="Source for RIFT: Reach-Invariant Firewall for Trust">Source</a></li>
+                <li><a href="https://github.com/codethor0/rift/releases/tag/v0.1.1" aria-label="Release for RIFT: Reach-Invariant Firewall for Trust">Release</a></li>
                 <li><a href="https://doi.org/10.5281/zenodo.24239735">DOI 10.5281/zenodo.24239735</a></li>
               </ul>
               <details>
-                <summary>Cite this paper</summary>
+                <summary aria-label="Cite this paper, RIFT: Reach-Invariant Firewall for Trust">Cite this paper</summary>
                 <pre class="code-snippet citation"><code>Thor, T. (2026). RIFT: Reach-Invariant Firewall for Trust - An Executable Static Kernel for Pre-Commit Information-Flow Certification (0.1.1). Zenodo. https://doi.org/10.5281/zenodo.24239735</code></pre>
+                <ul class="inline-links">
+                  <li><a href="./citations/rift.bib" download aria-label="BibTeX for RIFT: Reach-Invariant Firewall for Trust">BibTeX</a></li>
+                  <li><a href="./citations/rift.ris" download aria-label="RIS for RIFT: Reach-Invariant Firewall for Trust">RIS</a></li>
+                </ul>
               </details>
             </div>
           </li>
@@ -113,14 +122,18 @@
               <p class="entry-subtitle">A macOS UARP case study in a single-earbud configuration.</p>
               <p>An independent single-device case study of an AirPods 4 ANC A3056 still reporting 8B21 while family firmware 9A348 and a matching cached macOS UARP asset were available. It combines host-state verification, sanitized observations, and bounded direct-transport trials without establishing a successful update or a firmware defect.</p>
               <ul class="inline-links">
-                <li><a href="./research/echo-trace.html">Paper page</a></li>
-                <li><a href="https://github.com/codethor0/echo-trace-a3056-firmware-study/raw/3d19a3b9541f652de8f6e59483f174c6f4c189db/paper/ECHO_TRACE_A3056_Research_Paper.pdf">PDF</a></li>
-                <li><a href="https://github.com/codethor0/echo-trace-a3056-firmware-study">Source</a></li>
+                <li><a href="./research/echo-trace.html" aria-label="Paper page for ECHO TRACE: AirPods 4 ANC Firmware-Update Observability">Paper page</a></li>
+                <li><a href="https://github.com/codethor0/echo-trace-a3056-firmware-study/raw/3d19a3b9541f652de8f6e59483f174c6f4c189db/paper/ECHO_TRACE_A3056_Research_Paper.pdf" aria-label="PDF for ECHO TRACE: AirPods 4 ANC Firmware-Update Observability">PDF</a></li>
+                <li><a href="https://github.com/codethor0/echo-trace-a3056-firmware-study" aria-label="Source for ECHO TRACE: AirPods 4 ANC Firmware-Update Observability">Source</a></li>
                 <li><a href="https://doi.org/10.5281/zenodo.24056722">DOI 10.5281/zenodo.24056722</a></li>
               </ul>
               <details>
-                <summary>Cite this paper</summary>
+                <summary aria-label="Cite this paper, ECHO TRACE: AirPods 4 ANC Firmware-Update Observability">Cite this paper</summary>
                 <pre class="code-snippet citation"><code>Thor, T. (2026). Firmware-Update Observability in a Single-Earbud AirPods 4 ANC Configuration: A macOS UARP Case Study of Asset Discovery, Update Initiation, Device-State Verification, and Bounded Direct-Transport Diagnostics (1.0). Zenodo. https://doi.org/10.5281/zenodo.24056722</code></pre>
+                <ul class="inline-links">
+                  <li><a href="./citations/echo-trace.bib" download aria-label="BibTeX for ECHO TRACE: AirPods 4 ANC Firmware-Update Observability">BibTeX</a></li>
+                  <li><a href="./citations/echo-trace.ris" download aria-label="RIS for ECHO TRACE: AirPods 4 ANC Firmware-Update Observability">RIS</a></li>
+                </ul>
               </details>
             </div>
           </li>
@@ -131,14 +144,18 @@
               <p class="entry-subtitle">Toward a Zero-Trust Architecture for Autonomous Machine Cognition.</p>
               <p>A zero-trust reference architecture and evidence synthesis for autonomous agents. ASCP separates model reasoning from authorization, distinguishes vertical authority attenuation from horizontal specialist handoff, requires complete mediation at the actual effect boundary, models correlated multi-agent failure without assuming independence, and explicitly preserves authorized-but-harmful behavior as residual risk.</p>
               <ul class="inline-links">
-                <li><a href="./research/ascp.html">Paper page</a></li>
-                <li><a href="https://zenodo.org/records/23146801/files/The-Agent-Security-Control-Plane.pdf?download=1">PDF</a></li>
-                <li><a href="https://github.com/codethor0/agent-security-control-plane">Source</a></li>
+                <li><a href="./research/ascp.html" aria-label="Paper page for The Agent Security Control Plane">Paper page</a></li>
+                <li><a href="https://zenodo.org/records/23146801/files/The-Agent-Security-Control-Plane.pdf?download=1" aria-label="PDF for The Agent Security Control Plane">PDF</a></li>
+                <li><a href="https://github.com/codethor0/agent-security-control-plane" aria-label="Source for The Agent Security Control Plane">Source</a></li>
                 <li><a href="https://doi.org/10.5281/zenodo.23146801">DOI 10.5281/zenodo.23146801</a></li>
               </ul>
               <details>
-                <summary>Cite this paper</summary>
+                <summary aria-label="Cite this paper, The Agent Security Control Plane">Cite this paper</summary>
                 <pre class="code-snippet citation"><code>Thor, T. (2026). The Agent Security Control Plane: Toward a Zero-Trust Architecture for Autonomous Machine Cognition. Zenodo. https://doi.org/10.5281/zenodo.23146801</code></pre>
+                <ul class="inline-links">
+                  <li><a href="./citations/ascp.bib" download aria-label="BibTeX for The Agent Security Control Plane">BibTeX</a></li>
+                  <li><a href="./citations/ascp.ris" download aria-label="RIS for The Agent Security Control Plane">RIS</a></li>
+                </ul>
               </details>
             </div>
           </li>
@@ -149,15 +166,19 @@
               <p class="entry-subtitle">A Hardware-Enforced Capability-Separation Model for AI Memory Security.</p>
               <p>A hardware-oriented formal model for separating unreleased protected AI memory from gated egress authority. It defines reflexive-transitive high-to-egress reachability, a generation-checked SafeOpen transition, cryptographic epoch non-resurrection, and noninterference modulo authorized release. The finite safety core is checked by TLC and an independent reference checker; no hardware prototype or measured performance is claimed.</p>
               <ul class="inline-links">
-                <li><a href="./research/meci.html">Paper page</a></li>
-                <li><a href="https://github.com/codethor0/meci/raw/v1.0.0/paper/MECI.pdf">PDF</a></li>
-                <li><a href="https://github.com/codethor0/meci">Source</a></li>
-                <li><a href="https://github.com/codethor0/meci/releases/tag/v1.0.0">Release</a></li>
+                <li><a href="./research/meci.html" aria-label="Paper page for Memory-Egress Cryptographic Interlock (MECI)">Paper page</a></li>
+                <li><a href="https://github.com/codethor0/meci/raw/v1.0.0/paper/MECI.pdf" aria-label="PDF for Memory-Egress Cryptographic Interlock (MECI)">PDF</a></li>
+                <li><a href="https://github.com/codethor0/meci" aria-label="Source for Memory-Egress Cryptographic Interlock (MECI)">Source</a></li>
+                <li><a href="https://github.com/codethor0/meci/releases/tag/v1.0.0" aria-label="Release for Memory-Egress Cryptographic Interlock (MECI)">Release</a></li>
                 <li><a href="https://doi.org/10.5281/zenodo.23109676">DOI 10.5281/zenodo.23109676</a></li>
               </ul>
               <details>
-                <summary>Cite this paper</summary>
+                <summary aria-label="Cite this paper, Memory-Egress Cryptographic Interlock (MECI)">Cite this paper</summary>
                 <pre class="code-snippet citation"><code>Thor, T. (2026). Memory-Egress Cryptographic Interlock: A Hardware-Enforced Capability-Separation Model for AI Memory Security (1.0.0). Zenodo. https://doi.org/10.5281/zenodo.23109676</code></pre>
+                <ul class="inline-links">
+                  <li><a href="./citations/meci.bib" download aria-label="BibTeX for Memory-Egress Cryptographic Interlock (MECI)">BibTeX</a></li>
+                  <li><a href="./citations/meci.ris" download aria-label="RIS for Memory-Egress Cryptographic Interlock (MECI)">RIS</a></li>
+                </ul>
               </details>
             </div>
           </li>
@@ -168,15 +189,19 @@
               <p class="entry-subtitle">Service-Graph Reconfiguration Against Post-Access Reconnaissance, with Cryptographic Epoch Isolation and Mission-Domain State Continuity.</p>
               <p>A design proposal and formal model. It develops a reconnaissance-transfer model, architecture-distance measures, a recurrence-aware retention model, per-epoch cryptographic isolation, a graph-delta-driven State Continuity Firewall, and an ablation-based evaluation protocol. It reports no empirical results.</p>
               <ul class="inline-links">
-                <li><a href="./research/miam.html">Paper page</a></li>
-                <li><a href="https://github.com/codethor0/miam/raw/v1.0.0/paper/MIAM.pdf">PDF</a></li>
-                <li><a href="https://github.com/codethor0/miam">Source</a></li>
-                <li><a href="https://github.com/codethor0/miam/releases/tag/v1.0.0">Release</a></li>
+                <li><a href="./research/miam.html" aria-label="Paper page for Mission-Invariant Architecture Morphing (MIAM)">Paper page</a></li>
+                <li><a href="https://github.com/codethor0/miam/raw/v1.0.0/paper/MIAM.pdf" aria-label="PDF for Mission-Invariant Architecture Morphing (MIAM)">PDF</a></li>
+                <li><a href="https://github.com/codethor0/miam" aria-label="Source for Mission-Invariant Architecture Morphing (MIAM)">Source</a></li>
+                <li><a href="https://github.com/codethor0/miam/releases/tag/v1.0.0" aria-label="Release for Mission-Invariant Architecture Morphing (MIAM)">Release</a></li>
                 <li><a href="https://doi.org/10.5281/zenodo.23001045">DOI 10.5281/zenodo.23001045</a></li>
               </ul>
               <details>
-                <summary>Cite this paper</summary>
+                <summary aria-label="Cite this paper, Mission-Invariant Architecture Morphing (MIAM)">Cite this paper</summary>
                 <pre class="code-snippet citation"><code>Thor, T. (2026). Mission-Invariant Architecture Morphing: Service-Graph Reconfiguration Against Post-Access Reconnaissance, with Cryptographic Epoch Isolation and Mission-Domain State Continuity (1.0.0). Zenodo. https://doi.org/10.5281/zenodo.23001045</code></pre>
+                <ul class="inline-links">
+                  <li><a href="./citations/miam.bib" download aria-label="BibTeX for Mission-Invariant Architecture Morphing (MIAM)">BibTeX</a></li>
+                  <li><a href="./citations/miam.ris" download aria-label="RIS for Mission-Invariant Architecture Morphing (MIAM)">RIS</a></li>
+                </ul>
               </details>
             </div>
           </li>
