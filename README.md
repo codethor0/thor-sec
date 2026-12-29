@@ -127,7 +127,10 @@ python3 scripts/build_research.py --check
 python3 scripts/build_case_studies.py --check
 python3 scripts/build_inventions.py --check
 node --test worker/intake.test.mjs
+python3 -B scripts/check_static_http.py
 ```
+
+The HTTP check copies the expected public files and three repository documents into a temporary directory. It serves only that directory on an ephemeral loopback port, compares the responses byte for byte and shuts down. The three documents remain excluded from the mirror. The check also compares the local file list with the deployment inventory. Run it from a clean checkout.
 
 These commands work offline and never contact production. Each one exits with status 0 on success. The audit ends with `STATIC SITE AUDIT PASSED` and the list of checks, the builders report `UP TO DATE`, and both test suites report no failures.
 
