@@ -1237,6 +1237,38 @@ main a[href^="https://"]:not(.btn)::after,
   resize: vertical;
 }
 
+/* Message boxes grow with the text where the browser supports it. Dragging the corner still works. */
+@supports (field-sizing: content) {
+  .field textarea {
+    field-sizing: content;
+    min-height: calc(4lh + 1.3rem + 2px);
+    max-height: 70vh;
+  }
+
+  .field #f-question {
+    min-height: calc(7lh + 1.3rem + 2px);
+  }
+}
+
+.field .hint {
+  font-size: 0.9375rem;
+}
+
+.request-form details {
+  margin: 0 0 1.75rem;
+  border-block: 1px solid var(--rule);
+}
+
+.request-form summary {
+  width: auto;
+  min-height: 3rem;
+  font-size: 1rem;
+}
+
+.request-form details fieldset {
+  margin: 0.75rem 0 0.5rem;
+}
+
 .field input:user-invalid,
 .field select:user-invalid,
 .field textarea:user-invalid {
@@ -1472,7 +1504,23 @@ main a[href^="https://"]:not(.btn)::after,
   }
 }
 
+.print-only {
+  display: none;
+}
+
 @media print {
+  .print-only {
+    display: block;
+    margin-top: 1.5rem;
+    font-size: 10pt;
+  }
+
+  /* A printed proposal keeps the address of its evidence. */
+  main .brief a[href^="https://"]::after {
+    content: " (" attr(href) ")";
+    overflow-wrap: anywhere;
+  }
+
   body,
   .hero,
   .hero h1,
@@ -1531,6 +1579,7 @@ main a[href^="https://"]:not(.btn)::after,
 
   .entry,
   .card,
+  .brief,
   figure,
   pre {
     break-inside: avoid;

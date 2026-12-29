@@ -6,6 +6,7 @@
 #   index.html                    the "Latest research" list (between build markers)
 #   research.html                 the "Papers" list (between build markers)
 #   feed.xml, sitemap.xml         rewritten in full
+#   citations/                    one BibTeX and one RIS file per paper, plus one of each for all papers
 #
 # Rule: build tools may write static files; nothing they write runs in the browser.
 # Usage: python3 scripts/build_research.py          write outputs
@@ -30,6 +31,7 @@ CASE_DATA = json.loads(CASE_DATA_PATH.read_text(encoding="utf-8")) if CASE_DATA_
 CASE_STUDIES = CASE_DATA["entries"]
 LATEST_KINDS = ("paper", "tool", "lab")
 LATEST_COUNT = 4
+COLLECTION = "thor-sec"  # citations/thor-sec.bib and .ris hold every paper
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 SOCIAL_IMAGE = BASE + "assets/thor-sec-social-c0ac4343bc6f.png"
 SOCIAL_ALT = "THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover."
@@ -93,6 +95,34 @@ def bibtex(e: dict) -> str:
     return "\n".join(lines)
 
 
+def ris(e: dict) -> str:
+    """The same record for reference managers. GEN claims no journal and no peer review."""
+    fields = [
+        ("TY", "GEN"), ("AU", SITE["author_citation"]), ("TI", e["full_title"]), ("PY", e["date"][:4]),
+        ("DA", e["date"].replace("-", "/") + "/"), ("PB", e["publisher"]), ("DO", e["doi"]), ("UR", doi_url(e)),
+    ]
+    if version_value(e):
+        fields.append(("N1", f"Version {version_value(e)}"))
+    return "".join(f"{tag}  - {value}\n" for tag, value in fields) + "ER  -\n"
+
+
+def citation_files() -> dict[Path, str]:
+    papers = sorted(PAPERS, key=lambda e: e["date"], reverse=True)
+    result: dict[Path, str] = {}
+    for e in papers:
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", e["id"]) or e["id"] == COLLECTION or Path(f"citations/{e['id']}.bib") in result:
+            raise ValueError(f"{e['id']}: paper id cannot name a citation file")
+        for name in ("full_title", "publisher", "version", "doi"):
+            # These characters change the meaning of a BibTeX or RIS line, so a value that needs one needs escaping first.
+            if re.search(r"[\\{}%#$&~^_\x00-\x1f\x7f]", str(e.get(name, ""))):
+                raise ValueError(f"{e['id']}: {name} needs escaping in citation files")
+        result[Path(f"citations/{e['id']}.bib")] = bibtex(e) + "\n"
+        result[Path(f"citations/{e['id']}.ris")] = ris(e)
+    result[Path(f"citations/{COLLECTION}.bib")] = "\n".join(bibtex(e) + "\n" for e in papers)
+    result[Path(f"citations/{COLLECTION}.ris")] = "\n".join(ris(e) for e in papers)
+    return result
+
+
 def replace_block(text: str, name: str, body: str, path: str) -> str:
     start = f"<!-- build:{name}:start -->"
     end = f"<!-- build:{name}:end -->"
@@ -121,11 +151,13 @@ def latest_block() -> str:
             '            </div>',
         ]
         if paper:
+            work_title = h(e["title"])
+            source_label = h(e.get("source_label", "Source and reproduction"))
             out += [
                 '            <ul class="inline-links">',
-                f'              <li><a href="{h(e["pdf"])}">Paper</a></li>',
-                f'              <li><a href="{h(e["source"])}">{h(e.get("source_label", "Source and reproduction"))}</a></li>',
-                f'              <li><a href="{doi_url(e)}">DOI</a></li>',
+                f'              <li><a href="{h(e["pdf"])}" aria-label="Paper for {work_title}">Paper</a></li>',
+                f'              <li><a href="{h(e["source"])}" aria-label="{source_label} for {work_title}">{source_label}</a></li>',
+                f'              <li><a href="{doi_url(e)}" aria-label="DOI for {work_title}">DOI</a></li>',
                 '            </ul>',
             ]
         out.append('          </li>')
@@ -138,6 +170,7 @@ def papers_block() -> str:
     out = []
     for e in sorted(PAPERS, key=lambda e: e["date"], reverse=True):
         cite = h(plain_citation(e))
+        work_title = h(e["title"])
         out += [
             f'          <li class="entry" id="{e["id"]}">',
             f'            <p class="entry-meta">{day(e["date"])} <span class="tag">{h(sentence(e["status"]))}</span>'
@@ -147,15 +180,19 @@ def papers_block() -> str:
             f'              <p class="entry-subtitle">{h(e["subtitle"])}</p>',
             f'              <p>{h(e["archive_summary"])}</p>',
             '              <ul class="inline-links">',
-            f'                <li><a href="./{paper_path(e)}">Paper page</a></li>',
-            f'                <li><a href="{h(e["pdf"])}">PDF</a></li>',
-            f'                <li><a href="{h(e["source"])}">Source</a></li>',
-            *([f'                <li><a href="{h(e["release"])}">Release</a></li>'] if e.get("release") else []),
+            f'                <li><a href="./{paper_path(e)}" aria-label="Paper page for {work_title}">Paper page</a></li>',
+            f'                <li><a href="{h(e["pdf"])}" aria-label="PDF for {work_title}">PDF</a></li>',
+            f'                <li><a href="{h(e["source"])}" aria-label="Source for {work_title}">Source</a></li>',
+            *([f'                <li><a href="{h(e["release"])}" aria-label="Release for {work_title}">Release</a></li>'] if e.get("release") else []),
             f'                <li><a href="{doi_url(e)}">DOI {h(e["doi"])}</a></li>',
             '              </ul>',
             '              <details>',
-            '                <summary>Cite this paper</summary>',
+            f'                <summary aria-label="Cite this paper, {work_title}">Cite this paper</summary>',
             f'                <pre class="code-snippet citation"><code>{cite}</code></pre>',
+            '                <ul class="inline-links">',
+            f'                  <li><a href="./citations/{e["id"]}.bib" download aria-label="BibTeX for {work_title}">BibTeX</a></li>',
+            f'                  <li><a href="./citations/{e["id"]}.ris" download aria-label="RIS for {work_title}">RIS</a></li>',
+            '                </ul>',
             '              </details>',
             '            </div>',
             '          </li>',
@@ -228,6 +265,12 @@ def evidence_sections(e: dict) -> str:
 
 def paper_page(e: dict) -> str:
     csp, header, footer = shared_chrome()
+    follow_up = {
+        "gpc": '<a href="../sponsorship.html#gpc-heading">See the proposed lab study and how to help</a>',
+        "ascp": '<a href="../case-studies/llm-agent-control-plane.html">Read the implementation case study</a>',
+        "miam": '<a href="../case-studies/miam.html">Read the case study</a> or <a href="../sponsorship.html#miam-heading">review the proposed experiment</a>',
+    }.get(e["id"])
+    next_step = f'\n        <p class="prose">{follow_up}.</p>' if follow_up else ""
     url = BASE + paper_path(e)
     title = f"{e['title']} | THOR-SEC"
     desc = e["description"]
@@ -311,7 +354,7 @@ def paper_page(e: dict) -> str:
   <meta name="twitter:description" content="{h(desc)}">
   <meta name="twitter:image" content="{SOCIAL_IMAGE}">
   <meta name="twitter:image:alt" content="{SOCIAL_ALT}">
-  <link rel="stylesheet" href="../styles.css?v=dfffd0d380a5">
+  <link rel="stylesheet" href="../styles.css?v=e8bb1bed7a38">
   <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
@@ -366,7 +409,7 @@ def paper_page(e: dict) -> str:
         <ul class="bullet-list prose">
 {limits}
         </ul>
-        <p class="note">Summarized from the paper. The full list is in its section on limitations, failure modes, and open research problems.</p>
+        <p class="note">Summarized from the paper. The full list is in its section on limitations, failure modes, and open research problems.</p>{next_step}
       </div>
     </section>
 
@@ -390,10 +433,12 @@ def paper_page(e: dict) -> str:
         <pre class="code-snippet citation"><code>{h(plain_citation(e))}</code></pre>
         <p class="code-label">BibTeX</p>
         <pre class="code-snippet citation"><code>{h(bibtex(e))}</code></pre>
+        <p class="prose">For a reference manager, download <a href="../citations/{e['id']}.bib" download>BibTeX</a> or <a href="../citations/{e['id']}.ris" download>RIS</a>. Import one, not both.</p>
       </div>
     </section>
 
 {versions_section}{defensive}
+    <p class="container print-only">Online: {url}. Contact: codethor@gmail.com.</p>
   </main>
 
 {footer}</body>
@@ -462,6 +507,7 @@ def outputs() -> dict[Path, str]:
         result[Path(paper_path(e))] = paper_page(e)
     result[Path("feed.xml")] = feed()
     result[Path("sitemap.xml")] = sitemap()
+    result.update(citation_files())
     return result
 
 
@@ -469,8 +515,8 @@ def main() -> None:
     check = "--check" in sys.argv[1:]
     expected = outputs()
     stale = []
-    known = {Path(paper_path(e)) for e in PAPERS}
-    orphans = [p.relative_to(ROOT) for p in (ROOT / "research").glob("*.html") if p.relative_to(ROOT) not in known] if (ROOT / "research").is_dir() else []
+    built = [*(ROOT / "research").glob("*.html"), *(ROOT / "citations").glob("*")]
+    orphans = sorted(p.relative_to(ROOT) for p in built if p.relative_to(ROOT) not in expected)
     for rel, text in expected.items():
         target = ROOT / rel
         current = target.read_text(encoding="utf-8") if target.exists() else None

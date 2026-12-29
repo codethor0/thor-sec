@@ -9,6 +9,7 @@ from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlparse
+import json
 import re
 import xml.etree.ElementTree as ET
 
@@ -79,6 +80,7 @@ REQUIRED_META = (
     'name="twitter:title"', 'name="twitter:description"', 'name="twitter:image"',
     'name="twitter:image:alt"', 'rel="icon"', 'rel="apple-touch-icon"', 'name="theme-color"',
 )
+CITATION_COLLECTION = "thor-sec"  # must match COLLECTION in build_research.py
 MISSION = "THOR-SEC finds hard security and infrastructure problems, develops original solutions, and publishes the evidence that they work."
 MISSION_PAGES = (Path("index.html"), Path("about.html"))
 NAV_TARGETS = ("research.html", "case-studies.html", "humanitarian.html", "about.html", "support.html", "work.html")
@@ -248,6 +250,7 @@ class PageParser(HTMLParser):
         self.options: dict[str, set[str]] = {}
         self._select: str | None = None
         self.anchors: list[tuple[str, str]] = []
+        self.downloads: list[str] = []
         self._anchor: str | None = None
         self._anchor_text: list[str] = []
         self.blocks: list[list[str]] = [[]]
@@ -298,6 +301,8 @@ class PageParser(HTMLParser):
 
         if tag == "a":
             self._anchor, self._anchor_text = attrs.get("href") or "", []
+            if "download" in attrs:
+                self.downloads.append(attrs.get("href") or "")
         if tag == "form":
             self.forms.append(attrs)
         if tag in ("input", "textarea", "select", "button"):
@@ -644,6 +649,28 @@ def check_mirror_page_list(script: str) -> list[str]:
     return [f"cloudflare-staging-deploy.sh: page list differs from HTML_FILES: {sorted(wanted ^ found)}" for found in lists if found != wanted]
 
 
+def check_citation_files(pages: dict[Path, PageParser], script: str, papers: list[str], found: set[str]) -> list[str]:
+    """Citation downloads are exactly one pair per paper plus one pair for all, linked where readers need them and listed for the mirror."""
+    errors: list[str] = []
+    wanted = {f"citations/{name}.{kind}" for name in (*papers, CITATION_COLLECTION) for kind in ("bib", "ris")}
+    if found != wanted:
+        errors.append(f"citations: expected one BibTeX and one RIS file per paper, and one of each for all: {sorted(wanted ^ found)}")
+    allowed = {p.removeprefix("./") for line in re.findall(r"^ *(\./citations/\S+)\) ;;$", script, re.M) for p in line.split("|")}
+    listed = re.search(r'^PAGES="([^"]+)"', script, re.M)
+    visited = {p[1:] for p in (listed.group(1).split() if listed else []) if p.startswith("/citations/")}
+    for label, names in (("export list", allowed), ("page list", visited)):
+        if names != wanted:
+            errors.append(f"cloudflare-staging-deploy.sh: {label} differs from the citation files: {sorted(wanted ^ names)}")
+    for rel, page in pages.items():
+        links = set(page.downloads)
+        expected = {f"./{name}" for name in wanted} if rel == Path("research.html") else (
+            {f"../citations/{rel.stem}.{kind}" for kind in ("bib", "ris")} if rel.parts[0] == "research" else set())
+        if links != expected:
+            errors.append(f"{rel}: citation download links differ from the citation files: {sorted(expected ^ links)}")
+        errors.extend(f"{rel}: a citation link needs the download attribute: {href}" for href, _ in page.anchors if "citations/" in href and href not in links)
+    return errors
+
+
 def check_inventory(texts: dict[Path, str], found: set[Path], locs: set[str]) -> list[str]:
     """Every published page is audited, and the sitemap lists exactly the indexable ones."""
     errors = [f"{rel}: page is not covered by this audit (add it to HTML_FILES)" for rel in sorted(found - set(texts))]
@@ -811,6 +838,11 @@ def main() -> None:
     errors.extend(check_public_previews(pages))
     errors.extend(check_humanitarian_text(pages))
     errors.extend(check_mirror_page_list((ROOT / "scripts/cloudflare-staging-deploy.sh").read_text(encoding="utf-8")))
+    research = json.loads((ROOT / "scripts/research.json").read_text(encoding="utf-8"))
+    papers = [e["id"] for e in research["entries"] if e["kind"] == "paper"]
+    citations = list((ROOT / "citations").glob("**/*"))
+    errors.extend(f"{p.relative_to(ROOT)}: must be a regular file" for p in citations if p.is_symlink() or not p.is_file())
+    errors.extend(check_citation_files(pages, (ROOT / "scripts/cloudflare-staging-deploy.sh").read_text(encoding="utf-8"), papers, {p.relative_to(ROOT).as_posix() for p in citations}))
     if HUMANITARIAN_PAGE in pages:
         errors.extend(check_humanitarian_page(pages[HUMANITARIAN_PAGE], (ROOT / HUMANITARIAN_PAGE).read_text(encoding="utf-8")))
     cover = {("src", "assets/thor-sec-cover.jpg"), ("src", "assets/research-surface.svg")}
@@ -1017,7 +1049,6 @@ def main() -> None:
 
     invention_data = ROOT / "scripts/invention_publications.json"
     if invention_data.exists():
-        import json
         try:
             public_disclosures = json.loads(invention_data.read_text(encoding="utf-8")).get("entries", [])
         except Exception as exc:
@@ -1102,6 +1133,7 @@ def main() -> None:
     print("Public identity/research records: OK")
     print(f"Paper pages with citation metadata: {len([r for r in HTML_FILES if r.parts[0] == 'research'])}")
     print(f"Case-study pages with evidence labels: {len([r for r in HTML_FILES if r.parts[0] == 'case-studies'])}")
+    print("Citation downloads: OK")
     print("Invention publication gate: OK")
     print("Navigation and mission: OK")
     print("Light presentation and static drawings: OK")
