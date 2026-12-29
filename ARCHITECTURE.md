@@ -30,16 +30,17 @@ The deploy script does nothing without a flag, and `scripts/intake-selftest.sh` 
 ## Security invariants
 
 - Static-first. Pages are plain HTML and CSS.
-- Build tools may write static files; nothing they write runs in the visitor's browser. `scripts/build_research.py` and `scripts/build_case_studies.py` run on the author's machine, their output is committed, and CI (`--check`) fails if committed pages drift from `scripts/research.json` or `scripts/case_studies.json`. The research builder remains the sole writer of `sitemap.xml`.
+- The build tools generate static pages without client-side scripts. `scripts/build_research.py` and `scripts/build_case_studies.py` run on the author's machine, their output is committed, and CI (`--check`) fails if committed pages drift from `scripts/research.json` or `scripts/case_studies.json`. The research builder remains the sole writer of `sitemap.xml`.
 - Case-study claims are evidence-labeled as `formal-design`, `implemented-and-tested`, `prototype`, or `empirical`. Every generated case study must include explicit limitations and current status.
 - Public invention disclosures are fail-closed: `inventions.html` is generated from `scripts/invention_publications.json`, which accepts only `publish-intentionally` records. `file-first`, `keep-private`, and `ownership-unresolved` decisions must never be stored in this public repository. See `INVENTION-GATE.md`.
 - One light presentation for every visitor. `styles.css` is the only stylesheet. It defines every color once, in its first `:root` block, and does not react to the device color setting. The audit fails if the page background is not white, if a rule uses a color that is not defined there or not approved for that surface, if an approved text and background pair is too faint, or if a page declares another color scheme. It does not measure text over the cover photograph. Forced-colors modes keep the visitor's own colors.
 - The homepage cover is the only dark surface. Its photograph and line drawing are decorative, and all of its text is HTML. SVG files must be static: the audit allows a fixed list of shapes and attributes, and no comments, scripts, events, styles, or references to other files.
 - No client-side JavaScript: `script-src 'none'`, `connect-src 'none'`, and no `<script>` tags.
-- No cookies, browser analytics, advertising trackers, or visitor counters.
+- THOR-SEC pages set no cookies and include no analytics, advertising trackers, or visitor counters. Hosting providers may process web request data under their own policies.
 - No third-party runtime assets. The Inter typeface is self-hosted in `assets/fonts/` under the SIL Open Font License 1.1.
-- `form-action 'none'` on every page except `work.html`, whose policy allows only the intake endpoint host and the canonical host (for the post-submit redirect); `object-src 'none'`, `frame-src 'none'`, `worker-src 'none'`, `frame-ancestors 'none'` (mirror header).
-- `Referrer-Policy: no-referrer` on every page except `work.html`, which uses `strict-origin`. Browsers send `Origin: null` with a form posted from a `no-referrer` page, and the intake Worker rejects that.
+- The HTML content security policy blocks objects, frames, and browser workers. It sets `form-action 'none'` on every page except `work.html`, which allows the intake endpoint host and the canonical host for the redirect.
+- GitHub Pages controls the main site's response headers. Only the Cloudflare mirror applies `_headers` to static assets, including `frame-ancestors 'none'` to prevent framing.
+- The HTML referrer policy is `no-referrer` except on `work.html`, which declares `strict-origin`. The mirror also sends a default `Referrer-Policy: no-referrer` response header. Browsers send `Origin: null` with a form posted from a `no-referrer` page, and the intake Worker rejects that.
 - Navigation and footer are repeated in every static page. The audit fails if any copy differs from `index.html`.
 - Every HTML page in the repository must be covered by the audit, and the sitemap must list exactly the indexable pages.
 - HSTS is not set by this repository.
@@ -48,38 +49,45 @@ The deploy script does nothing without a flag, and `scripts/intake-selftest.sh` 
 
 ## Public and private boundary
 
-The repository is public, and GitHub Pages publishes it as-is, so nothing in it is secret. The Cloudflare mirror serves only public site files: repository internals and tooling (`.git`, `.github`, `scripts`, `worker`, `README.md`, `SECURITY.md`, `ARCHITECTURE.md`, `LICENSE`, `wrangler.jsonc`, `.assetsignore`, `.gitignore`, `.nojekyll`) are excluded from the Cloudflare upload by `.assetsignore` and by the deploy script's allowlist, and the deploy script verifies they return 404.
+Treat everything committed to this public repository as public. The mirror's static asset allowlist and `.assetsignore` exclude repository metadata, source code for the Worker, development scripts, and project documentation. The deployment script checks that selected excluded paths return 404 on the mirror. The Worker runs separately on Cloudflare.
 
 ## Request intake
 
 The only server-side logic is `worker/intake.mjs`, which runs on the Cloudflare mirror for exactly one path, `POST /api/request` (`run_worker_first`). Every other path is served from static assets.
 
+- First contact by email or form should use a high-level description or public link. Keep credentials, confidential data, unpublished inventions, and patent drafts out of the initial message.
 - Input: the plain HTML form on `work.html`, `application/x-www-form-urlencoded` only, 24 KiB maximum, no file uploads.
 - Request types: commissioned work, sponsorship or other funding, collaboration, and general questions. The type sets the prefix of the private issue title so requests can be sorted. A submission without a type is treated as commissioned work, which keeps older cached copies of the form working.
 - Required fields: request type, name, email, message, and the confirmation box. Authorization status is required by the Worker only for commissioned work.
 - Checks, in order: method, `Origin` (the canonical host or the mirror host only), content type, declared size, native rate limit (5 requests per 60 seconds, shared by all visitors), actual size while reading, hidden honeypot field (a filled one is refused with an explanation, because a form filler can fill it for a real person), then strict server-side validation of every field against fixed lengths and allowed values.
 - Output: an accepted request becomes an issue in the private repository `codethor0/thor-sec-intake`, and the browser is sent a 303 redirect to `request-received.html` on the canonical host. Each field is fenced. The validated reply address is kept exactly as typed so it can be copied. The title and every other field have `@` mentions and `#` references neutralized.
 - Credential: a fine-grained GitHub token limited to issues on that one repository, stored only as the Cloudflare secret `INTAKE_GITHUB_TOKEN`. It is never committed. If it is missing, the endpoint fails closed with a generic 503.
-- Not recorded: visitor IP address, User-Agent, location, cookies, or raw request headers. Worker observability and logging are disabled.
-- Delivery: the Worker waits up to 10 seconds for GitHub. Only a `201 Created` response counts as delivered. Anything else, including a timeout, returns a generic 503 and never the confirmation page. After a timeout or a server error the request may still have been recorded. The message says so. There is no idempotency key, so a retry or a double click can create a duplicate, which is closed by hand.
+- The Worker does not attach the visitor's IP address, User-Agent, location, cookies, or raw request headers to the private issue. Worker observability and logging are disabled.
+- Delivery: the Worker waits up to 10 seconds for GitHub. Only a `201 Created` response confirms that GitHub stored the request. Email notifications are separate and are not verified by the Worker. Anything else, including a timeout, returns a generic 503 and never the confirmation page. After a timeout or a server error the request may still have been recorded. The message says so. There is no idempotency key, so a retry or a double click can create a duplicate, which is closed by hand.
 - Errors return generic plain-text messages that point to the email fallback. The email link on the commission page always remains available.
 - Trade-off: the rate limit has one shared key, so a burst of abusive traffic can temporarily delay legitimate submissions; email remains the fallback. Cloudflare counts each of its locations separately and the counts are approximate, so this is a brake on bursts and not a strict worldwide limit.
 - Tests: `node --test worker/intake.test.mjs` runs in CI and sends nothing. `scripts/intake-selftest.sh --live` is a manual check of the deployed form (see "Commands that contact production").
 
+## Public previews and contact
+
+Each page uses the canonical host for the Open Graph and Twitter image. Use a new file name containing the first 12 characters of the PNG SHA-256 when the card changes, add it to `PUBLISHED_CARDS` in `scripts/site_audit.py`, and keep it under 600 KB, the limit WhatsApp documents for link previews. Refresh the legacy social card as well for clients with older HTML. Keep previously published file names available. The static audit compares card bytes, image dimensions, links and the version parameters on styles and icons. After edits, refresh references in HTML and both page generators. Include new assets in the mirror verification list. No runtime cache clearing or splash script is needed. Existing shared posts may keep their original preview.
+
+Every footer links to the public contact section. The audit checks email destinations and the visible address in the main contact and fallback paths. It cannot establish delivery.
+
 ## Payment boundary
 
-THOR-SEC never collects or processes payment data. Commissioned and sponsored research is paid through an external Stripe invoice or payment link, or GitHub Sponsors, only after written terms are agreed. The support links are separate from both.
+THOR-SEC has no payment form. Providers collect payment details on their own sites. Commissioned and sponsored research is paid through an external Stripe invoice or payment link, or GitHub Sponsors, only after written terms are agreed. The support links are separate from both.
 
-The approved payment destinations are listed once, as `SUPPORT_LINKS` in `scripts/site_audit.py`. The audit fails if any page or document links to another payment address, if a link's text does not match its billing frequency, if the amount or schedule shown beside a link on `support.html` differs from the approved text in `SUPPORT_CARDS`, if a dollar amount appears anywhere else on the site, if a support page is missing an option, or if `.github/FUNDING.yml` changes.
+The source audit compares recognized payment URLs in the files it scans against `SUPPORT_LINKS` in `scripts/site_audit.py`. It checks the required options, link labels, approved dollar amounts, the wording specified by `SUPPORT_CARDS` on `support.html`, and the contents of `.github/FUNDING.yml`.
 
-Two more lists cover what those rules cannot know in advance. `EXTERNAL_SITES` holds every outside site that a page, the feed, or a main document may name, so an unknown payment service fails even if nobody has heard of it. `BILLING_TEXT` holds every sentence on the site about payment schedules or billing, in page order, so a new, changed, or moved statement fails until someone has compared it with checkout.
+The audit checks outside hosts against `EXTERNAL_SITES`. It compares sentences matched by its schedule and billing rules with `BILLING_TEXT` in page order. Review changes to these lists against the provider's actual terms.
 
-The audit does not establish that payments are safe. It reads only this repository and cannot see a change made inside the Stripe or GitHub account, such as a new price or account name. It also does not catch:
+The audit reads only this repository. It cannot verify a change inside the Stripe or GitHub account, such as a new price or account name. Its other limits include:
 
 - a payment page on an approved site, other than Stripe and GitHub Sponsors
 - a misleading sentence that uses none of the listed schedule or billing words
 - a misleading sentence in a document such as the README, or inside an image
-- a different contact email address
+- contact information in prose that has no email link
 
 Check the amounts on `support.html` against checkout by hand, and read any change to payment text.
 

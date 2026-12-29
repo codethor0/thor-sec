@@ -4,10 +4,11 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from hashlib import sha256
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qsl, unquote, urlparse
 import re
 import xml.etree.ElementTree as ET
 
@@ -133,6 +134,11 @@ EXTERNAL_SITES = {
 }
 LOCAL_PREVIEW = "127.0.0.1:8080"  # README only
 FORM_PAGE = Path("work.html")
+# WhatsApp documents a 600 KB limit for link preview images.
+MAX_CARD_BYTES = 600_000
+# Every link preview image ever published. Shared posts keep asking for the old names, so add to this list and never remove from it.
+PUBLISHED_CARDS = ("assets/thor-sec-social-card.png", "assets/thor-sec-social-c0ac4343bc6f.png")
+PNG_END = b"\0\0\0\0IEND\xaeB`\x82"
 FORM_ACTION = "https://thor-sec.codethor0.workers.dev/api/request"
 FORM_ACTION_CSP = "form-action https://thor-sec.codethor0.workers.dev https://codethor0.github.io"
 # name: maxlength (None for selects/checkboxes); must mirror worker/intake.mjs FIELDS.
@@ -213,6 +219,10 @@ class PageParser(HTMLParser):
     def __init__(self, path: Path):
         super().__init__(convert_charrefs=True)
         self.path = path
+        self.meta: dict[str, list[str]] = {}
+        self.resources: dict[str, list[str]] = {}
+        self.title = ""
+        self._in_title = False
         self.ids: list[str] = []
         self.links: list[tuple[str, str]] = []
         self.csp: str | None = None
@@ -237,10 +247,14 @@ class PageParser(HTMLParser):
 
     def handle_data(self, data: str):
         self.blocks[-1].append(data)
+        if self._in_title:
+            self.title += data
         if self._anchor is not None:
             self._anchor_text.append(data)
 
     def handle_endtag(self, tag: str):
+        if tag.lower() == "title":
+            self._in_title = False
         if tag.lower() not in INLINE_TAGS:
             self.blocks.append([])
         if tag.lower() == "select":
@@ -252,6 +266,8 @@ class PageParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs_list):
         tag = tag.lower()
         attrs = {k.lower(): v for k, v in attrs_list if k}
+        if tag == "title" and not self.title:  # Diagrams have titles too. The page title comes first.
+            self._in_title = True
         if tag not in INLINE_TAGS:
             self.blocks.append([])
         self.blocks[-1:-1] = [[attrs[key]] for key in TEXT_ATTRIBUTES if attrs.get(key)]
@@ -287,7 +303,13 @@ class PageParser(HTMLParser):
         if tag == "source" and attrs.get("srcset"):
             self.links.append(("srcset", attrs["srcset"].split()[0]))
 
+        if tag == "link":
+            rel = (attrs.get("rel") or "").lower()
+            self.resources.setdefault(rel, []).append(attrs.get("href") or "")
+
         if tag == "meta":
+            key = (attrs.get("property") or attrs.get("name") or "").lower()
+            self.meta.setdefault(key, []).append(attrs.get("content") or "")
             http_equiv = (attrs.get("http-equiv") or "").lower()
             name = (attrs.get("name") or "").lower()
             if http_equiv == "content-security-policy":
@@ -482,9 +504,92 @@ def check_path_style(pages: dict[Path, PageParser]) -> list[str]:
                 f"{rel}: relative path breaks inside folders: {value}"
                 for value in values if not value.startswith(("#", "/", "https://", "mailto:"))
             )
-            errors.extend(f"{rel}: missing stylesheet {css}" for css in (SITE_PATH + "styles.css", "/styles.css") if css not in values)
+            errors.extend(f"{rel}: missing stylesheet {css}" for css in (SITE_PATH + "styles.css", "/styles.css") if css not in {urlparse(value).path for value in values})
         else:
             errors.extend(f"{rel}: root path works on one host only: {value}" for value in values if re.match(r"/(?!/)", value))
+    return errors
+
+
+def check_public_contact(pages: dict[Path, PageParser]) -> list[str]:
+    errors = []
+    address = "codethor@gmail.com"
+    for rel, page in pages.items():
+        if rel != NOT_FOUND_PAGE:
+            base = "../" * (len(rel.parts) - 1) or "./"
+        else:
+            base = CANONICAL_BASE
+        if (base + "#connect", "Contact & profiles") not in page.anchors:
+            errors.append(f"{rel}: contact shortcut missing")
+        readable = False
+        for href, label in page.anchors:
+            url = urlparse(href)
+            if url.scheme != "mailto":
+                continue
+            headers = parse_qsl(url.query, keep_blank_values=True)
+            if (not href.startswith("mailto:" + address) or url.path != address or url.fragment
+                    or any(key not in {"subject", "body"} for key, value in headers)):
+                errors.append(f"{rel}: unexpected email destination or header")
+            shown = re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", label)
+            if any(found != address for found in shown) or ("@" in label and not shown):
+                errors.append(f"{rel}: visible email and destination must agree")
+            readable |= address in shown
+        if rel in {Path("index.html"), Path("about.html"), FORM_PAGE} and not readable:
+            errors.append(f"{rel}: show the email fallback as link text")
+    return errors
+
+
+def check_public_previews(pages: dict[Path, PageParser]) -> list[str]:
+    """Compare rendered-page references to the files that will ship."""
+    errors = []
+    legacy = ROOT / "assets/thor-sec-social-card.png"
+    if not legacy.is_file():
+        return ["missing social card"]
+    data = legacy.read_bytes()
+    if data[:16] != b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" or data[16:24] != b"\0\0\x04\xb0\0\0\x02\x76":
+        errors.append("social card must be a 1200 by 630 PNG")
+    if not data.endswith(PNG_END):
+        errors.append("social card is cut off: the PNG has no ending")
+    if len(data) > MAX_CARD_BYTES:
+        errors.append(f"social card is {len(data)} bytes, and WhatsApp shows no picture above {MAX_CARD_BYTES}")
+    name = f"assets/thor-sec-social-{sha256(data).hexdigest()[:12]}.png"
+    asset = ROOT / name
+    if not asset.is_file() or asset.read_bytes() != data:
+        errors.append(f"refresh {name} from the social card")
+    if name not in PUBLISHED_CARDS:
+        errors.append(f"add {name} to PUBLISHED_CARDS")
+    errors.extend(f"published link preview image is missing: {card}" for card in PUBLISHED_CARDS if not (ROOT / card).is_file())
+    expected = {
+        "og:image": CANONICAL_BASE + name, "twitter:image": CANONICAL_BASE + name,
+        "og:image:type": "image/png", "og:image:width": "1200", "og:image:height": "630",
+        "twitter:card": "summary_large_image",
+    }
+    resources = {"stylesheet": "styles.css", "icon": "assets/favicon.png", "apple-touch-icon": "assets/apple-touch-icon.png"}
+    for rel, page in pages.items():
+        for key, value in expected.items():
+            if page.meta.get(key) != [value]:
+                errors.append(f"{rel}: unexpected or duplicate {key}")
+        allowed = {"og:image", "og:image:type", "og:image:width", "og:image:height", "og:image:alt", "twitter:image", "twitter:image:alt"}
+        errors.extend(f"{rel}: second preview image in {key}" for key in page.meta if key.startswith(("og:image", "twitter:image")) and key not in allowed)
+        for key, others, value in (
+            ("title", ("og:title", "twitter:title"), page.title.strip()),
+            ("description", ("og:description", "twitter:description"), "".join(page.meta.get("description", []))),
+            ("canonical address", ("og:url",), "".join(page.resources.get("canonical", []))),
+        ):
+            errors.extend(f"{rel}: {other} must match the page {key}" for other in others if not value or page.meta.get(other) != [value])
+        for key in ("og:image:alt", "twitter:image:alt"):
+            descriptions = page.meta.get(key, [])
+            if len(descriptions) != 1 or not descriptions[0].strip():
+                errors.append(f"{rel}: expected one description for {key}")
+        for kind, path in resources.items():
+            if not (ROOT / path).is_file():
+                errors.append(f"missing resource {path}")
+                continue
+            version = sha256((ROOT / path).read_bytes()).hexdigest()[:12]
+            prefixes = ["../" * (len(rel.parts) - 1)]
+            if rel == NOT_FOUND_PAGE:
+                prefixes = [SITE_PATH, "/"] if kind == "stylesheet" else [SITE_PATH]
+            if page.resources.get(kind) != [f"{prefix}{path}?v={version}" for prefix in prefixes]:
+                errors.append(f"{rel}: stale or unexpected {kind} reference, expected {path}?v={version}")
     return errors
 
 
@@ -575,7 +680,7 @@ def check_light_presentation(texts: dict[Path, str], css: str) -> list[str]:
                 errors.append(f"{rel}: must have one {name} tag, set to {expected}")
         for tag in re.findall(r"<link\b[^>]*\brel=[\"']?[^\"'>]*stylesheet[^>]*>", text, re.I):
             href = re.search(r"\bhref=[\"']?([^\"'\s>]+)", tag, re.I)
-            if not href or href.group(1).split("/")[-1] != "styles.css":
+            if not href or not re.fullmatch(r"styles\.css(?:\?v=[0-9a-f]{12})?", href.group(1).split("/")[-1]):
                 errors.append(f"{rel}: styles.css must be the only stylesheet")
     return errors
 
@@ -651,6 +756,11 @@ def main() -> None:
                 errors.append(f"{rel}: referrer policy must be {expected_referrer}")
 
     errors.extend(check_forms(pages))
+    errors.extend(check_public_contact(pages))
+    errors.extend(check_public_previews(pages))
+    cover = {("src", "assets/thor-sec-cover.jpg"), ("src", "assets/research-surface.svg")}
+    if Path("index.html") not in pages or not cover.issubset(pages[Path("index.html")].links):
+        errors.append("index.html: cover photograph and research surface must be present")
 
     texts = {rel: (ROOT / rel).read_text(encoding="utf-8") for rel in pages}
     records = ("README.md", "ARCHITECTURE.md", "SECURITY.md", "feed.xml", "scripts/research.json", "scripts/case_studies.json")
@@ -929,6 +1039,7 @@ def main() -> None:
     print("Active content: none (one POST form on work.html)")
     print("Inline event handlers/styles: none")
     print("Local references: OK")
+    print("Social previews, versions and email destinations: OK")
     print("CSP/referrer policy: OK")
     print("XML: OK")
     print("security.txt: OK")

@@ -315,6 +315,12 @@ main > section + section > .container,
   margin-bottom: 1.1rem;
 }
 
+.research-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
 .section-link {
   display: inline-flex;
   align-items: center;
@@ -431,10 +437,10 @@ main > .hero > .hero-grid {
 
 .hero h1 {
   margin: 1.35rem 0;
-  font-size: clamp(3rem, 5.05vw, 4.56rem);
-  font-weight: 720;
-  line-height: 1.06;
-  letter-spacing: -0.045em;
+  font-size: min(clamp(2rem, 1.5rem + 2.5vw, 3.75rem), 12.5vw);
+  font-weight: 620;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   color: var(--cover-text);
 }
 
@@ -1309,10 +1315,6 @@ main a[href^="https://"]:not(.btn)::after,
     grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
   }
 
-  .hero h1 {
-    font-size: clamp(2.25rem, 5.45vw, 3.7rem);
-  }
-
   .split {
     grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
   }
@@ -1365,8 +1367,6 @@ main a[href^="https://"]:not(.btn)::after,
 
   .hero h1 {
     margin: 1.2rem 0 1.15rem;
-    font-size: clamp(1.9rem, 10vw, 3.9rem);
-    line-height: 1.08;
   }
 
   .hero .actions {

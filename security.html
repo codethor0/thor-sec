@@ -18,20 +18,20 @@
   <meta property="og:title" content="Site Security and Privacy | THOR-SEC">
   <meta property="og:description" content="How THOR-SEC protects visitors: no JavaScript, cookies, or analytics, a strict Content Security Policy, and a security audit on every change to main.">
   <meta property="og:url" content="https://codethor0.github.io/thor-sec/security.html">
-  <meta property="og:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-card.png">
+  <meta property="og:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="THOR-SEC: independent security research by Thor Thor">
+  <meta property="og:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Site Security and Privacy | THOR-SEC">
   <meta name="twitter:description" content="How THOR-SEC protects visitors: no JavaScript, cookies, or analytics, a strict Content Security Policy, and a security audit on every change to main.">
-  <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-card.png">
-  <meta name="twitter:image:alt" content="THOR-SEC: independent security research by Thor Thor">
-  <link rel="stylesheet" href="styles.css">
-  <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
+  <meta name="twitter:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
+  <link rel="stylesheet" href="styles.css?v=dfffd0d380a5">
+  <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon.png?v=661722c85ee0">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
 </head>
 <body>
@@ -58,7 +58,7 @@
       <div class="container">
         <p class="eyebrow">Auditable by design</p>
         <h1>Site security and privacy</h1>
-        <p class="lead">THOR-SEC is a static site with a deliberately small attack surface. Everything below is enforced in the public source and checked on every change.</p>
+        <p class="lead">THOR-SEC publishes static pages. The only form sends research and sponsorship requests, collaboration proposals, and general questions to a private GitHub repository.</p>
       </div>
     </div>
 
@@ -67,11 +67,10 @@
         <h2 id="controls-heading">What the site enforces</h2>
         <ul class="card-grid">
           <li class="card">
-            <p class="card-kind">Runtime surface</p>
-            <h3>Nothing runs in your browser</h3>
+            <p class="card-kind">Site content</p>
+            <h3>Static pages without tracking scripts</h3>
             <ul class="bullet-list">
-              <li>No JavaScript, cookies, or analytics.</li>
-              <li>One plain request form, on the commission page only. It accepts no uploads and records no IP address, browser details, or cookies.</li>
+              <li>The pages use no JavaScript, set no cookies, and include no analytics.</li>
               <li>No third-party fonts, scripts, or runtime assets.</li>
               <li>Same-origin CSS and images only.</li>
               <li>One light presentation for every visitor. No theme setting is stored.</li>
@@ -81,14 +80,15 @@
             <p class="card-kind">Browser policy</p>
             <h3>Deny by default</h3>
             <ul class="bullet-list">
-              <li>Content Security Policy blocks scripts, frames, workers, objects, and network connections, and allows form submission only from the commission page, to the request endpoint and back to this site for the confirmation page.</li>
+              <li>Each page has a Content Security Policy that blocks scripts, embedded frames, and browser workers. Only the commission page permits form submissions.</li>
               <li>Remote images and styles are blocked.</li>
-              <li>Referrer policy is <code>no-referrer</code>. The commission page sends only the site address, without the page path, because the request endpoint checks where a form came from.</li>
+              <li>Pages request <code>no-referrer</code> except the commission page, which uses <code>strict-origin</code> to send only the site address.</li>
+              <li>Cloudflare adds response headers that prevent other sites from framing the mirror. GitHub Pages controls its own response headers.</li>
             </ul>
           </li>
           <li class="card">
             <p class="card-kind">Deployment gates</p>
-            <h3>Checked before publish</h3>
+            <h3>Automated source checks</h3>
             <ul class="bullet-list">
               <li>A static security audit runs on every push to main and every pull request targeting main.</li>
               <li>It checks links, duplicate IDs, active content, inline handlers and styles, insecure URLs, XML validity, and security metadata.</li>
@@ -108,13 +108,22 @@
             <p class="card-kind">Payments</p>
             <h3>Handled by Stripe and GitHub</h3>
             <ul class="bullet-list">
-              <li>This site has no payment form and never receives card details.</li>
-              <li>Payment links go only to <strong>buy.stripe.com</strong> and <strong>github.com/sponsors/codethor0</strong>. An automated check rejects any other payment address.</li>
+              <li>Stripe and GitHub collect payment details on their own sites. Never include card details in a request.</li>
+              <li>Support links point to <strong>buy.stripe.com</strong> and <strong>github.com/sponsors/codethor0</strong>. The audit checks the approved links in the source. It cannot verify what the provider displays at checkout.</li>
               <li>The <a href="./support.html#ways">support page</a> lists what each checkout should show.</li>
             </ul>
           </li>
+          <li class="card">
+            <p class="card-kind">Privacy</p>
+            <h3>Where requests go</h3>
+            <ul class="bullet-list">
+              <li>A Cloudflare Worker validates form submissions from both sites and saves accepted requests in a private GitHub repository. The form accepts no uploads.</li>
+              <li>The Worker does not add your IP address, browser details, or cookies to the private record.</li>
+              <li>Keep your first message high-level. Leave out secrets, personal data about others, unpublished inventions, and patent drafts.</li>
+            </ul>
+          </li>
         </ul>
-        <p class="note">Hosting boundary: the site is served by GitHub Pages. Form submissions are received by a single validating endpoint on the Cloudflare mirror and stored in a private GitHub repository. Repository content enforces in-document browser controls and CI policy but cannot set every HTTP response header the host sends. External links leave the THOR-SEC boundary.</p>
+        <p class="note">GitHub Pages hosts the main site. Cloudflare hosts the mirror and handles the form. Both providers may process ordinary web request data under their own policies. Direct email goes through the email providers.</p>
       </div>
     </section>
   </main>
@@ -137,6 +146,7 @@
           <li><a href="./sponsorship.html">Sponsor a project</a></li>
           <li><a href="./support.html">Support THOR-SEC</a></li>
           <li><a href="./now.html">Current focus</a></li>
+          <li><a href="./#connect">Contact &amp; profiles</a></li>
         </ul>
       </div>
       <div>

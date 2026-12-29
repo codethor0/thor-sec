@@ -31,8 +31,8 @@ CASE_STUDIES = CASE_DATA["entries"]
 LATEST_KINDS = ("paper", "tool", "lab")
 LATEST_COUNT = 4
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-SOCIAL_IMAGE = BASE + "assets/thor-sec-social-card.png"
-SOCIAL_ALT = "THOR-SEC: independent security research by Thor Thor"
+SOCIAL_IMAGE = BASE + "assets/thor-sec-social-c0ac4343bc6f.png"
+SOCIAL_ALT = "THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover."
 
 
 def h(text: str) -> str:
@@ -311,9 +311,9 @@ def paper_page(e: dict) -> str:
   <meta name="twitter:description" content="{h(desc)}">
   <meta name="twitter:image" content="{SOCIAL_IMAGE}">
   <meta name="twitter:image:alt" content="{SOCIAL_ALT}">
-  <link rel="stylesheet" href="../styles.css">
-  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png">
-  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../styles.css?v=dfffd0d380a5">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
 </head>
 <body>
