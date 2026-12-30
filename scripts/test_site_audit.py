@@ -832,6 +832,7 @@ class ReaderNavigation(unittest.TestCase):
     # Dates readers have already cited, and words that tie each question to its own paper.
     # Add a line for a new paper; never edit a date to make a test pass.
     PUBLISHED = {
+        "linkedin-restrictions": ("2026-12-30", "account restriction"),
         "gpc": ("2026-11-15", "logs and backups"),
         "rift": ("2026-11-14", "proposed change"),
         "echo-trace": ("2026-11-08", "firmware update"),
