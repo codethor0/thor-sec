@@ -9,11 +9,11 @@
   "sitemap": [
     {
       "path": "",
-      "lastmod": "2026-12-29"
+      "lastmod": "2026-12-30"
     },
     {
       "path": "research.html",
-      "lastmod": "2026-12-29"
+      "lastmod": "2026-12-30"
     },
     {
       "path": "work.html",
@@ -45,11 +45,11 @@
     },
     {
       "path": "now.html",
-      "lastmod": "2026-12-29"
+      "lastmod": "2026-12-30"
     },
     {
       "path": "feed.xml",
-      "lastmod": "2026-12-29"
+      "lastmod": "2026-12-30"
     },
     {
       "path": ".well-known/security.txt",
@@ -57,6 +57,64 @@
     }
   ],
   "entries": [
+    {
+      "id": "linkedin-restrictions",
+      "kind": "paper",
+      "reader_question": "How often does LinkedIn reverse an account restriction after a complaint?",
+      "reader_evidence": "This paper recomputes the counts in LinkedIn's own EU filings. For January to June 2026 they report reversals in 79% of account complaints. They do not show why, or whether access returned.",
+      "review_question": "Which published count would show whether the reversed decisions were made by people or by automated systems?",
+      "source_label": "Data and code",
+      "title": "When LinkedIn restricts an account",
+      "full_title": "When LinkedIn restricts an account: Appeals, outside rulings and error rates in the public record",
+      "subtitle": "Appeals, outside rulings and error rates in the public record.",
+      "date": "2026-12-30",
+      "updated": "2026-12-30",
+      "status": "independent research report",
+      "status_note": "Analysis of public filings, published on Zenodo. It is not peer reviewed, and no independent human expert has reviewed it. All counts are LinkedIn's own. They show how complaints ended. They do not show which rule was applied, whether a person or a system decided, or whether access returned.",
+      "license": "CC BY 4.0",
+      "doi": "10.5281/zenodo.25808741",
+      "publisher": "Zenodo",
+      "pdf": "https://zenodo.org/records/25808741/files/When_LinkedIn_Restricts_an_Account.pdf?download=1",
+      "source": "https://zenodo.org/records/25808741/files/LinkedIn_Restrictions_Replication.zip?download=1",
+      "record": "https://zenodo.org/records/25808741",
+      "defensive_publication": false,
+      "feed_id": "https://doi.org/10.5281/zenodo.25808741",
+      "description": "LinkedIn reported reversing 79% of EU account complaints in early 2026. What its filings show about appeals and outside rulings, and what they leave out.",
+      "home_summary": "LinkedIn reported reversing its own decision in 79% of EU complaints about suspended or terminated accounts in early 2026. The paper tests what that figure can show and names what the filings leave out.",
+      "archive_summary": "An analysis of LinkedIn's public filings. It recomputes account, content and outside-dispute outcomes from the original EU archives and compares them with LinkedIn's other public figures and two independent audits. It then tests LinkedIn's published automated precision of 0.98 against the account reversals it reports. The filings do not say which rule was applied, who or what decided, or whether access returned. A two-page guide for account holders, the data and the code accompany the paper.",
+      "feed_summary": "Analysis of LinkedIn's EU filings on account complaints, outside rulings and published precision for January to June 2026, with a two-page guide, data and code.",
+      "abstract": [
+        "LinkedIn's European Union filing for January to June 2026 reports 162,961 reversals among 206,979 internal complaints about account suspension or termination. That is 78.73% of the complaints submitted and 81.79% of those decided, up from 72.15% and 73.79% in the previous half-year. This paper asks what that result measures. It recomputes the figures from LinkedIn's original files and compares them with LinkedIn's other public filings and two independent audits. The unit is one complaint. The filings do not link complaints to the rule behind a restriction. They do not show which kinds of account decision were reversed, whether the first decisions were mistaken, or whether access returned.",
+        "Figures for content have other scopes: 25.42% of EU complaints about removed, disabled or less visible content, and 3.92% of appeals under four content policies worldwide. On stated assumptions, LinkedIn's published automated precision of 0.98 leaves about 22.8% of the account reversals outside it. Outside dispute bodies ruled against LinkedIn in 41 of 58 disputes decided in the same period. Those rulings are not binding. In all four reports that cover such disputes, LinkedIn entered zero for rulings implemented during the period. Its auditor gave no opinion on the internal complaint system, citing an open regulatory proceeding. These records cannot explain an individual restriction, establish motive or give an overall error rate. Code and data accompany the paper."
+      ],
+      "methods": [
+        "Recompute each calculated figure from LinkedIn's two original EU archives, which are identified by checksum, with one Python program.",
+        "Compare the account figures with LinkedIn's results for content complaints, its other public reports, outside dispute rulings and two independent audits.",
+        "Work out the largest number of overturned automated actions that a precision of 0.98 allows, then compare it with the account reversals reported for the same period."
+      ],
+      "observations": [
+        "For January to June 2026, LinkedIn reported 162,961 reversals among 206,979 account complaints: 78.73% of those submitted, up from 72.15% in the previous half-year.",
+        "Results for content are lower and have other scopes: 25.42% of EU content complaints reversed, and 3.92% of appeals granted under four content policies worldwide.",
+        "A precision of 0.98 allows at most 125,845 overturned automated actions in that period. On the paper's stated assumptions, 37,116 account reversals fall outside it.",
+        "Outside dispute bodies ruled against LinkedIn in 41 of 58 disputes decided in the period. The rulings are not binding, and LinkedIn entered zero for rulings implemented during it.",
+        "LinkedIn's auditor gave no opinion on the internal complaint system and cited an open regulatory proceeding."
+      ],
+      "limitations": [
+        "The 79% figure is a share of complaints. It is not a share of restrictions, people or mistakes, and people who appeal are not a random sample of people restricted.",
+        "The precision test assumes that each reversal concerns a separate automated action in the same period. It does not show that 0.98 is false, and it gives no true error rate.",
+        "All counts are LinkedIn's own totals. Neither of the two latest audits gave an opinion on the complaint figures.",
+        "The EU, New York and Community Report figures cover different places, policies and definitions, so they show differences in scope and are not a ranking.",
+        "LinkedIn was not asked for comment, and the sources were chosen for these questions, not through a systematic review.",
+        "An account restriction reported by the author prompted the study. It uses public records and no private account data. AI systems assisted with research, analysis, code, drafting and review."
+      ],
+      "cover": {
+        "path": "assets/linkedin-restrictions-first-page.png",
+        "width": 1224,
+        "height": 1584,
+        "alt": "Complete first page of the paper, with the title, subtitle, author, date and DOI, an open-book mark, the abstract and the keywords.",
+        "caption": "Complete first page of the published paper."
+      }
+    },
     {
       "id": "gpc",
       "kind": "paper",

@@ -372,6 +372,7 @@ def paper_page(e: dict) -> str:
         raise ValueError(f"{e['id']}: missing review_question")
     csp, header, footer = shared_chrome()
     follow_up = {
+        "linkedin-restrictions": '<a href="https://zenodo.org/records/25808741/files/Creator_Guide_to_LinkedIn_Restrictions.pdf?download=1">Read the two-page guide for restricted accounts (PDF)</a>',
         "gpc": '<a href="../sponsorship.html#gpc-heading">See the proposed lab study and how to help</a>',
         "ascp": '<a href="../case-studies/llm-agent-control-plane.html">Read a case study of a related reference implementation</a>',
         "miam": '<a href="../case-studies/miam.html">Read the case study</a> or <a href="../sponsorship.html#miam-heading">review the proposed experiment</a>',

@@ -83,6 +83,10 @@
         <ul class="plain-list">
           <!-- build:questions:start -->
           <li>
+            <a href="./research/linkedin-restrictions.html">How often does LinkedIn reverse an account restriction after a complaint?</a>
+            <span class="sub">This paper recomputes the counts in LinkedIn's own EU filings. For January to June 2026 they report reversals in 79% of account complaints. They do not show why, or whether access returned.</span>
+          </li>
+          <li>
             <a href="./research/gpc.html">Where could sensitive data travel through logs and backups?</a>
             <span class="sub">Ghost Portal Cartographer searches a declared graph for possible routes. It was tested only on synthetic graphs, and a route alone does not show a leak.</span>
           </li>
@@ -117,6 +121,28 @@
         <p class="prose">New here? Start with the <a href="./case-studies/llm-agent-control-plane.html">LLM Agent Control Plane case study</a>. Each paper page lists its source, known limitations, and citation. To cite every paper at once, download <a href="./citations/thor-sec.bib" download aria-label="BibTeX for all papers">BibTeX</a> or <a href="./citations/thor-sec.ris" download aria-label="RIS for all papers">RIS</a>.</p>
         <ol class="entry-list">
           <!-- build:papers:start -->
+          <li class="entry" id="linkedin-restrictions">
+            <p class="entry-meta"><time datetime="2026-12-30">30 Dec 2026</time> <span class="tag">Independent research report</span> <span>CC BY 4.0</span></p>
+            <div class="entry-body">
+              <h3><a href="./research/linkedin-restrictions.html">When LinkedIn restricts an account</a></h3>
+              <p class="entry-subtitle">Appeals, outside rulings and error rates in the public record.</p>
+              <p>An analysis of LinkedIn's public filings. It recomputes account, content and outside-dispute outcomes from the original EU archives and compares them with LinkedIn's other public figures and two independent audits. It then tests LinkedIn's published automated precision of 0.98 against the account reversals it reports. The filings do not say which rule was applied, who or what decided, or whether access returned. A two-page guide for account holders, the data and the code accompany the paper.</p>
+              <ul class="inline-links">
+                <li><a href="./research/linkedin-restrictions.html" aria-label="Paper page for When LinkedIn restricts an account">Paper page</a></li>
+                <li><a href="https://zenodo.org/records/25808741/files/When_LinkedIn_Restricts_an_Account.pdf?download=1" aria-label="PDF for When LinkedIn restricts an account">PDF</a></li>
+                <li><a href="https://zenodo.org/records/25808741/files/LinkedIn_Restrictions_Replication.zip?download=1" aria-label="Source for When LinkedIn restricts an account">Source</a></li>
+                <li><a href="https://doi.org/10.5281/zenodo.25808741">DOI 10.5281/zenodo.25808741</a></li>
+              </ul>
+              <details>
+                <summary aria-label="Cite this paper, When LinkedIn restricts an account">Cite this paper</summary>
+                <pre class="code-snippet citation"><code>Thor, T. (2026). When LinkedIn restricts an account: Appeals, outside rulings and error rates in the public record. Zenodo. https://doi.org/10.5281/zenodo.25808741</code></pre>
+                <ul class="inline-links">
+                  <li><a href="./citations/linkedin-restrictions.bib" download aria-label="BibTeX for When LinkedIn restricts an account">BibTeX</a></li>
+                  <li><a href="./citations/linkedin-restrictions.ris" download aria-label="RIS for When LinkedIn restricts an account">RIS</a></li>
+                </ul>
+              </details>
+            </div>
+          </li>
           <li class="entry" id="gpc">
             <p class="entry-meta"><time datetime="2026-11-15">15 Nov 2026</time> <span class="tag">Open research software</span> <span>Version 1.0.0</span> <span>MIT</span></p>
             <div class="entry-body">

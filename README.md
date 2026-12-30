@@ -12,9 +12,9 @@ Independent security research lab and public website for Thor Thor.
 
 - **Researcher:** Thor Thor
 - **ORCID:** https://orcid.org/0009-0001-6573-385X
-- **Latest archival publication:** Ghost Portal Cartographer: Evidence-Tiered Mapping of Indirect Sensitive-Data Egress, version 1.0.0 (November 15, 2026)
-- **DOI:** https://doi.org/10.5281/zenodo.24267416
-- **Source and reproducibility artifacts:** https://github.com/codethor0/ghost-portal-cartographer
+- **Latest archival publication:** When LinkedIn restricts an account: Appeals, outside rulings and error rates in the public record (December 30, 2026)
+- **DOI:** https://doi.org/10.5281/zenodo.25808741
+- **Paper, guide, data and code:** https://zenodo.org/records/25808741
 - **Research archive:** https://codethor0.github.io/thor-sec/research.html
 
 ## Selected Research Projects

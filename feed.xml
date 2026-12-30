@@ -4,11 +4,20 @@
   <link href="https://codethor0.github.io/thor-sec/" rel="alternate"/>
   <link href="https://codethor0.github.io/thor-sec/feed.xml" rel="self"/>
   <id>https://codethor0.github.io/thor-sec/feed.xml</id>
-  <updated>2026-12-29T00:00:00Z</updated>
+  <updated>2026-12-30T00:00:00Z</updated>
   <author>
     <name>Thor Thor</name>
     <uri>https://orcid.org/0009-0001-6573-385X</uri>
   </author>
+
+  <entry>
+    <title>When LinkedIn restricts an account</title>
+    <link href="https://codethor0.github.io/thor-sec/research/linkedin-restrictions.html" rel="alternate"/>
+    <id>https://doi.org/10.5281/zenodo.25808741</id>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <published>2026-12-30T00:00:00Z</published>
+    <summary>Analysis of LinkedIn's EU filings on account complaints, outside rulings and published precision for January to June 2026, with a two-page guide, data and code.</summary>
+  </entry>
 
   <entry>
     <title>OAuth token activity by user</title>
