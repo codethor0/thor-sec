@@ -3,6 +3,7 @@
 #
 # Outputs (plain static files, committed to the repository):
 #   research/<id>.html            one page per paper, with citation metadata
+#   briefs/<id>.html              a one-page summary for each paper with a brief
 #   index.html                    the "Latest research" list (between build markers)
 #   research.html                 question index and papers list (between build markers)
 #   feed.xml, sitemap.xml         rewritten in full
@@ -31,6 +32,7 @@ CASE_DATA = json.loads(CASE_DATA_PATH.read_text(encoding="utf-8")) if CASE_DATA_
 CASE_STUDIES = CASE_DATA["entries"]
 LATEST_KINDS = ("paper", "tool", "lab")
 LATEST_COUNT = 4
+BRIEF_WORDS = 370  # about what fits on one Letter or A4 sheet; print the page after changing its text
 COLLECTION = "thor-sec"  # citations/thor-sec.bib and .ris hold every paper
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 SOCIAL_IMAGE = BASE + "assets/thor-sec-social-c0ac4343bc6f.png"
@@ -58,6 +60,10 @@ def day(date: str) -> str:
 
 def paper_path(entry: dict) -> str:
     return f"research/{entry['id']}.html"
+
+
+def brief_path(entry: dict) -> str:
+    return f"briefs/{entry['id']}.html"
 
 
 def doi_url(entry: dict) -> str:
@@ -316,6 +322,50 @@ def related_paper(e: dict) -> str:
     )
 
 
+def page_start(title: str, desc: str, url: str, csp: str, extra: str = "") -> str:
+    """Everything above the header. The stylesheet and image versions are written once, here."""
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{csp.rstrip()}
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="author" content="{h(SITE['author'])}">
+  <meta name="robots" content="index,follow">
+  <title>{h(title)}</title>
+  <meta name="description" content="{h(desc)}">
+  <link rel="canonical" href="{url}">
+  <link rel="author" href="https://orcid.org/{SITE['orcid']}">
+  <link rel="alternate" type="application/atom+xml" title="THOR-SEC Research" href="{BASE}feed.xml">
+{extra}  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="THOR-SEC">
+  <meta property="og:title" content="{h(title)}">
+  <meta property="og:description" content="{h(desc)}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{SOCIAL_IMAGE}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{SOCIAL_ALT}">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{h(title)}">
+  <meta name="twitter:description" content="{h(desc)}">
+  <meta name="twitter:image" content="{SOCIAL_IMAGE}">
+  <meta name="twitter:image:alt" content="{SOCIAL_ALT}">
+  <link rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css?v=3944bcd09902">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
+  <meta name="theme-color" content="#ffffff">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+"""
+
+
 def paper_page(e: dict) -> str:
     review = e.get("review_question")
     if not isinstance(review, str) or not review.strip():
@@ -327,6 +377,8 @@ def paper_page(e: dict) -> str:
         "miam": '<a href="../case-studies/miam.html">Read the case study</a> or <a href="../sponsorship.html#miam-heading">review the proposed experiment</a>',
     }.get(e["id"])
     next_step = f'\n          <p>{follow_up}.</p>' if follow_up else ""
+    if e.get("brief"):
+        next_step += f'\n          <p><a href="../{brief_path(e)}">Read the one-page brief</a>.</p>'
     url = BASE + paper_path(e)
     title = f"{e['title']} | THOR-SEC"
     desc = e["description"]
@@ -371,22 +423,7 @@ def paper_page(e: dict) -> str:
             '    </section>'
         )
 
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-{csp.rstrip()}
-  <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="light">
-  <meta name="author" content="{h(SITE['author'])}">
-  <meta name="robots" content="index,follow">
-  <title>{h(title)}</title>
-  <meta name="description" content="{h(desc)}">
-  <link rel="canonical" href="{url}">
-  <link rel="author" href="https://orcid.org/{SITE['orcid']}">
-  <link rel="alternate" type="application/atom+xml" title="THOR-SEC Research" href="{BASE}feed.xml">
-  <meta name="citation_title" content="{h(e['full_title'])}">
+    citation_meta = f"""  <meta name="citation_title" content="{h(e['full_title'])}">
   <meta name="citation_author" content="{h(SITE['author_citation'])}">
   <meta name="citation_publication_date" content="{date_slash}">
   <meta name="citation_publisher" content="{h(e['publisher'])}">
@@ -394,31 +431,8 @@ def paper_page(e: dict) -> str:
   <meta name="citation_pdf_url" content="{h(e['pdf'])}">
   <meta name="citation_abstract_html_url" content="{url}">
   <meta name="citation_language" content="en">
-  <meta property="og:type" content="article">
-  <meta property="og:site_name" content="THOR-SEC">
-  <meta property="og:title" content="{h(title)}">
-  <meta property="og:description" content="{h(desc)}">
-  <meta property="og:url" content="{url}">
-  <meta property="og:image" content="{SOCIAL_IMAGE}">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="{SOCIAL_ALT}">
-  <meta property="og:locale" content="en_US">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{h(title)}">
-  <meta name="twitter:description" content="{h(desc)}">
-  <meta name="twitter:image" content="{SOCIAL_IMAGE}">
-  <meta name="twitter:image:alt" content="{SOCIAL_ALT}">
-  <link rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../styles.css?v=0ec83e19b980">
-  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
-  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
-  <meta name="theme-color" content="#ffffff">
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to main content</a>
-{header}
+"""
+    return page_start(title, desc, url, csp, citation_meta) + f"""{header}
   <main id="main">
     <div class="page-head">
       <div class="container record-head">
@@ -515,6 +529,108 @@ def paper_page(e: dict) -> str:
 """
 
 
+# ------------------------------------------------------------------ one-page briefs
+
+def brief_page(e: dict) -> str:
+    """The question, what is known, what is not, and one study that could change the answer."""
+    b = e["brief"]
+    texts = [b[key] for key in ("lead", "status", "idea", "known", "unknown", "study", "refute", "limits")]
+    texts += [text for row in (*b["arms"], *b["help"]) for text in row]
+    if not all(isinstance(text, str) and text.strip() for text in texts):
+        raise ValueError(f"{e['id']}: every part of a brief needs text")
+    words = sum(len(text.split()) for text in texts)
+    if words > BRIEF_WORDS:
+        raise ValueError(f"{e['id']}: the brief has {words} words; more than {BRIEF_WORDS} will not print on one sheet")
+    csp, header, footer = shared_chrome()
+    url = BASE + brief_path(e)
+    name = re.search(r"\(([^)]+)\)$", e["title"])
+    title = f"{name.group(1) if name else e['title']} research brief | THOR-SEC"
+    assert len(b["description"]) <= 160, f"{e['id']}: brief description over 160 characters"
+    arms = "\n".join(f"            <dt>{h(label)}</dt>\n            <dd>{h(text)}</dd>" for label, text in b["arms"])
+    ways = "\n".join(
+        f'          <dt>{h(label)}</dt>\n          <dd>{h(text)} <a href="{h(href)}">{h(link)}</a>.</dd>'
+        for label, text, href, link in b["help"]
+    )
+    sections = "\n\n".join(
+        f"""    <section aria-labelledby="{key}-heading">
+      <div class="container split">
+        <h2 id="{key}-heading">{label}</h2>
+        <p class="prose">{h(b[key])}</p>
+      </div>
+    </section>"""
+        for key, label in (("idea", "The idea"), ("known", "What is known"), ("unknown", "What is not known"))
+    )
+    return page_start(title, b["description"], url, csp) + f"""{header}
+  <main id="main" class="one-page">
+    <div class="page-head">
+      <div class="container record-head">
+        <div>
+          <p class="eyebrow">Research brief &middot; <a href="../{paper_path(e)}">Paper page</a></p>
+          <h1>{h(e['reader_question'])}</h1>
+          <p class="lead">{h(b['lead'])}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="{h(e['pdf'])}">Read the paper (PDF)</a>
+            <a class="btn btn-secondary" href="#help-heading">Ways to help</a>
+          </div>
+        </div>
+        <dl class="fact-list">
+          <dt>Status</dt>
+          <dd>{h(b['status'])}</dd>
+          <dt>Author</dt>
+          <dd>{h(SITE['author'])}</dd>
+          <dt>Paper</dt>
+          <dd>Version {h(version_value(e))}, {day(e['date'])}</dd>
+          <dt>Brief</dt>
+          <dd>{day(b['updated'])}</dd>
+        </dl>
+      </div>
+    </div>
+
+{sections}
+
+    <section aria-labelledby="study-heading">
+      <div class="container split">
+        <h2 id="study-heading">The proposed study</h2>
+        <div class="prose">
+          <p>{h(b['study'])}</p>
+          <dl class="fact-list">
+{arms}
+          </dl>
+          <p>{h(b['refute'])}</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="limits-heading">
+      <div class="container split">
+        <h2 id="limits-heading">Limits of the idea</h2>
+        <p class="prose">{h(b['limits'])}</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="help-heading">
+      <div class="container split">
+        <h2 id="help-heading">Ways to help</h2>
+        <dl class="fact-list">
+{ways}
+        </dl>
+      </div>
+    </section>
+
+    <section aria-labelledby="cite-heading">
+      <div class="container split">
+        <h2 id="cite-heading">Cite the paper</h2>
+        <p class="prose">{h(plain_citation(e)).replace(doi_url(e), f'<a href="{doi_url(e)}">{doi_url(e)}</a>')}</p>
+      </div>
+    </section>
+    <p class="container print-only">Online: {url}. Contact: codethor@gmail.com.</p>
+  </main>
+
+{footer}</body>
+</html>
+"""
+
+
 # ------------------------------------------------------------------ feed and sitemap
 
 def feed() -> str:
@@ -554,6 +670,7 @@ def feed() -> str:
 def sitemap() -> str:
     rows = [(BASE + p["path"], p["lastmod"]) for p in DATA["sitemap"]]
     rows += [(BASE + paper_path(e), e["updated"]) for e in PAPERS]
+    rows += [(BASE + brief_path(e), e["brief"]["updated"]) for e in PAPERS if e.get("brief")]
     if CASE_STUDIES:
         rows += [(BASE + "case-studies.html", max(e.get("updated", "2026-09-28") for e in CASE_STUDIES))]
         rows += [(BASE + f"case-studies/{e['id']}.html", e.get("updated", "2026-09-28")) for e in CASE_STUDIES]
@@ -575,6 +692,8 @@ def outputs() -> dict[Path, str]:
     result[Path("research.html")] = replace_block(archive, "papers", papers_block(), "research.html")
     for e in PAPERS:
         result[Path(paper_path(e))] = paper_page(e)
+        if e.get("brief"):
+            result[Path(brief_path(e))] = brief_page(e)
     result[Path("feed.xml")] = feed()
     result[Path("sitemap.xml")] = sitemap()
     result.update(citation_files())
@@ -585,7 +704,7 @@ def main() -> None:
     check = "--check" in sys.argv[1:]
     expected = outputs()
     stale = []
-    built = [*(ROOT / "research").glob("*.html"), *(ROOT / "citations").glob("*")]
+    built = [*(ROOT / "research").glob("*.html"), *(ROOT / "briefs").glob("*"), *(ROOT / "citations").glob("*")]
     orphans = sorted(p.relative_to(ROOT) for p in built if p.relative_to(ROOT) not in expected)
     for rel, text in expected.items():
         target = ROOT / rel

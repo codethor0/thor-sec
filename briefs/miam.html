@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self'; style-src 'self'; script-src 'none'; connect-src 'none'; font-src 'self'; media-src 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="author" content="Thor Thor">
+  <meta name="robots" content="index,follow">
+  <title>MIAM research brief | THOR-SEC</title>
+  <meta name="description" content="A one-page brief on MIAM: the question, what the model shows, what has not been measured, and the study that could prove the idea wrong.">
+  <link rel="canonical" href="https://codethor0.github.io/thor-sec/briefs/miam.html">
+  <link rel="author" href="https://orcid.org/0009-0001-6573-385X">
+  <link rel="alternate" type="application/atom+xml" title="THOR-SEC Research" href="https://codethor0.github.io/thor-sec/feed.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="THOR-SEC">
+  <meta property="og:title" content="MIAM research brief | THOR-SEC">
+  <meta property="og:description" content="A one-page brief on MIAM: the question, what the model shows, what has not been measured, and the study that could prove the idea wrong.">
+  <meta property="og:url" content="https://codethor0.github.io/thor-sec/briefs/miam.html">
+  <meta property="og:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MIAM research brief | THOR-SEC">
+  <meta name="twitter:description" content="A one-page brief on MIAM: the question, what the model shows, what has not been measured, and the study that could prove the idea wrong.">
+  <meta name="twitter:image" content="https://codethor0.github.io/thor-sec/assets/thor-sec-social-c0ac4343bc6f.png">
+  <meta name="twitter:image:alt" content="THOR-SEC. Independent security research by Thor Thor. Green wireframe on the black cover.">
+  <link rel="preload" href="../assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css?v=3944bcd09902">
+  <link rel="icon" type="image/png" sizes="96x96" href="../assets/favicon.png?v=661722c85ee0">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=d96f14a2013b">
+  <meta name="theme-color" content="#ffffff">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="site-brand" href="../">THOR-SEC</a>
+      <nav class="site-nav" aria-label="Primary">
+        <ul>
+          <li><a href="../research.html">Research</a></li>
+          <li><a href="../case-studies.html">Case studies</a></li>
+          <li><a href="../#projects">Projects</a></li>
+          <li><a href="../#writing">Writing</a></li>
+          <li><a href="../humanitarian.html">Humanitarian</a></li>
+          <li><a href="../about.html">About</a></li>
+          <li><a href="../support.html">Support</a></li>
+          <li><a class="nav-cta" href="../work.html">Commission research</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="one-page">
+    <div class="page-head">
+      <div class="container record-head">
+        <div>
+          <p class="eyebrow">Research brief &middot; <a href="../research/miam.html">Paper page</a></p>
+          <h1>Does changing a service layout make an attacker's old map less useful?</h1>
+          <p class="lead">A one-page brief on Mission-Invariant Architecture Morphing (MIAM), a design not yet tested.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/codethor0/miam/raw/v1.0.0/paper/MIAM.pdf">Read the paper (PDF)</a>
+            <a class="btn btn-secondary" href="#help-heading">Ways to help</a>
+          </div>
+        </div>
+        <dl class="fact-list">
+          <dt>Status</dt>
+          <dd>Design proposal, no measurements</dd>
+          <dt>Author</dt>
+          <dd>Thor Thor</dd>
+          <dt>Paper</dt>
+          <dd>Version 1.0.0, <time datetime="2026-09-27">27 Sep 2026</time></dd>
+          <dt>Brief</dt>
+          <dd><time datetime="2026-12-29">29 Dec 2026</time></dd>
+        </dl>
+      </div>
+    </div>
+
+    <section aria-labelledby="idea-heading">
+      <div class="container split">
+        <h2 id="idea-heading">The idea</h2>
+        <p class="prose">After breaking in, an attacker learns which services exist, how they depend on each other and which credentials work where. Moving servers can leave that map useful. MIAM would change the internal layout itself at intervals, while users see the same service.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="known-heading">
+      <div class="container split">
+        <h2 id="known-heading">What is known</h2>
+        <p class="prose">The main result so far is mathematical, and it limits the idea. With only a few layouts, old ones come back. In the paper's example with four, a fact that holds in only one layout is still true 25% of the time in the long run, however often the layout changes.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="unknown-heading">
+      <div class="container split">
+        <h2 id="unknown-heading">What is not known</h2>
+        <p class="prose">The paper has no experimental data. It cannot say whether a new layout slows a real attacker, what it costs to run, or how much of any benefit comes only from restarting services and replacing credentials.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="study-heading">
+      <div class="container split">
+        <h2 id="study-heading">The proposed study</h2>
+        <div class="prose">
+          <p>Run a public test application, such as TrainTicket or DeathStarBench, with the same workload, vulnerabilities and attacker goals each time. Three of the paper's seven setups decide the question:</p>
+          <dl class="fact-list">
+            <dt>Restart</dt>
+            <dd>The same layout, redeployed with fresh credentials.</dd>
+            <dt>Full MIAM</dt>
+            <dd>Fresh credentials and a new layout.</dd>
+            <dt>Boundary change</dt>
+            <dd>Full MIAM, changing only how functions are divided into services.</dd>
+          </dl>
+          <p>If full MIAM does no better than the restart at making layout knowledge useless, the central idea is wrong. If the boundary change does no better than the restart, dividing the services differently adds nothing of its own. The paper asks for these rules to be published before any results, and for at least 100 layout changes in each main setup. The study has not started.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="limits-heading">
+      <div class="container split">
+        <h2 id="limits-heading">Limits of the idea</h2>
+        <p class="prose">MIAM would add to patching, least privilege and logging, not replace them. It offers little when every layout shares the same flaw or when an attack needs only the public interface. The system that changes the layout would itself become a critical target.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="help-heading">
+      <div class="container split">
+        <h2 id="help-heading">Ways to help</h2>
+        <dl class="fact-list">
+          <dt>Review it</dt>
+          <dd>Say whether these setups tell a new layout from a restart. <a href="../research.html#corrections">Send a review</a>.</dd>
+          <dt>Build or run it</dt>
+          <dd>Offer engineering time or a test lab. <a href="../sponsorship.html#inquire">Discuss a collaboration</a>.</dd>
+          <dt>Fund it</dt>
+          <dd>Funding could cover a test lab, prototype engineering and publishing the result, even a negative one. <a href="../sponsorship.html#miam-heading">See the proposal</a>.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section aria-labelledby="cite-heading">
+      <div class="container split">
+        <h2 id="cite-heading">Cite the paper</h2>
+        <p class="prose">Thor, T. (2026). Mission-Invariant Architecture Morphing: Service-Graph Reconfiguration Against Post-Access Reconnaissance, with Cryptographic Epoch Isolation and Mission-Domain State Continuity (1.0.0). Zenodo. <a href="https://doi.org/10.5281/zenodo.23001045">https://doi.org/10.5281/zenodo.23001045</a></p>
+      </div>
+    </section>
+    <p class="container print-only">Online: https://codethor0.github.io/thor-sec/briefs/miam.html. Contact: codethor@gmail.com.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div>
+        <p class="footer-title">Research</p>
+        <ul>
+          <li><a href="../research.html">Research archive</a></li>
+          <li><a href="../case-studies.html">Case studies</a></li>
+          <li><a href="../humanitarian.html">Humanitarian research</a></li>
+          <li><a href="../inventions.html">Inventions</a></li>
+          <li><a href="../feed.xml">RSS/Atom feed</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">Work together</p>
+        <ul>
+          <li><a href="../work.html">Commission research</a></li>
+          <li><a href="../sponsorship.html">Sponsor a project</a></li>
+          <li><a href="../support.html">Support THOR-SEC</a></li>
+          <li><a href="../now.html">Current focus</a></li>
+          <li><a href="../#connect">Contact &amp; profiles</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">About</p>
+        <ul>
+          <li><a href="../about.html">Thor Thor</a></li>
+          <li><a href="../security.html">Site security</a></li>
+          <li><a href="../.well-known/security.txt">security.txt</a></li>
+          <li><a href="https://github.com/codethor0/thor-sec">Site source</a></li>
+        </ul>
+      </div>
+      <p class="footer-legal">&copy; 2026 THOR-SEC &middot; Thor Thor &middot; Independent research, not affiliated with any employer</p>
+    </div>
+  </footer>
+</body>
+</html>

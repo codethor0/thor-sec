@@ -31,6 +31,8 @@ HTML_FILES = [
     Path("request-received.html"),
     # Paper pages built from scripts/research.json.
     *sorted(p.relative_to(ROOT) for p in (ROOT / "research").glob("*.html")),
+    # One-page summaries of papers, built from the same file.
+    *sorted(p.relative_to(ROOT) for p in (ROOT / "briefs").glob("*.html")),
     # Evidence-labeled case studies built from scripts/case_studies.json.
     *sorted(p.relative_to(ROOT) for p in (ROOT / "case-studies").glob("*.html")),
 ]
@@ -581,7 +583,7 @@ def check_print_address(texts: dict[Path, str]) -> list[str]:
     errors = []
     for rel, text in texts.items():
         lines = [plain(line) for line in re.findall(r'<p class="[^"]*\bprint-only\b[^"]*">(.*?)</p>', text, re.S)]
-        required = rel in PRINT_ADDRESS_PAGES or rel.parts[0] in ("research", "case-studies")
+        required = rel in PRINT_ADDRESS_PAGES or rel.parts[0] in ("research", "briefs", "case-studies")
         if lines != ([f"Online: {CANONICAL_BASE}{rel.as_posix()}. Contact: codethor@gmail.com."] if required else []):
             errors.append(f"{rel}: the printed address line is missing, changed, or unexpected")
     return errors

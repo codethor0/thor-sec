@@ -21,7 +21,7 @@
     },
     {
       "path": "sponsorship.html",
-      "lastmod": "2026-12-28"
+      "lastmod": "2026-12-29"
     },
     {
       "path": "support.html",
@@ -384,6 +384,52 @@
         "Much of the benefit of an epoch transition may come from rejuvenation and credential rotation rather than graph change.",
         "Control-plane compromise is catastrophic, and telemetry poisoning can turn adaptation into an attack primitive."
       ],
+      "brief": {
+        "updated": "2026-12-29",
+        "description": "A one-page brief on MIAM: the question, what the model shows, what has not been measured, and the study that could prove the idea wrong.",
+        "lead": "A one-page brief on Mission-Invariant Architecture Morphing (MIAM), a design not yet tested.",
+        "status": "Design proposal, no measurements",
+        "idea": "After breaking in, an attacker learns which services exist, how they depend on each other and which credentials work where. Moving servers can leave that map useful. MIAM would change the internal layout itself at intervals, while users see the same service.",
+        "known": "The main result so far is mathematical, and it limits the idea. With only a few layouts, old ones come back. In the paper's example with four, a fact that holds in only one layout is still true 25% of the time in the long run, however often the layout changes.",
+        "unknown": "The paper has no experimental data. It cannot say whether a new layout slows a real attacker, what it costs to run, or how much of any benefit comes only from restarting services and replacing credentials.",
+        "study": "Run a public test application, such as TrainTicket or DeathStarBench, with the same workload, vulnerabilities and attacker goals each time. Three of the paper's seven setups decide the question:",
+        "arms": [
+          [
+            "Restart",
+            "The same layout, redeployed with fresh credentials."
+          ],
+          [
+            "Full MIAM",
+            "Fresh credentials and a new layout."
+          ],
+          [
+            "Boundary change",
+            "Full MIAM, changing only how functions are divided into services."
+          ]
+        ],
+        "refute": "If full MIAM does no better than the restart at making layout knowledge useless, the central idea is wrong. If the boundary change does no better than the restart, dividing the services differently adds nothing of its own. The paper asks for these rules to be published before any results, and for at least 100 layout changes in each main setup. The study has not started.",
+        "limits": "MIAM would add to patching, least privilege and logging, not replace them. It offers little when every layout shares the same flaw or when an attack needs only the public interface. The system that changes the layout would itself become a critical target.",
+        "help": [
+          [
+            "Review it",
+            "Say whether these setups tell a new layout from a restart.",
+            "../research.html#corrections",
+            "Send a review"
+          ],
+          [
+            "Build or run it",
+            "Offer engineering time or a test lab.",
+            "../sponsorship.html#inquire",
+            "Discuss a collaboration"
+          ],
+          [
+            "Fund it",
+            "Funding could cover a test lab, prototype engineering and publishing the result, even a negative one.",
+            "../sponsorship.html#miam-heading",
+            "See the proposal"
+          ]
+        ]
+      },
       "versions": [
         {
           "version": "1.0.0",
