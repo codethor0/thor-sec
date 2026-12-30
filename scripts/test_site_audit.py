@@ -708,6 +708,50 @@ class HumanitarianPageTests(unittest.TestCase):
         self.assertEqual(self.check("</main>", essay), [])
 
 
+class ResearchBriefs(unittest.TestCase):
+    """A brief is a page someone may forward on its own, so it has to carry its own limits."""
+
+    def setUp(self):
+        import build_research as build
+        self.build = build
+        self.papers = [paper for paper in build.PAPERS if paper.get("brief")]
+
+    def test_miam_brief_says_what_has_not_been_done(self):
+        text = audit.plain((audit.ROOT / "briefs/miam.html").read_text(encoding="utf-8"))
+        for statement in ("a design not yet tested", "Design proposal, no measurements", "The paper has no experimental data.",
+                          "the central idea is wrong", "The study has not started.", "not replace them"):
+            self.assertIn(statement, text)
+
+    def test_every_brief_matches_its_paper_and_is_linked_from_it(self):
+        self.assertIn("miam", [paper["id"] for paper in self.papers])
+        for paper in self.papers:
+            brief = (audit.ROOT / self.build.brief_path(paper)).read_text(encoding="utf-8")
+            page = (audit.ROOT / self.build.paper_path(paper)).read_text(encoding="utf-8")
+            self.assertIn(f'<h1>{self.build.h(paper["reader_question"])}</h1>', brief)
+            self.assertIn(self.build.plain_citation(paper), audit.plain(brief))
+            self.assertIn(f'Version {paper["version"]}, ', audit.plain(brief))
+            self.assertIn(f'href="{paper["pdf"]}"', brief)
+            self.assertIn(f'href="../research/{paper["id"]}.html"', brief)
+            self.assertIn(f'href="../briefs/{paper["id"]}.html"', page)
+            self.assertNotIn("citation_title", brief)  # reference managers should find the paper, not the summary
+
+    def test_brief_has_no_payment_link(self):
+        for paper in self.papers:
+            brief = (audit.ROOT / self.build.brief_path(paper)).read_text(encoding="utf-8")
+            self.assertFalse([url for url in audit.SUPPORT_LINKS.values() if url in brief])
+
+    def test_brief_text_is_required_escaped_and_short(self):
+        paper = self.papers[0]
+        def built(**changes):
+            return self.build.brief_page(dict(paper, brief=dict(paper["brief"], **changes)))
+        self.assertIn("A &lt;B&gt; &amp; C", built(idea="A <B> & C"))
+        for changes in (dict(limits=" "), dict(unknown=None), dict(arms=[["Restart", ""]])):
+            with self.assertRaisesRegex(ValueError, "every part of a brief needs text"):
+                built(**changes)
+        with self.assertRaisesRegex(ValueError, "will not print on one sheet"):
+            built(idea="word " * self.build.BRIEF_WORDS)
+
+
 class MirrorPageListTests(unittest.TestCase):
     def test_every_page_is_checked_on_the_mirror(self):
         script = (audit.ROOT / "scripts/cloudflare-staging-deploy.sh").read_text(encoding="utf-8")

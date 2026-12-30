@@ -78,7 +78,7 @@ THOR-SEC is a static public website for open-source defensive cybersecurity rese
 
 ## Publishing research
 
-Papers are recorded once, in `scripts/research.json`. `scripts/build_research.py` turns that record into static files: a page per paper under `research/` (with Google Scholar citation tags, DOI, status, limitations, and a citation block), the latest-research list on the home page, the papers list on the research archive, the citation files under `citations/` (BibTeX and RIS), `feed.xml`, and `sitemap.xml`.
+Papers are recorded once, in `scripts/research.json`. `scripts/build_research.py` turns that record into static files: a page per paper under `research/` (with Google Scholar citation tags, DOI, status, limitations, and a citation block), an optional one-page brief under `briefs/`, the latest-research list on the home page, the papers list on the research archive, the citation files under `citations/` (BibTeX and RIS), `feed.xml`, and `sitemap.xml`.
 
 ```bash
 python3 scripts/build_research.py          # rewrite the built files
@@ -88,6 +88,8 @@ python3 scripts/build_research.py --check  # CI: fail if any built file is out o
 Each paper needs a unique `reader_question` in everyday language and a `reader_evidence` sentence naming the work, the evidence and its main limit. The archive lists these in record order. A `review_question` asks readers about a limit the paper states, and appears beside its limitations. An optional `related` entry names one neighboring paper, the reader it suits, and a note on how the two differ. Make sure the text agrees with the linked paper. In-page links to methods, observations and versions appear only when those sections have content.
 
 Paper records may include a `cover` with a same-origin `assets/` image path, descriptive `alt`, caption, and positive pixel dimensions, plus optional `methods` and `observations` lists. The builder checks the cover path and file before rendering.
+
+A paper may also have a `brief`: a one-page summary at `briefs/<id>.html` with the question, what is known, what is not known, one proposed study, its limits and ways to help. State plainly when nothing has been measured and when a study has not started. The page must print on one US Letter or A4 sheet at 0.5 inch margins. The builder stops at a word limit, but print the page after any change to its text or to the print styles. List a new brief in both page lists in `scripts/cloudflare-staging-deploy.sh`.
 
 Edit only the JSON and rerun the script; do not hand-edit text between `<!-- build:... -->` markers.
 

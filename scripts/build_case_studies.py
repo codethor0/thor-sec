@@ -150,7 +150,7 @@ def head(title: str, description: str, canonical: str, depth: int, evidence_stat
   <meta name="twitter:description" content="{h(description)}">
   <meta name="twitter:image" content="{SOCIAL_IMAGE}">
   <meta name="twitter:image:alt" content="{SOCIAL_ALT}">
-  <link rel="stylesheet" href="{p}styles.css?v=0ec83e19b980">
+  <link rel="stylesheet" href="{p}styles.css?v=3944bcd09902">
   <link rel="icon" type="image/png" sizes="96x96" href="{p}assets/favicon.png?v=661722c85ee0">
   <link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png?v=d96f14a2013b">
   <meta name="theme-color" content="#ffffff">
